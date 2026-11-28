@@ -363,8 +363,9 @@ button:focus-visible, .cell:focus-visible { outline: 0.125rem solid var(--accent
   border: 1px solid var(--key-border);
 }
 .notes-on .key:active:not(.preview, .held) { background-color: rgba(var(--accent-rgb), 0.3); }
-/* Held keys look exactly like matched cells: same fill and outline, which the triangle follows. */
-.key.held:not(.preview) {
+/* In value mode, held keys look exactly like matched cells: same fill and outline, which the triangle follows.
+   In notes mode, only the triangle marks them. */
+.key.held:not(.preview, .notes-on *) {
   background-color: color-mix(in srgb, var(--accent) 18%, var(--surface));
   background-image: none;
   --key-border: color-mix(in srgb, var(--accent) 80%, var(--surface));
