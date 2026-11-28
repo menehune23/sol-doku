@@ -120,9 +120,10 @@
     const peers = new Set(selected >= 0 ? Sudoku.PEERS[selected] : []);
     for (let i = 0; i < 81; i++) {
       const el = cells[i], v = values[i];
-      const given = puzzle[i] !== 0;
+      const given = fixed(i);
       el.classList.toggle("given", given);
       el.classList.toggle("wrong", settings.errors && !given && v !== 0 && v !== solution[i] && i !== S.pending);
+      el.classList.toggle("hint", given && !puzzle[i]);
       el.classList.toggle("sel", i === selected);
       el.classList.toggle("peer", i === selected || peers.has(i));
       el.classList.toggle("same", hiVal !== 0 && v === hiVal);
@@ -170,7 +171,7 @@
     $("#hint").hidden = !settings.hints;
     padEl.classList.toggle("notes-on", notesMode);
     const sel = selected >= 0 ? selected : null;
-    const givenSel = sel !== null && puzzle[sel] !== 0;
+    const givenSel = sel !== null && fixed(sel);
     const filledSel = sel !== null && values[sel] !== 0;
     const locked = !S.done && !notesMode && givenSel;
     const clearNotes = sel !== null && !givenSel && !filledSel && Boolean(notes[sel]);
@@ -182,9 +183,10 @@
     const keyHi = hiVal;
     keys.forEach((k, idx) => {
       k.classList.toggle("locked", locked);
-      const on = keyHi === idx + 1 || (notesMode && sel !== null && !values[sel] && Boolean(notes[sel] & (1 << idx)));
+      const on = sel !== null && (values[sel] ? values[sel] === idx + 1 : notesMode && Boolean(notes[sel] & (1 << idx)));
       k.classList.toggle("preview", on);
-      k.setAttribute("aria-pressed", String(on));
+      k.classList.toggle("held", keyHi === idx + 1);
+      k.setAttribute("aria-pressed", String(on || keyHi === idx + 1));
       k.setAttribute("aria-label", `${notesMode ? "Note" : "Enter"} ${SYM[idx + 1]}`);
     });
     renderTime();
@@ -195,11 +197,17 @@
   }
 
   // Keys edit the selected cell; with no cell selected they only highlight matches.
+  // A held letter keeps its matches lit; in values mode it also paints empty cells.
+  // Hinted cells count as starting cells while they keep the hinted letter.
+  const fixed = (i) => Boolean(S.puzzle[i]) || (S.hinted.includes(i) && S.values[i] === S.solution[i]);
+
   function keyTap(d) {
-    if (S && !S.done && selected >= 0) {
+    if (S && !S.done && selected >= 0 && !(notesMode && S.values[selected]) && !fixed(selected)) {
+      if (previewKey && !notesMode) previewKey = d;
       input(d);
       return;
     }
+    commit();
     selected = -1;
     previewKey = previewKey === d ? 0 : d;
     render();
@@ -237,10 +245,19 @@
       return;
     }
     lastTap = { i, t: now };
-    // The tapped cell picks the mode: notes if it has any, otherwise values.
-    if (S && !S.done) {
+    // Filled cells pick values mode; with no held letter, empty cells pick notes if they have any.
+    if (S && !S.done && (!previewKey || !empty)) {
       notesMode = Boolean(empty && S.notes[i]);
       $("#notes").setAttribute("aria-pressed", String(notesMode));
+    }
+    if (S && !S.done && !empty) previewKey = S.values[i] || S.puzzle[i];
+    // A held letter paints empty cells: values, or notes in notes mode.
+    if (empty && previewKey && selected !== i) {
+      const d = previewKey;
+      select(i);
+      input(d);
+      lastTap = { i: -1, t: 0 };
+      return;
     }
     if (selected === i) deselect(); else select(i);
   }
@@ -249,7 +266,6 @@
     const same = selected === i;
     if (!same) commit();
     selected = i;
-    previewKey = 0;
     render();
   }
 
@@ -268,7 +284,7 @@
   function input(d) {
     if (!S || S.done || selected < 0) return;
     const i = selected;
-    if (S.puzzle[i]) return;
+    if (fixed(i)) return;
     if (notesMode) {
       if (S.values[i]) return;
       pushHistory();
@@ -287,10 +303,17 @@
   }
 
   function erase() {
-    if (!S || S.done || selected < 0 || S.puzzle[selected]) return;
+    if (!S || S.done || selected < 0 || fixed(selected)) return;
     if (!S.values[selected] && !S.notes[selected]) return;
     if (notesMode && S.values[selected]) return;
-    if (S.pending === selected) { undo(); return; }
+    // Deleting a pending letter clears the cell and brings back the notes it removed.
+    if (S.pending === selected) {
+      S.notes = S.history[S.history.length - 1].n.slice();
+      S.values[selected] = 0;
+      S.pending = -1;
+      afterMove();
+      return;
+    }
     pushHistory();
     if (S.values[selected]) S.values[selected] = 0;
     else S.notes[selected] = 0;
@@ -329,6 +352,7 @@
     breakStreak();
     if (!S.hinted.includes(i)) S.hinted.push(i);
     selected = i;
+    previewKey = S.solution[i];
     notesMode = false;
     $("#notes").setAttribute("aria-pressed", "false");
     cells[i].classList.remove("flash");
