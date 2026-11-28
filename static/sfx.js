@@ -2,9 +2,9 @@
 window.SFX = (() => {
   const SOUNDS = {
     on: [
-      {"wave":"noise","at":0,"dur":0.004,"gain":0.233,"filter":["highpass",3000,0.7],"attack":0.0005}],
+      {"wave":"noise","at":0,"dur":0.008,"gain":0.5482,"filter":["highpass",3000,0.7],"attack":0.0005}],
     off: [
-      {"wave":"noise","at":0,"dur":0.006,"gain":0.5995,"filter":["bandpass",1600,1.5],"attack":0.0005}],
+      {"wave":"noise","at":0,"dur":0.011,"gain":1.5887,"filter":["bandpass",1600,1.5],"attack":0.0005}],
     mistake: [
       {"wave":"square","at":0,"dur":0.09,"f0":185,"gain":0.655,"attack":0.001,"filter":["lowpass",1400,0.7],"am":[60,0.5]},
       {"wave":"square","at":0.11,"dur":0.13,"f0":185,"gain":0.655,"attack":0.001,"filter":["lowpass",1400,0.7],"am":[60,0.5]}],
