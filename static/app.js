@@ -251,7 +251,8 @@
       $("#notes").setAttribute("aria-pressed", String(notesMode));
     }
     if (S && !S.done && !empty) previewKey = S.values[i] || S.puzzle[i];
-    if (empty && previewKey && !notesMode && selected !== i) {
+    // A held letter paints values, or toggles notes in cells that already have notes.
+    if (empty && previewKey && (!notesMode || S.notes[i]) && selected !== i) {
       const d = previewKey;
       select(i);
       input(d);
