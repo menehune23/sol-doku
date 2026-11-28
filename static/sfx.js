@@ -40,9 +40,16 @@ window.SFX = (() => {
       const d = noise.getChannelData(0);
       for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
     }
-    if (ctx.state !== "running") ctx.resume().catch(() => {});
+    if (ctx.state !== "running") {
+      ctx.resume().catch(() => {});
+      // iOS Safari only starts audio once a sound plays inside a touchend or click.
+      const b = ctx.createBufferSource();
+      b.buffer = ctx.createBuffer(1, 1, ctx.sampleRate);
+      b.connect(ctx.destination);
+      b.start();
+    }
   }
-  ["pointerdown", "touchend", "keydown"].forEach((t) => document.addEventListener(t, unlock, { capture: true, passive: true }));
+  ["pointerdown", "touchend", "click", "keydown"].forEach((t) => document.addEventListener(t, unlock, { capture: true, passive: true }));
 
   function layer(L, t0) {
     const t = t0 + (L.at || 0), end = t + L.dur, att = L.attack ?? 0.002;
