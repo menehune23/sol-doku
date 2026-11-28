@@ -120,9 +120,10 @@
     const peers = new Set(selected >= 0 ? Sudoku.PEERS[selected] : []);
     for (let i = 0; i < 81; i++) {
       const el = cells[i], v = values[i];
-      const given = puzzle[i] !== 0;
+      const given = fixed(i);
       el.classList.toggle("given", given);
       el.classList.toggle("wrong", settings.errors && !given && v !== 0 && v !== solution[i] && i !== S.pending);
+      el.classList.toggle("hint", given && !puzzle[i]);
       el.classList.toggle("sel", i === selected);
       el.classList.toggle("peer", i === selected || peers.has(i));
       el.classList.toggle("same", hiVal !== 0 && v === hiVal);
@@ -170,7 +171,7 @@
     $("#hint").hidden = !settings.hints;
     padEl.classList.toggle("notes-on", notesMode);
     const sel = selected >= 0 ? selected : null;
-    const givenSel = sel !== null && puzzle[sel] !== 0;
+    const givenSel = sel !== null && fixed(sel);
     const filledSel = sel !== null && values[sel] !== 0;
     const locked = !S.done && !notesMode && givenSel;
     const clearNotes = sel !== null && !givenSel && !filledSel && Boolean(notes[sel]);
@@ -197,8 +198,11 @@
 
   // Keys edit the selected cell; with no cell selected they only highlight matches.
   // A held letter keeps its matches lit; in values mode it also paints empty cells.
+  // Hinted cells count as starting cells while they keep the hinted letter.
+  const fixed = (i) => Boolean(S.puzzle[i]) || (S.hinted.includes(i) && S.values[i] === S.solution[i]);
+
   function keyTap(d) {
-    if (S && !S.done && selected >= 0 && !(notesMode && (S.puzzle[selected] || S.values[selected]))) {
+    if (S && !S.done && selected >= 0 && !(notesMode && S.values[selected]) && !fixed(selected)) {
       if (previewKey && !notesMode) previewKey = d;
       input(d);
       return;
@@ -279,7 +283,7 @@
   function input(d) {
     if (!S || S.done || selected < 0) return;
     const i = selected;
-    if (S.puzzle[i]) return;
+    if (fixed(i)) return;
     if (notesMode) {
       if (S.values[i]) return;
       pushHistory();
@@ -298,7 +302,7 @@
   }
 
   function erase() {
-    if (!S || S.done || selected < 0 || S.puzzle[selected]) return;
+    if (!S || S.done || selected < 0 || fixed(selected)) return;
     if (!S.values[selected] && !S.notes[selected]) return;
     if (notesMode && S.values[selected]) return;
     if (S.pending === selected) { undo(); return; }
@@ -340,6 +344,7 @@
     breakStreak();
     if (!S.hinted.includes(i)) S.hinted.push(i);
     selected = i;
+    previewKey = S.solution[i];
     notesMode = false;
     $("#notes").setAttribute("aria-pressed", "false");
     cells[i].classList.remove("flash");
