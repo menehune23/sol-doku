@@ -342,8 +342,7 @@ button:focus-visible, .cell:focus-visible { outline: 0.125rem solid var(--accent
   color: var(--text);
 }
 .key b { display: block; width: min(50%, 1.375rem); aspect-ratio: 1; }
-/* Held keys stay in the pressed look, so tapping them doesn't flicker. */
-.key:active, .key.held { background-color: rgba(var(--accent-rgb), 0.3); }
+.key:active:not(.held) { background-color: rgba(var(--accent-rgb), 0.3); }
 .key { position: relative; }
 .key.complete::after {
   content: "";
@@ -360,7 +359,9 @@ button:focus-visible, .cell:focus-visible { outline: 0.125rem solid var(--accent
   --key-border: color-mix(in srgb, var(--accent) 73%, var(--bg));
   border: 1px solid var(--key-border);
 }
-.notes-on .key:active:not(.preview), .notes-on .key.held:not(.preview) { background-color: rgba(var(--accent-rgb), 0.3); }
+.notes-on .key:active:not(.preview, .held) { background-color: rgba(var(--accent-rgb), 0.3); }
+/* Held keys share the matched cells' fill, with a brighter border that its triangle follows. */
+.key.held:not(.preview) { background-color: rgba(var(--accent-rgb), 0.18); --key-border: color-mix(in srgb, var(--accent) 70%, white); border-color: var(--key-border); }
 /* The held key gets a solid pen-tip triangle in its square bottom-left corner. */
 .key.held::before {
   content: "";
