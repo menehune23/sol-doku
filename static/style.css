@@ -287,7 +287,7 @@ button:focus-visible, .cell:focus-visible { outline: 0.125rem solid var(--accent
 .tool[aria-pressed="true"] {
   background-color: var(--surface-2);
   background-image: repeating-linear-gradient(-45deg, rgba(0, 0, 0, 0.2) 0 0.125rem, transparent 0.125rem 0.375rem), linear-gradient(rgba(var(--accent-rgb), 0.1), rgba(var(--accent-rgb), 0.1));
-  border-color: color-mix(in srgb, var(--accent) 73%, var(--bg));
+  border-color: color-mix(in srgb, var(--accent) 80%, var(--surface));
 }
 .tool[aria-pressed="true"] span { color: var(--accent); }
 .tool .badge {
@@ -359,7 +359,7 @@ button:focus-visible, .cell:focus-visible { outline: 0.125rem solid var(--accent
 .key.preview.complete::after { background: var(--accent-fg); }
 .notes-on .key {
   background-image: repeating-linear-gradient(-45deg, rgba(0, 0, 0, 0.2) 0 0.125rem, transparent 0.125rem 0.375rem), linear-gradient(rgba(var(--accent-rgb), 0.1), rgba(var(--accent-rgb), 0.1));
-  --key-border: color-mix(in srgb, var(--accent) 73%, var(--bg));
+  --key-border: color-mix(in srgb, var(--accent) 80%, var(--surface));
   border: 1px solid var(--key-border);
 }
 .notes-on .key:active:not(.preview, .held) { background-color: rgba(var(--accent-rgb), 0.3); }
