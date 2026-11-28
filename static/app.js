@@ -306,7 +306,14 @@
     if (!S || S.done || selected < 0 || fixed(selected)) return;
     if (!S.values[selected] && !S.notes[selected]) return;
     if (notesMode && S.values[selected]) return;
-    if (S.pending === selected) { undo(); return; }
+    // Deleting a pending letter clears the cell and brings back the notes it removed.
+    if (S.pending === selected) {
+      S.notes = S.history[S.history.length - 1].n.slice();
+      S.values[selected] = 0;
+      S.pending = -1;
+      afterMove();
+      return;
+    }
     pushHistory();
     if (S.values[selected]) S.values[selected] = 0;
     else S.notes[selected] = 0;
