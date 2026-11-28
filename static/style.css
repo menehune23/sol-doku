@@ -354,14 +354,18 @@ button:focus-visible, .cell:focus-visible { outline: 0.125rem solid var(--accent
 }
 .key.preview.complete::after { background: var(--accent-fg); }
 .notes-on .key {
-  background-color: rgba(var(--accent-rgb), 0.1);
   background-image: none;
   --key-border: color-mix(in srgb, var(--accent) 73%, var(--bg));
   border: 1px solid var(--key-border);
 }
 .notes-on .key:active:not(.preview, .held) { background-color: rgba(var(--accent-rgb), 0.3); }
-/* Held keys share the matched cells' fill, with a brighter border that its triangle follows. */
-.key.held:not(.preview) { background-color: rgba(var(--accent-rgb), 0.18); --key-border: color-mix(in srgb, var(--accent) 70%, white); border-color: var(--key-border); }
+/* Held keys look exactly like matched cells: same fill and outline, which the triangle follows. */
+.key.held:not(.preview) {
+  background-color: color-mix(in srgb, var(--accent) 18%, var(--surface));
+  background-image: none;
+  --key-border: color-mix(in srgb, var(--accent) 80%, var(--surface));
+  border-color: var(--key-border);
+}
 /* The held key gets a solid pen-tip triangle in its square bottom-left corner. */
 .key.held::before {
   content: "";
