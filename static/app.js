@@ -183,7 +183,7 @@
     const keyHi = hiVal;
     keys.forEach((k, idx) => {
       k.classList.toggle("locked", locked);
-      const on = notesMode && sel !== null && !values[sel] && Boolean(notes[sel] & (1 << idx));
+      const on = sel !== null && (values[sel] ? values[sel] === idx + 1 : notesMode && Boolean(notes[sel] & (1 << idx)));
       k.classList.toggle("preview", on);
       k.classList.toggle("held", keyHi === idx + 1);
       k.setAttribute("aria-pressed", String(on || keyHi === idx + 1));
