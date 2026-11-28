@@ -2,11 +2,9 @@
 window.SFX = (() => {
   const SOUNDS = {
     on: [
-      {"wave":"sine","at":0,"dur":0.03,"f0":1500,"gain":0.36,"attack":0.001,"fm":[90,120]},
-      {"wave":"sine","at":0.028,"dur":0.035,"f0":2250,"gain":0.36,"attack":0.001,"fm":[90,120]}],
+      {"wave":"noise","at":0,"dur":0.004,"gain":0.233,"filter":["highpass",3000,0.7],"attack":0.0005}],
     off: [
-      {"wave":"sine","at":0,"dur":0.03,"f0":2250,"gain":0.358,"attack":0.001,"fm":[90,120]},
-      {"wave":"sine","at":0.028,"dur":0.035,"f0":1500,"gain":0.358,"attack":0.001,"fm":[90,120]}],
+      {"wave":"noise","at":0,"dur":0.006,"gain":0.5995,"filter":["bandpass",1600,1.5],"attack":0.0005}],
     mistake: [
       {"wave":"square","at":0,"dur":0.09,"f0":185,"gain":0.655,"attack":0.001,"filter":["lowpass",1400,0.7],"am":[60,0.5]},
       {"wave":"square","at":0.11,"dur":0.13,"f0":185,"gain":0.655,"attack":0.001,"filter":["lowpass",1400,0.7],"am":[60,0.5]}],
