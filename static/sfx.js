@@ -1,24 +1,12 @@
-// Synthesized console sounds: each is a few short layers built with Web Audio, so there are no audio files.
+// Synthesized console sounds ("on" for select/enter/add, "off" for its reverse): each is a few short layers built with Web Audio, so there are no audio files.
 window.SFX = (() => {
   const SOUNDS = {
-    select: [
+    on: [
       {"wave":"sine","at":0,"dur":0.03,"f0":1500,"gain":0.36,"attack":0.001,"fm":[90,120]},
       {"wave":"sine","at":0.028,"dur":0.035,"f0":2250,"gain":0.36,"attack":0.001,"fm":[90,120]}],
-    deselect: [
+    off: [
       {"wave":"sine","at":0,"dur":0.03,"f0":2250,"gain":0.358,"attack":0.001,"fm":[90,120]},
       {"wave":"sine","at":0.028,"dur":0.035,"f0":1500,"gain":0.358,"attack":0.001,"fm":[90,120]}],
-    enter: [
-      {"wave":"square","at":0,"dur":0.03,"f0":880,"gain":0.571,"attack":0.001,"filter":["lowpass",5000,0.7]},
-      {"wave":"square","at":0.035,"dur":0.045,"f0":1320,"gain":0.571,"attack":0.001,"filter":["lowpass",5000,0.7]}],
-    delete: [
-      {"wave":"square","at":0,"dur":0.03,"f0":1320,"gain":0.571,"attack":0.001,"filter":["lowpass",5000,0.7]},
-      {"wave":"square","at":0.035,"dur":0.045,"f0":880,"gain":0.571,"attack":0.001,"filter":["lowpass",5000,0.7]}],
-    noteAdd: [
-      {"wave":"sine","at":0,"dur":0.018,"f0":3000,"gain":0.302,"attack":0.001},
-      {"wave":"sine","at":0.02,"dur":0.02,"f0":3600,"gain":0.302,"attack":0.001}],
-    noteRemove: [
-      {"wave":"sine","at":0,"dur":0.018,"f0":3600,"gain":0.303,"attack":0.001},
-      {"wave":"sine","at":0.02,"dur":0.02,"f0":3000,"gain":0.303,"attack":0.001}],
     mistake: [
       {"wave":"square","at":0,"dur":0.09,"f0":185,"gain":0.655,"attack":0.001,"filter":["lowpass",1400,0.7],"am":[60,0.5]},
       {"wave":"square","at":0.11,"dur":0.13,"f0":185,"gain":0.655,"attack":0.001,"filter":["lowpass",1400,0.7],"am":[60,0.5]}],
@@ -35,7 +23,7 @@ window.SFX = (() => {
       {"wave":"sine","at":0.62,"dur":0.9,"f0":1300,"gain":0.4463,"am":[9,0.4],"attack":0.02}],
   };
   // When several sounds fire from one action, only the most important plays.
-  const RANK = { select: 1, deselect: 1, enter: 2, delete: 2, noteAdd: 2, noteRemove: 2, hint: 3, mistake: 4, solved: 5 };
+  const RANK = { on: 1, off: 1, hint: 2, mistake: 3, solved: 4 };
   let ctx = null, out = null, noise = null, queued = null;
   const api = { enabled: true, play };
 

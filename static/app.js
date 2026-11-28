@@ -210,7 +210,7 @@
       input(d);
       return;
     }
-    if (selected >= 0) sfx("deselect");
+    if (selected >= 0) sfx("off");
     commit();
     selected = -1;
     previewKey = previewKey === d ? 0 : d;
@@ -230,7 +230,7 @@
   function deselect() {
     commit();
     if (selected < 0 && !previewKey) return;
-    if (selected >= 0) sfx("deselect");
+    if (selected >= 0) sfx("off");
     previewKey = selected >= 0 && S ? S.values[selected] || previewKey : 0;
     selected = -1;
     render();
@@ -270,7 +270,7 @@
 
   function select(i) {
     const same = selected === i;
-    if (!same) { commit(); sfx("select"); }
+    if (!same) { commit(); sfx("on"); }
     selected = i;
     render();
   }
@@ -295,7 +295,7 @@
       if (S.values[i]) return;
       pushHistory();
       S.notes[i] ^= 1 << (d - 1);
-      sfx(S.notes[i] & (1 << (d - 1)) ? "noteAdd" : "noteRemove");
+      sfx(S.notes[i] & (1 << (d - 1)) ? "on" : "off");
     } else {
       if (S.values[i] === d) return;
       if (S.pending === i) S.notes = S.history[S.history.length - 1].n.slice();
@@ -304,7 +304,7 @@
       S.notes[i] = 0;
       clearPeerNotes(i, d);
       S.pending = i;
-      sfx("enter");
+      sfx("on");
       if (S.values.every((v, k) => v === S.solution[k])) { commit(); return; }
     }
     afterMove();
@@ -314,7 +314,7 @@
     if (!S || S.done || selected < 0 || fixed(selected)) return;
     if (!S.values[selected] && !S.notes[selected]) return;
     if (notesMode && S.values[selected]) return;
-    sfx("delete");
+    sfx("off");
     // Deleting a pending letter clears the cell and brings back the notes it removed.
     if (S.pending === selected) {
       S.notes = S.history[S.history.length - 1].n.slice();
