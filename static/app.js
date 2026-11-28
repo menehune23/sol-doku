@@ -252,14 +252,15 @@
     }
     if (S && !S.done && !empty) previewKey = S.values[i] || S.puzzle[i];
     // A held letter paints empty cells: values, or notes in notes mode.
-    if (empty && previewKey && selected !== i) {
+    if (empty && previewKey) {
       const d = previewKey;
       select(i);
       input(d);
       lastTap = { i: -1, t: 0 };
       return;
     }
-    if (selected === i) deselect(); else select(i);
+    // Tapping outside the grid deselects, so retapping a cell never does.
+    if (selected !== i) select(i);
   }
 
   function select(i) {
