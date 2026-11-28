@@ -360,7 +360,7 @@ button:focus-visible, .cell:focus-visible { outline: 0.125rem solid var(--accent
   --key-border: color-mix(in srgb, var(--accent) 73%, var(--bg));
   border: 1px solid var(--key-border);
 }
-.notes-on .key:active, .notes-on .key.held { background-color: rgba(var(--accent-rgb), 0.3); }
+.notes-on .key:active:not(.preview), .notes-on .key.held:not(.preview) { background-color: rgba(var(--accent-rgb), 0.3); }
 /* The held key gets a solid pen-tip triangle in its square bottom-left corner. */
 .key.held::before {
   content: "";

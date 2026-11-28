@@ -93,7 +93,9 @@
     k.type = "button";
     k.innerHTML = `<b>${symSVG(d)}</b>`;
     k.setAttribute("aria-label", `Enter ${SYM[d]}`);
-    k.addEventListener("click", () => keyTap(d));
+    // Keys act on press, so a held key never drops its pressed look between release and click.
+    k.addEventListener("pointerdown", (e) => { if (e.button === 0) keyTap(d); });
+    k.addEventListener("click", (e) => { if (e.detail === 0) keyTap(d); });
     padEl.appendChild(k);
     keys.push(k);
   }
