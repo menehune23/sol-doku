@@ -156,8 +156,8 @@ button:focus-visible, .cell:focus-visible { outline: 0.125rem solid var(--accent
 }
 /* The board and its solved peak copy share one grid slot, so both get identical sizing. */
 .board-wrap > .board { grid-area: 1 / 1; }
+.board, .pad { --box-line: color-mix(in srgb, var(--accent) 80%, var(--surface)); }
 .board {
-  --box-line: color-mix(in srgb, var(--accent) 80%, var(--surface));
   --letter: color-mix(in srgb, var(--accent) 80%, white);
   position: relative;
   display: grid;
@@ -347,6 +347,7 @@ button:focus-visible, .cell:focus-visible { outline: 0.125rem solid var(--accent
   background-image: none;
   border: 1px solid rgba(var(--accent-rgb), 0.7);
 }
+.key.held { background-color: rgba(var(--accent-rgb), 0.18); background-image: none; border-color: var(--box-line); }
 .key.preview { background-color: var(--accent); background-image: none; border-color: var(--accent); }
 .key.preview b { color: var(--accent-fg); }
 .key.locked, .notes-on .key.locked { opacity: 0.25; cursor: default; }

@@ -182,9 +182,10 @@
     const keyHi = hiVal;
     keys.forEach((k, idx) => {
       k.classList.toggle("locked", locked);
-      const on = keyHi === idx + 1 || (notesMode && sel !== null && !values[sel] && Boolean(notes[sel] & (1 << idx)));
+      const on = notesMode && sel !== null && !values[sel] && Boolean(notes[sel] & (1 << idx));
       k.classList.toggle("preview", on);
-      k.setAttribute("aria-pressed", String(on));
+      k.classList.toggle("held", keyHi === idx + 1);
+      k.setAttribute("aria-pressed", String(on || keyHi === idx + 1));
       k.setAttribute("aria-label", `${notesMode ? "Note" : "Enter"} ${SYM[idx + 1]}`);
     });
     renderTime();
@@ -195,11 +196,14 @@
   }
 
   // Keys edit the selected cell; with no cell selected they only highlight matches.
+  // A held letter keeps its matches lit; in values mode it also paints empty cells.
   function keyTap(d) {
-    if (S && !S.done && selected >= 0) {
+    if (S && !S.done && selected >= 0 && !(notesMode && (S.puzzle[selected] || S.values[selected]))) {
+      if (previewKey && !notesMode) previewKey = d;
       input(d);
       return;
     }
+    commit();
     selected = -1;
     previewKey = previewKey === d ? 0 : d;
     render();
@@ -237,10 +241,18 @@
       return;
     }
     lastTap = { i, t: now };
-    // The tapped cell picks the mode: notes if it has any, otherwise values.
-    if (S && !S.done) {
+    // Filled cells pick values mode; with no held letter, empty cells pick notes if they have any.
+    if (S && !S.done && (!previewKey || !empty)) {
       notesMode = Boolean(empty && S.notes[i]);
       $("#notes").setAttribute("aria-pressed", String(notesMode));
+    }
+    if (S && !S.done && !empty) previewKey = S.values[i] || S.puzzle[i];
+    if (empty && previewKey && !notesMode && selected !== i) {
+      const d = previewKey;
+      select(i);
+      input(d);
+      lastTap = { i: -1, t: 0 };
+      return;
     }
     if (selected === i) deselect(); else select(i);
   }
@@ -249,7 +261,6 @@
     const same = selected === i;
     if (!same) commit();
     selected = i;
-    previewKey = 0;
     render();
   }
 
