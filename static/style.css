@@ -356,14 +356,13 @@ button:focus-visible, .cell:focus-visible { outline: 0.125rem solid var(--accent
   background-image: none;
   border: 1px solid rgba(var(--accent-rgb), 0.7);
 }
-/* The held key fills its top-left chamfer back in, like a pen tip. */
-.key.held { clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--chamfer)), calc(100% - var(--chamfer)) 100%, 0 100%); }
+/* The held key gets a solid pen-tip triangle in its square bottom-left corner. */
 .key.held::before {
   content: "";
-  position: absolute; top: 0; left: 0;
+  position: absolute; bottom: 0; left: 0;
   width: var(--chamfer); height: var(--chamfer);
   background: var(--accent);
-  clip-path: polygon(0 0, 100% 0, 0 100%);
+  clip-path: polygon(0 0, 100% 100%, 0 100%);
 }
 .key.preview.held::before { background: var(--accent-fg); }
 .key.preview { background-color: var(--accent); background-image: none; border-color: var(--accent); }
