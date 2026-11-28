@@ -283,7 +283,7 @@ button:focus-visible, .cell:focus-visible { outline: 0.125rem solid var(--accent
 .tool svg { color: var(--neutral-dim); }
 .tool[aria-pressed="true"] svg { color: var(--accent); }
 .tool:active { background: var(--surface-2); }
-.tool[aria-pressed="true"] { background: rgba(var(--accent-rgb), 0.22); border-color: var(--accent); }
+.tool[aria-pressed="true"] { background: repeating-linear-gradient(-45deg, rgba(0, 0, 0, 0.12) 0 0.125rem, transparent 0.125rem 0.375rem), rgba(var(--accent-rgb), 0.22); border-color: var(--accent); }
 .tool[aria-pressed="true"] span { color: var(--accent); }
 .tool .badge {
   position: absolute; top: 0.25rem; right: 0.375rem;
@@ -336,7 +336,6 @@ button:focus-visible, .cell:focus-visible { outline: 0.125rem solid var(--accent
   border: 1px solid var(--key-border);
   border-radius: 0;
   background-color: var(--surface-2);
-  background-image: repeating-linear-gradient(-45deg, rgba(0, 0, 0, 0.12) 0 0.125rem, transparent 0.125rem 0.375rem);
   --chamfer: 0.625rem;
   clip-path: polygon(var(--chamfer) 0, 100% 0, 100% calc(100% - var(--chamfer)), calc(100% - var(--chamfer)) 100%, 0 100%, 0 var(--chamfer));
   color: var(--text);
@@ -354,7 +353,7 @@ button:focus-visible, .cell:focus-visible { outline: 0.125rem solid var(--accent
 }
 .key.preview.complete::after { background: var(--accent-fg); }
 .notes-on .key {
-  background-image: none;
+  background-image: repeating-linear-gradient(-45deg, rgba(0, 0, 0, 0.12) 0 0.125rem, transparent 0.125rem 0.375rem);
   --key-border: color-mix(in srgb, var(--accent) 73%, var(--bg));
   border: 1px solid var(--key-border);
 }
