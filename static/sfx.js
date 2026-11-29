@@ -32,9 +32,9 @@ window.SFX = (() => {
       {"wave":"square","at":0.12,"dur":0.025,"f0":2400,"gain":0.065,"attack":0.001,"filter":["lowpass",5000,0.7]},
       {"wave":"square","at":0.15,"dur":0.025,"f0":3400,"gain":0.065,"attack":0.001,"filter":["lowpass",5000,0.7]}],
     solved: [
-      {"wave":"sine","dur":0.7,"f0":160,"f1":1300,"gain":0.5965,"am":[28,0.5],"attack":0.35},
-      {"wave":"noise","at":0.3,"dur":0.8,"gain":2.0878,"filter":["bandpass",2600,25],"attack":0.08},
-      {"wave":"sine","at":0.62,"dur":0.9,"f0":1300,"gain":0.2983,"am":[9,0.4],"attack":0.02}],
+      {"wave":"sine","dur":0.7,"f0":160,"f1":1300,"gain":0.3764,"am":[28,0.5],"attack":0.35},
+      {"wave":"noise","at":0.3,"dur":0.8,"gain":1.3173,"filter":["bandpass",2600,25],"attack":0.08},
+      {"wave":"sine","at":0.62,"dur":0.9,"f0":1300,"gain":0.1882,"am":[9,0.4],"attack":0.02}],
     // Reset/New game power cycle: winds down into the scanline, then powers up as the grid springs open.
     reset: [
       {"wave":"sine","at":0.12,"dur":0.18,"f0":200,"f1":75,"curve":"in","hold":0.1,"gain":0.2313,"am":[20,0.4],"attack":0.02},
