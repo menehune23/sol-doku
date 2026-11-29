@@ -774,7 +774,6 @@
     r.addEventListener("pointerdown", (e) => {
       if (r.disabled || e.button > 0) return;
       e.preventDefault();
-      r.focus();
       id = e.pointerId;
       r.setPointerCapture(id);
       at(e.clientX);
