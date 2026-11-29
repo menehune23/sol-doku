@@ -515,9 +515,11 @@
     if (!cv.showPopover) return;
     const run = ++sparkRun;
     const dpr = devicePixelRatio || 1;
-    const W = innerWidth, H = innerHeight;
-    cv.width = W * dpr; cv.height = H * dpr;
     if (!cv.matches(":popover-open")) cv.showPopover();
+    // Size and place the drawing from the canvas's real box; on iOS, 100vh can differ from innerHeight.
+    const box = cv.getBoundingClientRect();
+    const W = box.width, H = box.height;
+    cv.width = W * dpr; cv.height = H * dpr;
     const ctx = cv.getContext("2d");
     ctx.scale(dpr, dpr);
     const color = getComputedStyle(sheet).getPropertyValue("--accent").trim();
@@ -531,7 +533,7 @@
         const a = -Math.PI / 2 + (Math.random() - 0.5) * 1.4;
         const v = (0.35 + Math.random() * 0.55) * rem;
         ps.push({
-          x: r.left + Math.random() * r.width, y: top,
+          x: r.left - box.left + Math.random() * r.width, y: top - box.top,
           vx: Math.cos(a) * v, vy: Math.sin(a) * v,
           life: 0, max: 45 + Math.random() * 35, w: 0.035 + Math.random() * 0.035,
         });
