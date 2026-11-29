@@ -174,7 +174,11 @@
     syncPeak();
     if (S.done) {
       const copies = boardEl.nextElementSibling.children;
-      for (let i = 0; i < 81; i++) copies[i].className = cells[i].className;
+      // The copy mirrors each cell's state, except the hint flash, which would replay on the copy.
+      for (let i = 0; i < 81; i++) {
+        copies[i].className = cells[i].className;
+        copies[i].classList.remove("flash");
+      }
     }
     $("#hint").hidden = !settings.hints;
     padEl.classList.toggle("notes-on", notesMode);
@@ -399,7 +403,6 @@
       copy.removeAttribute("role");
       copy.removeAttribute("aria-label");
       copy.classList.add("peak");
-      copy.querySelectorAll(".flash").forEach((c) => c.classList.remove("flash"));
       copy.setAttribute("aria-hidden", "true");
       copy.inert = true;
       boardEl.after(copy);
