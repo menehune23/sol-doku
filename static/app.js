@@ -536,6 +536,8 @@
     const tick = (now) => {
       if (run !== sparkRun) return;
       t0 ||= now;
+      // After a pause (tab hidden), pick up where it left off instead of catching up.
+      if (last && now - last > 100) { t0 += now - last - 1000 / 60; last = now - 1000 / 60; }
       const dt = last ? Math.min((now - last) / (1000 / 60), 3) : 1;
       const emitting = continuous || now - t0 < burstMs;
       if (emitting && last) {
