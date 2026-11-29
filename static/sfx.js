@@ -8,11 +8,11 @@ window.SFX = (() => {
     // Dialog dismissal: the off blip over a low, muffled falling tone with a gentle throb.
     // Dialog open mirrors dismissal: the on blip over a low, muffled rising tone with a gentle throb.
     open: [
-      {"wave":"sine","at":0,"dur":0.06,"f0":440,"gain":0.1249,"attack":0.006,"fm":[60,90]},
+      {"wave":"sine","at":0,"dur":0.06,"f0":440,"gain":0.0416,"attack":0.006,"fm":[60,90]},
       {"wave":"sine","at":0,"dur":0.3,"f0":90,"f1":450,"gain":0.1146,"attack":0.05,"am":[30,0.5],"filter":["lowpass",600,0.7]},
       {"wave":"triangle","at":0,"dur":0.3,"f0":50,"f1":225,"gain":0.0573,"attack":0.05,"am":[30,0.5],"filter":["lowpass",500,0.7]}],
     dismiss: [
-      {"wave":"sine","at":0,"dur":0.07,"f0":330,"gain":0.1622,"attack":0.006,"fm":[45,70]},
+      {"wave":"sine","at":0,"dur":0.07,"f0":330,"gain":0.0541,"attack":0.006,"fm":[45,70]},
       {"wave":"sine","at":0,"dur":0.3,"f0":450,"f1":90,"gain":0.1146,"attack":0.05,"am":[30,0.5],"filter":["lowpass",600,0.7]},
       {"wave":"triangle","at":0,"dur":0.3,"f0":225,"f1":50,"gain":0.0573,"attack":0.05,"am":[30,0.5],"filter":["lowpass",500,0.7]}],
     write: [
