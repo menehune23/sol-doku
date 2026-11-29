@@ -41,16 +41,6 @@ window.SFX = (() => {
       {"wave":"square","at":0.09,"dur":0.025,"f0":3100,"gain":0.13,"attack":0.001,"filter":["lowpass",5000,0.7]},
       {"wave":"square","at":0.12,"dur":0.025,"f0":2400,"gain":0.13,"attack":0.001,"filter":["lowpass",5000,0.7]},
       {"wave":"square","at":0.15,"dur":0.025,"f0":3400,"gain":0.13,"attack":0.001,"filter":["lowpass",5000,0.7]}],
-    // Results dialog: a quick bright arpeggio that picks up where the solved sweep tops out.
-    reward: [
-      {"wave":"sine","at":0.00,"dur":0.5,"f0":1300,"gain":0.3060,"attack":0.005},
-      {"wave":"triangle","at":0.00,"dur":0.3,"f0":1300,"gain":0.1530,"attack":0.005,"filter":["lowpass",3500,0.7]},
-      {"wave":"sine","at":0.06,"dur":0.5,"f0":1640,"gain":0.3060,"attack":0.005},
-      {"wave":"triangle","at":0.06,"dur":0.3,"f0":1640,"gain":0.1530,"attack":0.005,"filter":["lowpass",3500,0.7]},
-      {"wave":"sine","at":0.12,"dur":0.5,"f0":1950,"gain":0.3060,"attack":0.005},
-      {"wave":"triangle","at":0.12,"dur":0.3,"f0":1950,"gain":0.1530,"attack":0.005,"filter":["lowpass",3500,0.7]},
-      {"wave":"sine","at":0.18,"dur":0.5,"f0":2600,"gain":0.3060,"attack":0.005},
-      {"wave":"triangle","at":0.18,"dur":0.3,"f0":2600,"gain":0.1530,"attack":0.005,"filter":["lowpass",3500,0.7]}],
     // Solved: one long rising sweep that fills the 3s wait and fades out as the results dialog opens.
     solved: [
       {"wave":"sine","dur":2.8,"f0":160,"f1":1300,"gain":1.5056,"am":[28,0.5],"attack":0.9}],
@@ -63,15 +53,18 @@ window.SFX = (() => {
       {"wave":"triangle","at":0.48,"dur":0.56,"hold":0.16,"f0":75,"f1":200,"gain":0.4996,"am":[24,0.45],"filter":["lowpass",1200,0.7],"attack":0.12}],
   };
   // When several sounds fire from one action, only the most important plays.
-  const RANK = { on: 1, off: 1, keyOn: 1, keyOff: 1, open: 1.2, dismiss: 1.2, reward: 1.2, write: 1.5, erase: 1.5, hint: 2, reset: 2.5, mistake: 3, solved: 4 };
-  const LANE = { open: "sheet", dismiss: "sheet", reward: "sheet" };
-  const PAIR_GAP = { open: 0, dismiss: 0.2, reward: 0 };
+  const RANK = { on: 1, off: 1, keyOn: 1, keyOff: 1, open: 1.2, dismiss: 1.2, write: 1.5, erase: 1.5, hint: 2, reset: 2.5, mistake: 3, solved: 4 };
+  const LANE = { open: "sheet", dismiss: "sheet" };
+  const PAIR_GAP = { open: 0, dismiss: 0.2 };
   let ctx = null, out = null, noise = null;
   const queued = {};
   // Volume is a 0–100 setting on a squared curve: 100 plays the sounds at their tuned level.
   const level = (v) => (v / 100) ** 2;
+  let on = true;
   const api = {
-    enabled: true, play,
+    play, hum,
+    get enabled() { return on; },
+    set enabled(v) { if (v === on) return; on = v; if (on) startHum(); else stopHum(); },
     // When a sound ends, in seconds, so visuals can follow it.
     shape(name) { return { end: Math.max(...SOUNDS[name].map((l) => (l.at || 0) + l.dur)) }; },
     get volume() { return vol; },
@@ -81,7 +74,7 @@ window.SFX = (() => {
 
   // Browsers only start audio from a user gesture; "ambient" follows the iPhone silent switch and mixes with music.
   function unlock() {
-    if (!api.enabled) return;
+    if (!on) return;
     if (!ctx) {
       const AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return;
@@ -119,10 +112,57 @@ window.SFX = (() => {
       b.connect(ctx.destination);
       b.start();
     }
+    startHum();
   }
+  // The solved hum: a quiet mains buzz whose level loops through `levels` (0–1, spread over HUM_LOOP seconds),
+  // so it can flicker in step with the solved glow. Five nodes in all; it stops whenever sound or the page goes away.
+  const HUM_LOOP = 6, HUM_GAIN = 0.04;
+  let humWant = null, humNodes = null;
+  function hum(levels, delay = 0) {
+    stopHum();
+    humWant = levels && { levels, at: performance.now() + delay * 1000 };
+    startHum();
+  }
+  function startHum() {
+    if (!humWant || humNodes || !on || !ctx || document.hidden) return;
+    const rate = 8000, n = rate * HUM_LOOP, L = humWant.levels, buf = ctx.createBuffer(1, n, rate), d = buf.getChannelData(0);
+    for (let i = 0; i < n; i++) {
+      const x = (i / n) * L.length, k = Math.floor(x), f = x - k;
+      d[i] = HUM_GAIN * (L[k] + (L[(k + 1) % L.length] - L[k]) * f);
+    }
+    const osc = ctx.createOscillator(), lp = ctx.createBiquadFilter(), g = ctx.createGain(), mod = ctx.createBufferSource(), fade = ctx.createGain();
+    osc.type = "sawtooth";
+    osc.frequency.value = 120;
+    lp.type = "lowpass";
+    lp.frequency.value = 1500;
+    g.gain.value = 0;
+    mod.buffer = buf;
+    mod.loop = true;
+    mod.connect(g.gain);
+    osc.connect(lp).connect(g).connect(fade).connect(out);
+    const wait = Math.max(0, (humWant.at - performance.now()) / 1000), t = ctx.currentTime + wait;
+    const offset = wait ? 0 : ((performance.now() - humWant.at) / 1000) % HUM_LOOP;
+    fade.gain.setValueAtTime(0, t);
+    fade.gain.linearRampToValueAtTime(1, t + 0.3);
+    osc.start(t);
+    mod.start(t, offset);
+    humNodes = { osc, mod, fade };
+  }
+  function stopHum() {
+    if (!humNodes) return;
+    const { osc, mod, fade } = humNodes, t = ctx ? ctx.currentTime : 0;
+    humNodes = null;
+    if (!ctx) return;
+    fade.gain.cancelScheduledValues(t);
+    fade.gain.setValueAtTime(fade.gain.value, t);
+    fade.gain.linearRampToValueAtTime(0, t + 0.15);
+    osc.stop(t + 0.16);
+    mod.stop(t + 0.16);
+  }
+
   ["pointerdown", "touchend", "click", "keydown"].forEach((t) => document.addEventListener(t, unlock, { capture: true, passive: true }));
   // iOS can leave a context silent after backgrounding, so rebuild it on the next tap.
-  const drop = () => { if (ctx) { ctx.close().catch(() => {}); ctx = null; } };
+  const drop = () => { humNodes = null; if (ctx) { ctx.close().catch(() => {}); ctx = null; } };
   document.addEventListener("visibilitychange", () => { if (document.hidden) drop(); });
   window.addEventListener("pagehide", drop);
 
@@ -184,7 +224,7 @@ window.SFX = (() => {
   }
 
   function play(name) {
-    if (!api.enabled || !SOUNDS[name]) return;
+    if (!on || !SOUNDS[name]) return;
     // Dialog sounds have their own lane, so they layer with button taps instead of replacing them.
     const lane = LANE[name] || "main";
     if (queued.main || queued.sheet) {

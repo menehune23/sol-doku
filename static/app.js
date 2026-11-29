@@ -404,6 +404,7 @@
     } else if (!S.done && peak) {
       peak.remove();
       btnHum?.cancel();
+      SFX.hum(null);
     }
   }
 
@@ -416,23 +417,26 @@
   }
 
   // A held glow that flickers like a humming neon tube: fine jitter over slow random swells, looped.
+  // The audible hum follows the same levels.
   let btnHum = null;
   function hum(peak, delay = 0) {
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return 1;
-    const n = 72, swells = Array.from({ length: 7 }, Math.random);
-    swells.push(swells[0]);
-    const frames = Array.from({ length: n + 1 }, (_, i) => {
+    const n = 72, swells = Array.from({ length: 8 }, Math.random);
+    swells[7] = swells[0];
+    const levels = Array.from({ length: n }, (_, i) => {
       const x = (i / n) * 7, k = Math.floor(x), f = x - k, e = f * f * (3 - 2 * f);
-      const swell = swells[k] + (swells[Math.min(k + 1, 7)] - swells[k]) * e;
-      return { opacity: i === n ? undefined : 0.84 + 0.1 * swell + 0.06 * Math.random() };
+      return 0.84 + 0.1 * (swells[k] + (swells[k + 1] - swells[k]) * e) + 0.06 * Math.random();
     });
-    frames[n].opacity = frames[0].opacity;
-    const o = { duration: 6000, iterations: Infinity, delay };
-    peak.getAnimations().forEach((a) => a.cancel());
-    peak.animate(frames, o);
+    SFX.enabled = settings.sound;
+    SFX.volume = settings.volume;
+    SFX.hum(levels.map((v) => (v - 0.7) / 0.3), delay / 1000);
     btnHum?.cancel();
+    peak.getAnimations().forEach((a) => a.cancel());
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return 1;
+    const frames = [...levels, levels[0]].map((opacity) => ({ opacity }));
+    const o = { duration: 6000, iterations: Infinity, delay };
+    peak.animate(frames, o);
     btnHum = $("#solved-btn").animate(frames, { ...o, pseudoElement: "::after" });
-    return frames[0].opacity;
+    return levels[0];
   }
 
   // The solved glow builds up over the solved sound, then stays at full.
@@ -487,7 +491,7 @@
     clearTimeout(winTimer);
     winTimer = setTimeout(() => {
       if (!S.done || document.querySelector("dialog[open]")) return;
-      sfx("reward");
+      sfx("open");
       $("#win-sheet").showModal();
       sparks($("#win-sheet"), !S.hints && !S.mistakes);
     }, 3000);
@@ -741,7 +745,7 @@
     closeSheet($("#new-sheet"));
     powerCycle(startGame, () => makeGame(pendingLevel));
   });
-  $("#solved-btn").addEventListener("click", () => { fillResults(); sfx("reward"); $("#win-sheet").showModal(); sparks($("#win-sheet"), !S.hints && !S.mistakes); });
+  $("#solved-btn").addEventListener("click", () => { fillResults(); sfx("open"); $("#win-sheet").showModal(); sparks($("#win-sheet"), !S.hints && !S.mistakes); });
   // Staging-only shortcut for testing the solved flow.
   $("#debug-solve")?.addEventListener("click", () => {
     if (!S || S.done) return;
