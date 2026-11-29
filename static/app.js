@@ -61,6 +61,7 @@
   };
   const save = () => store.set(KEY, S);
   Object.assign(settings, store.get("sudoku.settings", {}));
+  settings.volume = Math.min(100, Math.max(5, +settings.volume || 50));
   const sfx = (name) => { SFX.enabled = settings.sound; SFX.volume = settings.volume; SFX.play(name); };
   const fmt = (sec) => {
     sec = Math.min(Math.floor(sec), 359999);
@@ -749,7 +750,7 @@
     const r = $("#set-volume");
     r.value = settings.volume;
     r.disabled = !settings.sound;
-    r.style.setProperty("--fill", `${settings.volume}%`);
+    r.style.setProperty("--fill", `${(settings.volume - 5) / 0.95}%`);
     $("#vol-val").textContent = `${settings.volume}%`;
   }
   $("#set-volume").addEventListener("input", (e) => {
