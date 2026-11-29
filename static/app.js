@@ -336,8 +336,18 @@
     if (!S || S.done || !S.history.length) return;
     const h = S.history.pop();
     S.pending = -1;
+    // Select the undone cell: the one whose value changed, else the one whose notes changed.
+    let c = h.v.findIndex((v, i) => v !== S.values[i]);
+    const notesOnly = c < 0;
+    if (notesOnly) c = h.n.findIndex((n, i) => n !== S.notes[i]);
     S.values = h.v;
     S.notes = h.n;
+    if (c >= 0) {
+      selected = c;
+      if (S.values[c]) previewKey = S.values[c];
+      notesMode = notesOnly || Boolean(!S.values[c] && S.notes[c]);
+      $("#notes").setAttribute("aria-pressed", String(notesMode));
+    }
     sfx("erase");
     afterMove();
   }
