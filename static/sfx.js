@@ -59,12 +59,36 @@ window.SFX = (() => {
   const PAIR_GAP = { open: 0, dismiss: 0.2 };
   let ctx = null, out = null, noise = null;
   const queued = {};
-  // Volume is a 0–100 setting on a squared curve: 50 plays the sounds at their tuned level, 100 at 4×.
+  // Volume is a 0–100 setting on a squared curve: 50 plays the sounds at their tuned level, 100 at up to 4×.
   const level = (v) => (v / 50) ** 2;
+  // Above 50%, each sound grows only until its peak matches the loudest sound at 50%, so nothing drives the limiter harder than the default does.
+  const peaks = {};
+  let measured = false, ceiling = 0;
+  const boost = (name) => {
+    const l = level(vol);
+    if (l <= 1) return l;
+    return peaks[name] && ceiling ? Math.min(l, Math.max(1, ceiling / peaks[name])) : 1;
+  };
+  // Measures each sound's peak at its tuned level by rendering it silently once.
+  function measure() {
+    measured = true;
+    Object.entries(SOUNDS).forEach(([name, layers]) => {
+      const dur = Math.max(...layers.map((L) => (L.at || 0) + L.dur)) + 0.05;
+      const off = new OfflineAudioContext(1, Math.ceil(ctx.sampleRate * dur), ctx.sampleRate);
+      layers.forEach((L) => layer(L, 0, off.destination, off));
+      off.startRendering().then((buf) => {
+        const d = buf.getChannelData(0);
+        let pk = 0;
+        for (let i = 0; i < d.length; i++) pk = Math.max(pk, Math.abs(d[i]));
+        peaks[name] = pk;
+        ceiling = Math.max(ceiling, pk);
+      }).catch(() => {});
+    });
+  }
   const api = {
     enabled: true, play,
     get volume() { return vol; },
-    set volume(v) { vol = v; if (out) out.gain.value = level(v); },
+    set volume(v) { vol = v; },
   };
   let vol = 50;
 
@@ -77,7 +101,6 @@ window.SFX = (() => {
       try { if (navigator.audioSession) navigator.audioSession.type = "ambient"; } catch {}
       ctx = new AC();
       out = ctx.createGain();
-      out.gain.value = level(vol);
       // A limiter keeps loud settings from clipping when sounds overlap.
       const lim = ctx.createDynamicsCompressor();
       lim.threshold.value = -3;
@@ -99,6 +122,7 @@ window.SFX = (() => {
       noise = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
       const d = noise.getChannelData(0);
       for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+      if (!measured && window.OfflineAudioContext) measure();
     }
     if (ctx.state !== "running") {
       ctx.resume().catch(() => {});
@@ -115,21 +139,21 @@ window.SFX = (() => {
   document.addEventListener("visibilitychange", () => { if (document.hidden) drop(); });
   window.addEventListener("pagehide", drop);
 
-  function layer(L, t0) {
+  function layer(L, t0, dest, c = ctx) {
     const t = t0 + (L.at || 0), end = t + L.dur, att = L.attack ?? 0.002;
     let src;
     if (L.wave === "noise") {
-      src = ctx.createBufferSource();
+      src = c.createBufferSource();
       src.buffer = noise;
     } else {
-      src = ctx.createOscillator();
+      src = c.createOscillator();
       src.type = L.wave === "saw" ? "sawtooth" : L.wave;
       if (L.curve !== "in") src.frequency.setValueAtTime(L.f0, t);
       // "in" eases the glide: the pitch holds, then plunges near the end.
       if (L.f1 && L.curve === "in") src.frequency.setValueCurveAtTime(Float32Array.from({ length: 32 }, (_, i) => L.f0 * (L.f1 / L.f0) ** ((i / 31) ** 3)), t, L.dur);
       else if (L.f1 && L.f1 !== L.f0) src.frequency.exponentialRampToValueAtTime(L.f1, end);
       if (L.fm) {
-        const m = ctx.createOscillator(), mg = ctx.createGain();
+        const m = c.createOscillator(), mg = c.createGain();
         m.frequency.value = L.fm[0];
         mg.gain.value = L.fm[1];
         m.connect(mg).connect(src.frequency);
@@ -138,7 +162,7 @@ window.SFX = (() => {
     }
     let node = src;
     if (L.am) {
-      const a = ctx.createGain(), lfo = ctx.createOscillator(), lg = ctx.createGain();
+      const a = c.createGain(), lfo = c.createOscillator(), lg = c.createGain();
       a.gain.value = 1 - L.am[1];
       lfo.frequency.value = L.am[0];
       lg.gain.value = L.am[1];
@@ -147,7 +171,7 @@ window.SFX = (() => {
       node = node.connect(a);
     }
     if (L.filter) {
-      const f = ctx.createBiquadFilter();
+      const f = c.createBiquadFilter();
       f.type = L.filter[0];
       f.frequency.setValueAtTime(L.filter[1], t);
       if (L.filter[3]) f.frequency.exponentialRampToValueAtTime(L.filter[3], end);
@@ -155,7 +179,7 @@ window.SFX = (() => {
       f.Q.value = f.type === "bandpass" ? L.filter[2] : 20 * Math.log10(L.filter[2]);
       node = node.connect(f);
     }
-    const env = ctx.createGain();
+    const env = c.createGain();
     // "rev" plays the envelope backwards: it swells and stops sharply, mirroring a normal fade.
     if (L.rev) {
       env.gain.setValueAtTime(L.gain * 0.001, t);
@@ -167,7 +191,7 @@ window.SFX = (() => {
       if (L.hold) env.gain.setValueAtTime(L.gain, t + att + L.hold);
       env.gain.exponentialRampToValueAtTime(L.gain * 0.001, end);
     }
-    node.connect(env).connect(out);
+    node.connect(env).connect(dest);
     src.start(t);
     src.stop(end + 0.01);
   }
@@ -190,8 +214,14 @@ window.SFX = (() => {
       const t0 = ctx.currentTime + 0.005;
       // Taps play instantly; a flutter paired with a tap waits its gap.
       const lag = main && sheet ? PAIR_GAP[sheet] : 0;
-      if (main) SOUNDS[main].forEach((L) => layer(L, t0));
-      if (sheet) SOUNDS[sheet].forEach((L) => layer(L, t0 + lag));
+      const voice = (name, t) => {
+        const g = ctx.createGain();
+        g.gain.value = boost(name);
+        g.connect(out);
+        SOUNDS[name].forEach((L) => layer(L, t, g));
+      };
+      if (main) voice(main, t0);
+      if (sheet) voice(sheet, t0 + lag);
     }, 0);
   }
 
