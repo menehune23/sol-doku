@@ -163,7 +163,6 @@
     $("#info-text").hidden = settings.sol;
     $("#stat-sol").textContent = solKey || "—";
     $("#stat-sol-ex").innerHTML = solKey ? "<i>as in</i> " + SOLAT[solKey].replace(/\[([^\]]+)\]/g, "<b>$1</b>") : "";
-    $("#hint-count").textContent = S.hints ? S.hints : "";
     $("#undo").disabled = !S.history.length || S.done;
     $("#app").classList.toggle("solved", S.done);
     syncPeak();
@@ -711,6 +710,7 @@
     if ($("#notes").disabled) return;
     commit();
     notesMode = !notesMode;
+    sfx(notesMode ? "on" : "off");
     const filled = selected >= 0 ? S.values[selected] || S.puzzle[selected] : 0;
     if (notesMode && filled) {
       previewKey = filled;
