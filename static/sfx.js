@@ -64,6 +64,10 @@ window.SFX = (() => {
     }
   }
   ["pointerdown", "touchend", "click", "keydown"].forEach((t) => document.addEventListener(t, unlock, { capture: true, passive: true }));
+  // iOS can leave a context silent after backgrounding, so rebuild it on the next tap.
+  const drop = () => { if (ctx) { ctx.close().catch(() => {}); ctx = null; } };
+  document.addEventListener("visibilitychange", () => { if (document.hidden) drop(); });
+  window.addEventListener("pagehide", drop);
 
   function layer(L, t0) {
     const t = t0 + (L.at || 0), end = t + L.dur, att = L.attack ?? 0.002;
