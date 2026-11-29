@@ -25,7 +25,7 @@ window.SFX = (() => {
       {"wave":"sine","at":0.62,"dur":0.9,"f0":1300,"gain":0.4463,"am":[9,0.4],"attack":0.02}],
   };
   // When several sounds fire from one action, only the most important plays.
-  const RANK = { on: 1, off: 1, write: 1, hint: 2, mistake: 3, solved: 4 };
+  const RANK = { on: 1, off: 1, write: 1.5, hint: 2, mistake: 3, solved: 4 };
   let ctx = null, out = null, noise = null, queued = null;
   const api = { enabled: true, play };
 
