@@ -792,7 +792,6 @@
     if (btn.disabled) return;
     const label = btn.textContent;
     btn.disabled = true;
-    sfx("on");
     await new Promise((r) => setTimeout(r, 300));
     const c = SFX.context, out = SFX.output;
     if (!c) { btn.disabled = false; alert("Sound is off or audio didn't start"); return; }
