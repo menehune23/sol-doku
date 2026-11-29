@@ -2,33 +2,33 @@
 window.SFX = (() => {
   const SOUNDS = {
     on: [
-      {"wave":"noise","at":0,"dur":0.004,"gain":0.1003,"filter":["lowpass",2500,0.7],"attack":0.0005},
-      {"wave":"triangle","at":0,"dur":0.022,"f0":1600,"gain":0.198,"filter":["lowpass",3000,0.7],"attack":0.001}],
+      {"wave":"noise","at":0,"dur":0.004,"gain":0.1625,"filter":["highpass",3000,0.7],"attack":0.0005},
+      {"wave":"triangle","at":0,"dur":0.03,"f0":2400,"gain":0.1259,"filter":["lowpass",4000,0.7],"attack":0.003}],
     off: [
-      {"wave":"noise","at":0,"dur":0.006,"gain":0.5227,"filter":["bandpass",1150,1.5],"attack":0.0005},
-      {"wave":"triangle","at":0,"dur":0.026,"f0":1150,"gain":0.1644,"filter":["lowpass",3000,0.7],"attack":0.001}],
+      {"wave":"noise","at":0,"dur":0.006,"gain":0.4453,"filter":["bandpass",1600,1.5],"attack":0.0005},
+      {"wave":"triangle","at":0,"dur":0.034,"f0":1800,"gain":0.1255,"filter":["lowpass",4000,0.7],"attack":0.003}],
     write: [
-      {"wave":"noise","at":0,"dur":0.008,"gain":0.1316,"filter":["highpass",3000,0.7],"attack":0.0005},
-      {"wave":"sine","at":0.004,"dur":0.22,"f0":230,"f1":380,"gain":0.6669,"am":[36,0.55],"attack":0.018},
-      {"wave":"triangle","at":0.004,"dur":0.22,"f0":230,"f1":380,"gain":0.4446,"am":[36,0.55],"filter":["lowpass",1200,0.7],"attack":0.018}],
+      {"wave":"noise","at":0,"dur":0.008,"gain":0.0932,"filter":["highpass",3000,0.7],"attack":0.0005},
+      {"wave":"sine","at":0.004,"dur":0.22,"f0":230,"f1":380,"gain":0.4721,"am":[36,0.55],"attack":0.018},
+      {"wave":"triangle","at":0.004,"dur":0.22,"f0":230,"f1":380,"gain":0.3148,"am":[36,0.55],"filter":["lowpass",1200,0.7],"attack":0.018}],
     erase: [
-      {"wave":"noise","at":0,"dur":0.011,"gain":0.3813,"filter":["bandpass",1600,1.5],"attack":0.0005},
-      {"wave":"sine","at":0.004,"dur":0.22,"f0":230,"f1":140,"gain":0.6578,"am":[36,0.55],"attack":0.018},
-      {"wave":"triangle","at":0.004,"dur":0.22,"f0":230,"f1":140,"gain":0.4385,"am":[36,0.55],"filter":["lowpass",1200,0.7],"attack":0.018}],
+      {"wave":"noise","at":0,"dur":0.011,"gain":0.2699,"filter":["bandpass",1600,1.5],"attack":0.0005},
+      {"wave":"sine","at":0.004,"dur":0.22,"f0":230,"f1":140,"gain":0.4657,"am":[36,0.55],"attack":0.018},
+      {"wave":"triangle","at":0.004,"dur":0.22,"f0":230,"f1":140,"gain":0.3104,"am":[36,0.55],"filter":["lowpass",1200,0.7],"attack":0.018}],
     mistake: [
-      {"wave":"square","at":0,"dur":0.09,"f0":185,"gain":0.655,"attack":0.001,"filter":["lowpass",1400,0.7],"am":[60,0.5]},
-      {"wave":"square","at":0.11,"dur":0.13,"f0":185,"gain":0.655,"attack":0.001,"filter":["lowpass",1400,0.7],"am":[60,0.5]}],
+      {"wave":"square","at":0,"dur":0.09,"f0":185,"gain":0.4637,"attack":0.001,"filter":["lowpass",1400,0.7],"am":[60,0.5]},
+      {"wave":"square","at":0.11,"dur":0.13,"f0":185,"gain":0.4637,"attack":0.001,"filter":["lowpass",1400,0.7],"am":[60,0.5]}],
     hint: [
-      {"wave":"square","at":0.0,"dur":0.025,"f0":2100,"gain":0.41,"attack":0.001,"filter":["lowpass",5000,0.7]},
-      {"wave":"square","at":0.03,"dur":0.025,"f0":2800,"gain":0.41,"attack":0.001,"filter":["lowpass",5000,0.7]},
-      {"wave":"square","at":0.06,"dur":0.025,"f0":1900,"gain":0.41,"attack":0.001,"filter":["lowpass",5000,0.7]},
-      {"wave":"square","at":0.09,"dur":0.025,"f0":3100,"gain":0.41,"attack":0.001,"filter":["lowpass",5000,0.7]},
-      {"wave":"square","at":0.12,"dur":0.025,"f0":2400,"gain":0.41,"attack":0.001,"filter":["lowpass",5000,0.7]},
-      {"wave":"square","at":0.15,"dur":0.025,"f0":3400,"gain":0.41,"attack":0.001,"filter":["lowpass",5000,0.7]}],
+      {"wave":"square","at":0.0,"dur":0.025,"f0":2100,"gain":0.1632,"attack":0.001,"filter":["lowpass",5000,0.7]},
+      {"wave":"square","at":0.03,"dur":0.025,"f0":2800,"gain":0.1632,"attack":0.001,"filter":["lowpass",5000,0.7]},
+      {"wave":"square","at":0.06,"dur":0.025,"f0":1900,"gain":0.1632,"attack":0.001,"filter":["lowpass",5000,0.7]},
+      {"wave":"square","at":0.09,"dur":0.025,"f0":3100,"gain":0.1632,"attack":0.001,"filter":["lowpass",5000,0.7]},
+      {"wave":"square","at":0.12,"dur":0.025,"f0":2400,"gain":0.1632,"attack":0.001,"filter":["lowpass",5000,0.7]},
+      {"wave":"square","at":0.15,"dur":0.025,"f0":3400,"gain":0.1632,"attack":0.001,"filter":["lowpass",5000,0.7]}],
     solved: [
-      {"wave":"sine","dur":0.7,"f0":160,"f1":1300,"gain":0.8925,"am":[28,0.5],"attack":0.35},
-      {"wave":"noise","at":0.3,"dur":0.8,"gain":3.1238,"filter":["bandpass",2600,25],"attack":0.08},
-      {"wave":"sine","at":0.62,"dur":0.9,"f0":1300,"gain":0.4463,"am":[9,0.4],"attack":0.02}],
+      {"wave":"sine","dur":0.7,"f0":160,"f1":1300,"gain":0.5965,"am":[28,0.5],"attack":0.35},
+      {"wave":"noise","at":0.3,"dur":0.8,"gain":2.0878,"filter":["bandpass",2600,25],"attack":0.08},
+      {"wave":"sine","at":0.62,"dur":0.9,"f0":1300,"gain":0.2983,"am":[9,0.4],"attack":0.02}],
   };
   // When several sounds fire from one action, only the most important plays.
   const RANK = { on: 1, off: 1, write: 1.5, erase: 1.5, hint: 2, mistake: 3, solved: 4 };
