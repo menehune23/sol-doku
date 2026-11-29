@@ -35,12 +35,12 @@ window.SFX = (() => {
       {"wave":"square","at":0,"dur":0.09,"f0":185,"gain":0.6584,"attack":0.001,"filter":["lowpass",1400,0.7],"am":[60,0.5]},
       {"wave":"square","at":0.11,"dur":0.13,"f0":185,"gain":0.6584,"attack":0.001,"filter":["lowpass",1400,0.7],"am":[60,0.5]}],
     hint: [
-      {"wave":"square","at":0.0,"dur":0.025,"f0":2100,"gain":0.26,"attack":0.001,"filter":["lowpass",5000,0.7]},
-      {"wave":"square","at":0.03,"dur":0.025,"f0":2800,"gain":0.26,"attack":0.001,"filter":["lowpass",5000,0.7]},
-      {"wave":"square","at":0.06,"dur":0.025,"f0":1900,"gain":0.26,"attack":0.001,"filter":["lowpass",5000,0.7]},
-      {"wave":"square","at":0.09,"dur":0.025,"f0":3100,"gain":0.26,"attack":0.001,"filter":["lowpass",5000,0.7]},
-      {"wave":"square","at":0.12,"dur":0.025,"f0":2400,"gain":0.26,"attack":0.001,"filter":["lowpass",5000,0.7]},
-      {"wave":"square","at":0.15,"dur":0.025,"f0":3400,"gain":0.26,"attack":0.001,"filter":["lowpass",5000,0.7]}],
+      {"wave":"square","at":0.0,"dur":0.025,"f0":2100,"gain":0.13,"attack":0.001,"filter":["lowpass",5000,0.7]},
+      {"wave":"square","at":0.03,"dur":0.025,"f0":2800,"gain":0.13,"attack":0.001,"filter":["lowpass",5000,0.7]},
+      {"wave":"square","at":0.06,"dur":0.025,"f0":1900,"gain":0.13,"attack":0.001,"filter":["lowpass",5000,0.7]},
+      {"wave":"square","at":0.09,"dur":0.025,"f0":3100,"gain":0.13,"attack":0.001,"filter":["lowpass",5000,0.7]},
+      {"wave":"square","at":0.12,"dur":0.025,"f0":2400,"gain":0.13,"attack":0.001,"filter":["lowpass",5000,0.7]},
+      {"wave":"square","at":0.15,"dur":0.025,"f0":3400,"gain":0.13,"attack":0.001,"filter":["lowpass",5000,0.7]}],
     // Solved: one long rising sweep that fills the 3s wait and fades out as the results dialog opens.
     solved: [
       {"wave":"sine","dur":2.8,"f0":160,"f1":1300,"gain":1.5056,"am":[28,0.5],"attack":0.9}],
