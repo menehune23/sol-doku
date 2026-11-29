@@ -41,6 +41,16 @@ window.SFX = (() => {
       {"wave":"square","at":0.09,"dur":0.025,"f0":3100,"gain":0.13,"attack":0.001,"filter":["lowpass",5000,0.7]},
       {"wave":"square","at":0.12,"dur":0.025,"f0":2400,"gain":0.13,"attack":0.001,"filter":["lowpass",5000,0.7]},
       {"wave":"square","at":0.15,"dur":0.025,"f0":3400,"gain":0.13,"attack":0.001,"filter":["lowpass",5000,0.7]}],
+    // Results dialog: a quick bright arpeggio that picks up where the solved sweep tops out.
+    reward: [
+      {"wave":"sine","at":0.00,"dur":0.5,"f0":1300,"gain":0.3060,"attack":0.005},
+      {"wave":"triangle","at":0.00,"dur":0.3,"f0":1300,"gain":0.1530,"attack":0.005,"filter":["lowpass",3500,0.7]},
+      {"wave":"sine","at":0.06,"dur":0.5,"f0":1640,"gain":0.3060,"attack":0.005},
+      {"wave":"triangle","at":0.06,"dur":0.3,"f0":1640,"gain":0.1530,"attack":0.005,"filter":["lowpass",3500,0.7]},
+      {"wave":"sine","at":0.12,"dur":0.5,"f0":1950,"gain":0.3060,"attack":0.005},
+      {"wave":"triangle","at":0.12,"dur":0.3,"f0":1950,"gain":0.1530,"attack":0.005,"filter":["lowpass",3500,0.7]},
+      {"wave":"sine","at":0.18,"dur":0.5,"f0":2600,"gain":0.3060,"attack":0.005},
+      {"wave":"triangle","at":0.18,"dur":0.3,"f0":2600,"gain":0.1530,"attack":0.005,"filter":["lowpass",3500,0.7]}],
     // Solved: one long rising sweep that fills the 3s wait and fades out as the results dialog opens.
     solved: [
       {"wave":"sine","dur":2.8,"f0":160,"f1":1300,"gain":1.5056,"am":[28,0.5],"attack":0.9}],
@@ -53,9 +63,9 @@ window.SFX = (() => {
       {"wave":"triangle","at":0.48,"dur":0.56,"hold":0.16,"f0":110,"f1":200,"gain":0.4996,"am":[24,0.22],"filter":["lowpass",1200,0.7],"attack":0.12}],
   };
   // When several sounds fire from one action, only the most important plays.
-  const RANK = { on: 1, off: 1, keyOn: 1, keyOff: 1, open: 1.2, dismiss: 1.2, write: 1.5, erase: 1.5, hint: 2, reset: 2.5, mistake: 3, solved: 4 };
-  const LANE = { open: "sheet", dismiss: "sheet" };
-  const PAIR_GAP = { open: 0, dismiss: 0.2 };
+  const RANK = { on: 1, off: 1, keyOn: 1, keyOff: 1, open: 1.2, dismiss: 1.2, reward: 1.2, write: 1.5, erase: 1.5, hint: 2, reset: 2.5, mistake: 3, solved: 4 };
+  const LANE = { open: "sheet", dismiss: "sheet", reward: "sheet" };
+  const PAIR_GAP = { open: 0, dismiss: 0.2, reward: 0 };
   let ctx = null, out = null, noise = null;
   const queued = {};
   // Volume is a 0–100 setting on a squared curve: 100 plays the sounds at their tuned level.

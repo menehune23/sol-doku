@@ -432,6 +432,10 @@
   function win() {
     S.done = true;
     sfx("solved");
+    // The solved pulse plays once, in time with the solved sound.
+    $("#app").classList.add("just-solved");
+    clearTimeout(pulseTimer);
+    pulseTimer = setTimeout(() => $("#app").classList.remove("just-solved"), 3000);
     S.history = [];
     const best = store.get(BEST_KEY, {});
     const prev = best[S.level];
@@ -451,13 +455,13 @@
     clearTimeout(winTimer);
     winTimer = setTimeout(() => {
       if (!S.done || document.querySelector("dialog[open]")) return;
-      sfx("open");
+      sfx("reward");
       $("#win-sheet").showModal();
       sparks($("#win-sheet"), !S.hints && !S.mistakes);
     }, 3000);
   }
 
-  let winTimer = 0;
+  let winTimer = 0, pulseTimer = 0;
   let sparkRun = 0;
   function sparks(sheet, continuous) {
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -705,7 +709,13 @@
     closeSheet($("#new-sheet"));
     powerCycle(startGame, () => makeGame(pendingLevel));
   });
-  $("#solved-btn").addEventListener("click", () => { fillResults(); sfx("open"); $("#win-sheet").showModal(); sparks($("#win-sheet"), !S.hints && !S.mistakes); });
+  $("#solved-btn").addEventListener("click", () => { fillResults(); sfx("reward"); $("#win-sheet").showModal(); sparks($("#win-sheet"), !S.hints && !S.mistakes); });
+  // Staging-only shortcut for testing the solved flow.
+  $("#debug-solve")?.addEventListener("click", () => {
+    if (!S || S.done) return;
+    S.values = S.solution.slice();
+    afterMove();
+  });
   $("#win-new").addEventListener("click", () => closeSheet($("#win-sheet"), openNew));
 
   function resetGame() {
@@ -867,7 +877,7 @@
   }
 })();
 
-if (!/\.devinapps\.com$|^localhost$|^127\./.test(location.hostname)) document.getElementById("request-link")?.remove();
+if (!/\.devinapps\.com$|^localhost$|^127\./.test(location.hostname)) { document.getElementById("request-link")?.remove(); document.getElementById("debug-solve")?.remove(); }
 
 document.addEventListener("touchmove", (e) => {
   const dlg = document.querySelector("dialog[open]");
