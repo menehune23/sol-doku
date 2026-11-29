@@ -46,7 +46,7 @@ window.SFX = (() => {
   // When several sounds fire from one action, only the most important plays.
   const RANK = { on: 1, off: 1, open: 1.2, dismiss: 1.2, write: 1.5, erase: 1.5, hint: 2, reset: 2.5, mistake: 3, solved: 4 };
   const LANE = { open: "sheet", dismiss: "sheet" };
-  const PAIR_GAP = { open: 0.3, dismiss: 0.2 };
+  const PAIR_GAP = { open: 0, dismiss: 0.2 };
   let ctx = null, out = null, noise = null;
   const queued = {};
   const api = { enabled: true, play };
@@ -154,10 +154,10 @@ window.SFX = (() => {
       unlock();
       if (!ctx || document.hidden) return;
       const t0 = ctx.currentTime + 0.005;
-      // A tap with a flutter is staggered as a mirror: the open swell leads the tap, the close tap leads the fall.
+      // Taps play instantly; a flutter paired with a tap waits its gap.
       const lag = main && sheet ? PAIR_GAP[sheet] : 0;
-      if (main) SOUNDS[main].forEach((L) => layer(L, t0 + (sheet === "open" ? lag : 0)));
-      if (sheet) SOUNDS[sheet].forEach((L) => layer(L, t0 + (sheet === "dismiss" ? lag : 0)));
+      if (main) SOUNDS[main].forEach((L) => layer(L, t0));
+      if (sheet) SOUNDS[sheet].forEach((L) => layer(L, t0 + lag));
     }, 0);
   }
 
