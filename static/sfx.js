@@ -11,8 +11,8 @@ window.SFX = (() => {
       {"wave":"triangle","at":0.004,"dur":0.22,"f0":230,"f1":380,"gain":0.4446,"am":[36,0.55],"filter":["lowpass",1200,0.7],"attack":0.018}],
     erase: [
       {"wave":"noise","at":0,"dur":0.011,"gain":0.3813,"filter":["bandpass",1600,1.5],"attack":0.0005},
-      {"wave":"sine","at":0.004,"dur":0.22,"f0":380,"f1":230,"gain":0.6669,"am":[36,0.55],"attack":0.018},
-      {"wave":"triangle","at":0.004,"dur":0.22,"f0":380,"f1":230,"gain":0.4446,"am":[36,0.55],"filter":["lowpass",1200,0.7],"attack":0.018}],
+      {"wave":"sine","at":0.004,"dur":0.22,"f0":230,"f1":140,"gain":0.6578,"am":[36,0.55],"attack":0.018},
+      {"wave":"triangle","at":0.004,"dur":0.22,"f0":230,"f1":140,"gain":0.4385,"am":[36,0.55],"filter":["lowpass",1200,0.7],"attack":0.018}],
     mistake: [
       {"wave":"square","at":0,"dur":0.09,"f0":185,"gain":0.655,"attack":0.001,"filter":["lowpass",1400,0.7],"am":[60,0.5]},
       {"wave":"square","at":0.11,"dur":0.13,"f0":185,"gain":0.655,"attack":0.001,"filter":["lowpass",1400,0.7],"am":[60,0.5]}],
