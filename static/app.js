@@ -166,7 +166,6 @@
     $("#info-text").hidden = settings.sol;
     $("#stat-sol").textContent = solKey || "—";
     $("#stat-sol-ex").innerHTML = solKey ? "<i>as in</i> " + SOLAT[solKey].replace(/\[([^\]]+)\]/g, "<b>$1</b>") : "";
-    $("#hint-count").textContent = S.hints ? S.hints + "\nused" : "";
     $("#undo").disabled = !S.history.length || S.done;
     $("#app").classList.toggle("solved", S.done);
     syncPeak();
