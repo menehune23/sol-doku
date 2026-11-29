@@ -61,7 +61,9 @@
   };
   const save = () => store.set(KEY, S);
   Object.assign(settings, store.get("sudoku.settings", {}));
-  settings.volume = Math.min(100, Math.max(5, +settings.volume || 50));
+  // Volume never reaches zero; the Sound switch is the off control.
+  const MIN_VOLUME = 5;
+  settings.volume = Math.min(100, Math.max(MIN_VOLUME, +settings.volume || 50));
   const sfx = (name) => { SFX.enabled = settings.sound; SFX.volume = settings.volume; SFX.play(name); };
   const fmt = (sec) => {
     sec = Math.min(Math.floor(sec), 359999);
@@ -750,11 +752,11 @@
     const r = $("#set-volume");
     r.value = settings.volume;
     r.disabled = !settings.sound;
-    r.style.setProperty("--fill", `${(settings.volume - 5) / 0.95}%`);
+    r.style.setProperty("--fill", `${settings.volume}%`);
     $("#vol-val").textContent = `${settings.volume}%`;
   }
   $("#set-volume").addEventListener("input", (e) => {
-    settings.volume = +e.target.value;
+    settings.volume = Math.max(MIN_VOLUME, +e.target.value);
     store.set("sudoku.settings", settings);
     showVolume();
   });
@@ -767,7 +769,7 @@
       const box = r.getBoundingClientRect();
       const thumb = parseFloat(getComputedStyle(document.documentElement).fontSize) * 1.125;
       const f = Math.min(1, Math.max(0, (x - box.left - thumb / 2) / (box.width - thumb)));
-      const v = Math.round((+r.min + f * (r.max - r.min)) / r.step) * r.step;
+      const v = Math.max(MIN_VOLUME, Math.round(f * r.max / r.step) * r.step);
       if (v !== +r.value) { r.value = v; r.dispatchEvent(new Event("input")); }
     };
     let id = null;
