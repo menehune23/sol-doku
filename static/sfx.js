@@ -49,8 +49,8 @@ window.SFX = (() => {
   const PAIR_GAP = { open: 0, dismiss: 0.2 };
   let ctx = null, out = null, noise = null;
   const queued = {};
-  // Volume is a 0–100 setting; 30 is the level the sounds were tuned at.
-  const level = (v) => 0.4 * v / 30;
+  // Volume is a 0–100 setting; 50 plays the sounds at twice their tuned level.
+  const level = (v) => 0.8 * v / 30;
   const api = {
     enabled: true, play,
     get volume() { return vol; },
