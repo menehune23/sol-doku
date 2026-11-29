@@ -513,6 +513,15 @@
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const cv = $("#sparks");
     if (!cv.showPopover) return;
+    // Wait for the sheet's opening slide, so sparks leave its resting top edge.
+    const anims = sheet.getAnimations();
+    if (anims.length) {
+      const wait = ++sparkRun;
+      Promise.all(anims.map((x) => x.finished)).then(() => {
+        if (wait === sparkRun && sheet.open) sparks(sheet, continuous);
+      }, () => {});
+      return;
+    }
     const run = ++sparkRun;
     const dpr = devicePixelRatio || 1;
     if (!cv.matches(":popover-open")) cv.showPopover();
@@ -527,13 +536,11 @@
     const ps = [];
     const emit = (n) => {
       const r = sheet.getBoundingClientRect();
-      // Start at the sheet's resting top edge, even while its opening slide still has it lower.
-      const top = r.top - new DOMMatrix(getComputedStyle(sheet).transform).f;
       for (let k = 0; k < n; k++) {
         const a = -Math.PI / 2 + (Math.random() - 0.5) * 1.4;
         const v = (0.35 + Math.random() * 0.55) * rem;
         ps.push({
-          x: r.left - box.left + Math.random() * r.width, y: top - box.top,
+          x: r.left - box.left + Math.random() * r.width, y: r.top - box.top,
           vx: Math.cos(a) * v, vy: Math.sin(a) * v,
           life: 0, max: 45 + Math.random() * 35, w: 0.035 + Math.random() * 0.035,
         });
