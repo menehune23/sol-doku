@@ -67,8 +67,8 @@ window.SFX = (() => {
     set enabled(v) { if (v === on) return; on = v; if (on) startHum(); else stopHum(); },
     // When a sound ends, in seconds, so visuals can follow it.
     shape(name) { return { end: Math.max(...SOUNDS[name].map((l) => (l.at || 0) + l.dur)) }; },
-    // How long after scheduling a sound it reaches the speaker, in ms, so visuals can wait for it.
-    get latency() { return ctx ? ((ctx.outputLatency || 0) + (ctx.baseLatency || 0)) * 1000 : 0; },
+    // When a sound started now will reach the speaker, on the performance.now() clock, so visuals can land with it.
+    audibleNow() { return ctx ? perfAt(ctx.currentTime + 0.005) : performance.now(); },
     get volume() { return vol; },
     set volume(v) { vol = v; if (out) out.gain.value = level(v); },
   };
@@ -121,11 +121,19 @@ window.SFX = (() => {
   // Six nodes in all; it stops whenever sound or the page goes away.
   const HUM_LOOP = 6, HUM_GAIN = 0.12;
   let humWant = null, humNodes = null;
-  function hum(levels, delay = 0) {
+  // `at` is when the loop's start should be heard, on the performance.now() clock.
+  function hum(levels, at = performance.now()) {
     stopHum();
-    humWant = levels && { levels, at: performance.now() + delay * 1000 };
+    humWant = levels && { levels, at };
     startHum();
   }
+  // Maps between the audio clock and performance.now() at the speaker, including output latency.
+  function clock() {
+    const ts = ctx.getOutputTimestamp?.();
+    if (ts && ts.performanceTime) return ts;
+    return { contextTime: ctx.currentTime, performanceTime: performance.now() + ((ctx.outputLatency || 0) + (ctx.baseLatency || 0)) * 1000 };
+  }
+  function perfAt(t) { const c = clock(); return c.performanceTime + (t - c.contextTime) * 1000; }
   function startHum() {
     if (!humWant || humNodes || !on || !ctx || document.hidden) return;
     const sweep = SOUNDS.solved[0], [rateHz, depth] = sweep.am, top = sweep.f1;
@@ -149,8 +157,9 @@ window.SFX = (() => {
     hi.connect(g);
     lo.connect(lg).connect(g);
     g.connect(fade).connect(out);
-    const wait = Math.max(0, (humWant.at - performance.now()) / 1000), t = ctx.currentTime + wait;
-    const offset = wait ? 0 : ((performance.now() - humWant.at) / 1000) % HUM_LOOP;
+    const c = clock(), soonest = ctx.currentTime + 0.02;
+    let t = c.contextTime + (humWant.at - c.performanceTime) / 1000, offset = 0;
+    if (t < soonest) { offset = ((soonest - t) % HUM_LOOP); t = soonest; }
     fade.gain.setValueAtTime(0, t);
     fade.gain.linearRampToValueAtTime(1, t + 0.3);
     hi.start(t);

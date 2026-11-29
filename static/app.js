@@ -418,7 +418,7 @@
   // A held glow that flickers like a humming neon tube: fine jitter over slow random swells, looped.
   // The audible hum swells with the same curve, and both start on the audio clock so they land together.
   let btnHum = null;
-  function hum(peak, delay = 0) {
+  function hum(peak, at = performance.now()) {
     const n = 72, swells = Array.from({ length: 8 }, Math.random);
     swells[7] = swells[0];
     const levels = Array.from({ length: n }, (_, i) => {
@@ -427,14 +427,13 @@
     });
     SFX.enabled = settings.sound;
     SFX.volume = settings.volume;
-    SFX.hum(levels.map((l) => 1 - 0.5 * (1 - l)), delay / 1000);
+    SFX.hum(levels.map((l) => 1 - 0.5 * (1 - l)), at);
     btnHum?.cancel();
     peak.getAnimations().forEach((a) => a.cancel());
     const op = levels.map((l) => 1 - 0.16 * (1 - l));
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return op[0];
     const frames = [...op, op[0]].map((opacity) => ({ opacity }));
-    const start = performance.now() + delay + SFX.latency;
-    const loop = (anim) => { anim.startTime = start; return anim; };
+    const loop = (anim) => { anim.startTime = at; return anim; };
     loop(peak.animate(frames, { duration: 6000, iterations: Infinity }));
     btnHum = loop($("#solved-btn").animate(frames, { duration: 6000, iterations: Infinity, pseudoElement: "::after" }));
     return op[0];
@@ -445,10 +444,9 @@
   let revUp = false;
   function glowUp(peak) {
     revUp = false;
-    const ms = window.SFX.shape("solved").end * 1000, top = hum(peak, ms);
+    const ms = SFX.shape("solved").end * 1000, start = SFX.audibleNow(), top = hum(peak, start + ms);
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const frames = [{ opacity: 0 }, { opacity: top }], o = { duration: ms, easing: "ease-in", fill: "backwards" };
-    const start = performance.now() + SFX.latency;
     peak.animate(frames, o).startTime = start;
     $("#solved-btn").animate(frames, { ...o, pseudoElement: "::after" }).startTime = start;
   }
