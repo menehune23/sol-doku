@@ -655,7 +655,7 @@
     setTimeout(async () => {
       await swap();
       area.classList.replace("blip-out", "blip-in");
-      setTimeout(() => area.classList.remove("blip-in"), 420);
+      setTimeout(() => area.classList.remove("blip-in"), 560);
     }, 340);
   }
   $("#start").addEventListener("click", () => {
