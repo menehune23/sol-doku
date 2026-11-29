@@ -241,7 +241,7 @@
     commit();
     if (selected < 0 && !previewKey) return;
     sfx("off");
-    previewKey = selected >= 0 && S ? S.values[selected] || previewKey : 0;
+    previewKey = 0;
     selected = -1;
     render();
   }
