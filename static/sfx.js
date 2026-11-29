@@ -1,57 +1,57 @@
 // Synthesized console sounds ("on" for select/add, "write" for entering a value, "off" and "erase" for their reverses): each is a few short layers built with Web Audio, so there are no audio files.
 window.SFX = (() => {
   // Key clacks that start write/erase and keypad taps: short, resonant noise bursts like a hard plastic key.
-  const CLACK_ON = {"wave":"noise","at":0,"dur":0.014,"gain":0.8,"filter":["bandpass",2000,4],"attack":0.0005};
-  const CLACK_OFF = {"wave":"noise","at":0,"dur":0.016,"gain":1.8,"filter":["bandpass",1300,4],"attack":0.0005};
+  const CLACK_ON = {"wave":"noise","at":0,"dur":0.014,"gain":0.3584,"filter":["bandpass",2000,4],"attack":0.0005};
+  const CLACK_OFF = {"wave":"noise","at":0,"dur":0.016,"gain":0.8064,"filter":["bandpass",1300,4],"attack":0.0005};
   const SOUNDS = {
     on: [
-      {"wave":"sine","at":0,"dur":0.06,"f0":440,"gain":0.4996,"attack":0.006,"fm":[60,90]}],
+      {"wave":"sine","at":0,"dur":0.06,"f0":440,"gain":0.2238,"attack":0.006,"fm":[60,90]}],
     off: [
-      {"wave":"sine","at":0,"dur":0.07,"f0":330,"gain":0.6488,"attack":0.006,"fm":[45,70]}],
+      {"wave":"sine","at":0,"dur":0.07,"f0":330,"gain":0.2907,"attack":0.006,"fm":[45,70]}],
     // Keypad taps: the on/off blip after the same click that starts write/erase, like a keyboard key.
     keyOn: [
       CLACK_ON,
-      {"wave":"sine","at":0.004,"dur":0.06,"f0":440,"gain":0.4996,"attack":0.006,"fm":[60,90]}],
+      {"wave":"sine","at":0.004,"dur":0.06,"f0":440,"gain":0.2238,"attack":0.006,"fm":[60,90]}],
     keyOff: [
       CLACK_OFF,
-      {"wave":"sine","at":0.004,"dur":0.07,"f0":330,"gain":0.6488,"attack":0.006,"fm":[45,70]}],
+      {"wave":"sine","at":0.004,"dur":0.07,"f0":330,"gain":0.2907,"attack":0.006,"fm":[45,70]}],
     // Dialog dismissal: a low, muffled falling tone with a gentle throb.
     // Dialog open is dismissal played backwards: a low, muffled tone that swells as it rises.
     open: [
-      {"wave":"sine","at":0,"dur":0.3,"f0":90,"f1":450,"gain":0.9168,"attack":0.05,"rev":true,"am":[30,0.5],"filter":["lowpass",600,0.7]},
-      {"wave":"triangle","at":0,"dur":0.3,"f0":50,"f1":225,"gain":0.4584,"attack":0.05,"rev":true,"am":[30,0.5],"filter":["lowpass",500,0.7]}],
+      {"wave":"sine","at":0,"dur":0.3,"f0":90,"f1":450,"gain":0.4107,"attack":0.05,"rev":true,"am":[30,0.5],"filter":["lowpass",600,0.7]},
+      {"wave":"triangle","at":0,"dur":0.3,"f0":50,"f1":225,"gain":0.2054,"attack":0.05,"rev":true,"am":[30,0.5],"filter":["lowpass",500,0.7]}],
     dismiss: [
-      {"wave":"sine","at":0,"dur":0.3,"f0":450,"f1":90,"gain":0.9168,"attack":0.05,"am":[30,0.5],"filter":["lowpass",600,0.7]},
-      {"wave":"triangle","at":0,"dur":0.3,"f0":225,"f1":50,"gain":0.4584,"attack":0.05,"am":[30,0.5],"filter":["lowpass",500,0.7]}],
+      {"wave":"sine","at":0,"dur":0.3,"f0":450,"f1":90,"gain":0.4107,"attack":0.05,"am":[30,0.5],"filter":["lowpass",600,0.7]},
+      {"wave":"triangle","at":0,"dur":0.3,"f0":225,"f1":50,"gain":0.2054,"attack":0.05,"am":[30,0.5],"filter":["lowpass",500,0.7]}],
     write: [
       CLACK_ON,
-      {"wave":"sine","at":0.004,"dur":0.22,"f0":230,"f1":380,"gain":1.1916,"am":[36,0.55],"attack":0.018},
-      {"wave":"triangle","at":0.004,"dur":0.22,"f0":230,"f1":380,"gain":0.7944,"am":[36,0.55],"filter":["lowpass",1200,0.7],"attack":0.018}],
+      {"wave":"sine","at":0.004,"dur":0.22,"f0":230,"f1":380,"gain":0.5338,"am":[36,0.55],"attack":0.018},
+      {"wave":"triangle","at":0.004,"dur":0.22,"f0":230,"f1":380,"gain":0.3559,"am":[36,0.55],"filter":["lowpass",1200,0.7],"attack":0.018}],
     erase: [
       CLACK_OFF,
-      {"wave":"sine","at":0.004,"dur":0.22,"f0":230,"f1":140,"gain":1.8628,"am":[36,0.55],"attack":0.018},
-      {"wave":"triangle","at":0.004,"dur":0.22,"f0":230,"f1":140,"gain":1.2416,"am":[36,0.55],"filter":["lowpass",1200,0.7],"attack":0.018}],
+      {"wave":"sine","at":0.004,"dur":0.22,"f0":230,"f1":140,"gain":0.8345,"am":[36,0.55],"attack":0.018},
+      {"wave":"triangle","at":0.004,"dur":0.22,"f0":230,"f1":140,"gain":0.5562,"am":[36,0.55],"filter":["lowpass",1200,0.7],"attack":0.018}],
     mistake: [
-      {"wave":"square","at":0,"dur":0.09,"f0":185,"gain":0.6584,"attack":0.001,"filter":["lowpass",1400,0.7],"am":[60,0.5]},
-      {"wave":"square","at":0.11,"dur":0.13,"f0":185,"gain":0.6584,"attack":0.001,"filter":["lowpass",1400,0.7],"am":[60,0.5]}],
+      {"wave":"square","at":0,"dur":0.09,"f0":185,"gain":0.295,"attack":0.001,"filter":["lowpass",1400,0.7],"am":[60,0.5]},
+      {"wave":"square","at":0.11,"dur":0.13,"f0":185,"gain":0.295,"attack":0.001,"filter":["lowpass",1400,0.7],"am":[60,0.5]}],
     hint: [
-      {"wave":"square","at":0.0,"dur":0.025,"f0":2100,"gain":0.26,"attack":0.001,"filter":["lowpass",5000,0.7]},
-      {"wave":"square","at":0.03,"dur":0.025,"f0":2800,"gain":0.26,"attack":0.001,"filter":["lowpass",5000,0.7]},
-      {"wave":"square","at":0.06,"dur":0.025,"f0":1900,"gain":0.26,"attack":0.001,"filter":["lowpass",5000,0.7]},
-      {"wave":"square","at":0.09,"dur":0.025,"f0":3100,"gain":0.26,"attack":0.001,"filter":["lowpass",5000,0.7]},
-      {"wave":"square","at":0.12,"dur":0.025,"f0":2400,"gain":0.26,"attack":0.001,"filter":["lowpass",5000,0.7]},
-      {"wave":"square","at":0.15,"dur":0.025,"f0":3400,"gain":0.26,"attack":0.001,"filter":["lowpass",5000,0.7]}],
+      {"wave":"square","at":0.0,"dur":0.025,"f0":2100,"gain":0.1165,"attack":0.001,"filter":["lowpass",5000,0.7]},
+      {"wave":"square","at":0.03,"dur":0.025,"f0":2800,"gain":0.1165,"attack":0.001,"filter":["lowpass",5000,0.7]},
+      {"wave":"square","at":0.06,"dur":0.025,"f0":1900,"gain":0.1165,"attack":0.001,"filter":["lowpass",5000,0.7]},
+      {"wave":"square","at":0.09,"dur":0.025,"f0":3100,"gain":0.1165,"attack":0.001,"filter":["lowpass",5000,0.7]},
+      {"wave":"square","at":0.12,"dur":0.025,"f0":2400,"gain":0.1165,"attack":0.001,"filter":["lowpass",5000,0.7]},
+      {"wave":"square","at":0.15,"dur":0.025,"f0":3400,"gain":0.1165,"attack":0.001,"filter":["lowpass",5000,0.7]}],
     solved: [
-      {"wave":"sine","dur":0.7,"f0":160,"f1":1300,"gain":1.5056,"am":[28,0.5],"attack":0.35},
-      {"wave":"noise","at":0.3,"dur":0.8,"gain":5.2692,"filter":["bandpass",2600,25],"attack":0.08},
-      {"wave":"sine","at":0.62,"dur":0.9,"f0":1300,"gain":0.7528,"am":[9,0.4],"attack":0.02}],
+      {"wave":"sine","dur":0.7,"f0":160,"f1":1300,"gain":0.6745,"am":[28,0.5],"attack":0.35},
+      {"wave":"noise","at":0.3,"dur":0.8,"gain":2.361,"filter":["bandpass",2600,25],"attack":0.08},
+      {"wave":"sine","at":0.62,"dur":0.9,"f0":1300,"gain":0.3373,"am":[9,0.4],"attack":0.02}],
     // Reset/New game power cycle: winds down into the scanline, then powers up as the grid springs open.
     reset: [
-      {"wave":"sine","at":0.12,"dur":0.18,"f0":200,"f1":75,"curve":"in","hold":0.1,"gain":0.9252,"am":[20,0.4],"attack":0.02},
-      {"wave":"triangle","at":0.12,"dur":0.18,"f0":200,"f1":75,"curve":"in","hold":0.1,"gain":0.5552,"am":[20,0.4],"filter":["lowpass",1200,0.7],"attack":0.02},
-      {"wave":"noise","at":0.47,"dur":0.006,"gain":0.0464,"filter":["bandpass",1600,1.5],"attack":0.0005},
-      {"wave":"sine","at":0.48,"dur":0.56,"hold":0.16,"f0":75,"f1":200,"gain":0.8328,"am":[24,0.45],"attack":0.12},
-      {"wave":"triangle","at":0.48,"dur":0.56,"hold":0.16,"f0":75,"f1":200,"gain":0.4996,"am":[24,0.45],"filter":["lowpass",1200,0.7],"attack":0.12}],
+      {"wave":"sine","at":0.12,"dur":0.18,"f0":200,"f1":75,"curve":"in","hold":0.1,"gain":0.4145,"am":[20,0.4],"attack":0.02},
+      {"wave":"triangle","at":0.12,"dur":0.18,"f0":200,"f1":75,"curve":"in","hold":0.1,"gain":0.2487,"am":[20,0.4],"filter":["lowpass",1200,0.7],"attack":0.02},
+      {"wave":"noise","at":0.47,"dur":0.006,"gain":0.02079,"filter":["bandpass",1600,1.5],"attack":0.0005},
+      {"wave":"sine","at":0.48,"dur":0.56,"hold":0.16,"f0":75,"f1":200,"gain":0.3731,"am":[24,0.45],"attack":0.12},
+      {"wave":"triangle","at":0.48,"dur":0.56,"hold":0.16,"f0":75,"f1":200,"gain":0.2238,"am":[24,0.45],"filter":["lowpass",1200,0.7],"attack":0.12}],
   };
   // When several sounds fire from one action, only the most important plays.
   const RANK = { on: 1, off: 1, keyOn: 1, keyOff: 1, open: 1.2, dismiss: 1.2, write: 1.5, erase: 1.5, hint: 2, reset: 2.5, mistake: 3, solved: 4 };
@@ -69,14 +69,14 @@ window.SFX = (() => {
 
   let ctx = null, out = null, noise = null;
   const queued = {};
-  // Volume is a 0–100 setting on a squared curve: 100 plays the sounds at their tuned level.
-  const level = (v) => (v / 100) ** 2;
+  // Volume is a 0–100 setting: 50 plays the sounds at their tuned level and 100 at 2×, which still fits under the maximum.
+  const level = (v) => v / 50;
   const api = {
     enabled: true, play,
     get volume() { return vol; },
     set volume(v) { vol = v; if (out) out.gain.value = level(v); },
   };
-  let vol = 100;
+  let vol = 50;
 
   // Browsers only start audio from a user gesture; "ambient" follows the iPhone silent switch and mixes with music.
   function unlock() {
@@ -90,7 +90,7 @@ window.SFX = (() => {
       out.gain.value = level(vol);
       // A limiter keeps loud settings from clipping when sounds overlap.
       const lim = ctx.createDynamicsCompressor();
-      lim.threshold.value = -3;
+      lim.threshold.value = -0.5;
       lim.knee.value = 0;
       lim.ratio.value = 20;
       lim.attack.value = 0.002;
