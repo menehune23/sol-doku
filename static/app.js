@@ -636,7 +636,6 @@
   // Sheets
   function closeSheet(dlg, after) {
     if (!dlg.open || dlg.classList.contains("closing")) return;
-    sfx("dismiss");
     dlg.classList.add("closing");
     setTimeout(() => {
       dlg.querySelector(".sheet-body").scrollTop = 0;
@@ -728,7 +727,6 @@
   function openNew() {
     pendingLevel = S ? S.level : store.get("sudoku.level", DEFAULT_LEVEL);
     renderLevels();
-    sfx("open");
     $("#new-sheet").showModal();
   }
   $("#open-new").addEventListener("click", openNew);
@@ -754,7 +752,7 @@
     closeSheet($("#new-sheet"));
     powerCycle(startGame, () => makeGame(pendingLevel));
   });
-  $("#solved-btn").addEventListener("click", () => { fillResults(); sfx("open"); $("#win-sheet").showModal(); sparks($("#win-sheet"), !S.hints && !S.mistakes); });
+  $("#solved-btn").addEventListener("click", () => { fillResults(); $("#win-sheet").showModal(); sparks($("#win-sheet"), !S.hints && !S.mistakes); });
   // Staging-only shortcut for testing the solved flow.
   $("#debug-solve")?.addEventListener("click", () => {
     if (!S || S.done) return;
@@ -780,7 +778,7 @@
     render();
     renderTime();
   }
-  $("#open-reset").addEventListener("click", () => { if (S) { sfx("open"); $("#reset-sheet").showModal(); } });
+  $("#open-reset").addEventListener("click", () => { if (S) { $("#reset-sheet").showModal(); } });
   $("#do-reset").addEventListener("click", () => { sfx("reset"); closeSheet($("#reset-sheet")); powerCycle(resetGame); });
 
   function setHue(id) {
@@ -806,7 +804,6 @@
     $("#set-autonotes").checked = settings.autoNotes;
     $("#set-sound").checked = settings.sound;
     showVolume();
-    sfx("open");
     $("#hue-sheet").showModal();
   });
   [["#set-timer", "timer"], ["#set-errors", "errors"], ["#set-hints", "hints"], ["#set-sol", "sol"], ["#set-autonotes", "autoNotes"], ["#set-sound", "sound"]].forEach(([sel, key]) =>
