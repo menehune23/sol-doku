@@ -304,7 +304,7 @@
       S.notes[i] = 0;
       clearPeerNotes(i, d);
       S.pending = i;
-      sfx("on");
+      sfx("write");
       if (S.values.every((v, k) => v === S.solution[k])) { commit(); return; }
     }
     afterMove();
