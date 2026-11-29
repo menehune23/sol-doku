@@ -147,7 +147,8 @@ window.SFX = (() => {
       return;
     }
     queued[lane] = name;
-    queueMicrotask(() => {
+    // A task, not a microtask, so sounds from separate click listeners still meet here.
+    setTimeout(() => {
       const { main, sheet } = queued;
       queued.main = queued.sheet = null;
       unlock();
@@ -157,7 +158,7 @@ window.SFX = (() => {
       const lag = main && sheet ? PAIR_GAP : 0;
       if (main) SOUNDS[main].forEach((L) => layer(L, t0 + (sheet === "open" ? lag : 0)));
       if (sheet) SOUNDS[sheet].forEach((L) => layer(L, t0 + (sheet === "dismiss" ? lag : 0)));
-    });
+    }, 0);
   }
 
 
