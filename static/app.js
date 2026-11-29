@@ -668,7 +668,7 @@
     renderTime();
   }
   $("#open-reset").addEventListener("click", () => { if (S) $("#reset-sheet").showModal(); });
-  $("#do-reset").addEventListener("click", () => closeSheet($("#reset-sheet"), resetGame));
+  $("#do-reset").addEventListener("click", () => { sfx("reset"); closeSheet($("#reset-sheet"), resetGame); });
 
   function setHue(id) {
     document.documentElement.dataset.hue = id;
