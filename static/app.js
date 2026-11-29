@@ -508,9 +508,9 @@
     requestAnimationFrame(tick);
   }
 
-  function newGame(level) {
+  function newGame(level, quiet) {
     clearTimeout(winTimer);
-    $("#loading").hidden = false;
+    $("#loading").hidden = Boolean(quiet);
     return new Promise((done) => setTimeout(() => {
       const g = Sudoku.generate(level);
       S = {
@@ -661,7 +661,7 @@
   $("#start").addEventListener("click", () => {
     sfx("reset");
     closeSheet($("#new-sheet"));
-    powerCycle(() => newGame(pendingLevel));
+    powerCycle(() => newGame(pendingLevel, true));
   });
   $("#solved-btn").addEventListener("click", () => { fillResults(); $("#win-sheet").showModal(); sparks($("#win-sheet"), !S.hints && !S.mistakes); });
   $("#win-new").addEventListener("click", () => closeSheet($("#win-sheet"), openNew));
