@@ -156,6 +156,40 @@ button:focus-visible, .cell:focus-visible { outline: 0.125rem solid var(--accent
 }
 /* The board and its solved peak copy share one grid slot, so both get identical sizing. */
 .board-wrap > .board { grid-area: 1 / 1; }
+/* Power cycle: only transform and opacity animate, so it stays on the compositor. */
+.board-area { position: relative; }
+.board-area::after {
+  content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 2px; margin-top: -1px;
+  background: var(--accent); box-shadow: 0 0 0.5rem 0.125rem rgba(var(--accent-rgb), 0.7);
+  opacity: 0; pointer-events: none;
+}
+.blip-out, .blip-in { pointer-events: none; }
+.blip-out .board-wrap { animation: blip-out 340ms ease-in forwards; }
+.blip-out::after { animation: line-out 340ms ease-in forwards; }
+.blip-in .board-wrap { animation: blip-in 420ms ease-out both; }
+.blip-in::after { animation: line-in 420ms ease-out both; }
+@keyframes blip-out {
+  12% { opacity: 0.4; } 24% { opacity: 1; } 36% { opacity: 0.6; }
+  48% { opacity: 1; transform: none; }
+  80% { opacity: 1; transform: scaleY(0.01); }
+  100% { opacity: 0; transform: scaleY(0.01); }
+}
+@keyframes line-out {
+  0%, 70% { opacity: 0; }
+  80% { opacity: 1; transform: none; }
+  100% { opacity: 1; transform: scaleX(0); }
+}
+@keyframes blip-in {
+  0%, 30% { opacity: 0; transform: scaleY(0.01); }
+  35% { opacity: 1; }
+  70% { transform: none; }
+  78% { opacity: 0.5; } 88%, 100% { opacity: 1; transform: none; }
+}
+@keyframes line-in {
+  0% { opacity: 1; transform: scaleX(0); }
+  30% { opacity: 1; transform: none; }
+  45%, 100% { opacity: 0; transform: none; }
+}
 .board {
   --box-line: color-mix(in srgb, var(--accent) 80%, var(--surface));
   --letter: color-mix(in srgb, var(--accent) 80%, white);
