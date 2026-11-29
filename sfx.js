@@ -5,6 +5,14 @@ window.SFX = (() => {
       {"wave":"sine","at":0,"dur":0.06,"f0":440,"gain":0.1249,"attack":0.006,"fm":[60,90]}],
     off: [
       {"wave":"sine","at":0,"dur":0.07,"f0":330,"gain":0.1622,"attack":0.006,"fm":[45,70]}],
+    // Dialog dismissal: a low, muffled falling tone with a gentle throb.
+    // Dialog open is dismissal played backwards: a low, muffled tone that swells as it rises.
+    open: [
+      {"wave":"sine","at":0,"dur":0.3,"f0":90,"f1":450,"gain":0.2292,"attack":0.05,"rev":true,"am":[30,0.5],"filter":["lowpass",600,0.7]},
+      {"wave":"triangle","at":0,"dur":0.3,"f0":50,"f1":225,"gain":0.1146,"attack":0.05,"rev":true,"am":[30,0.5],"filter":["lowpass",500,0.7]}],
+    dismiss: [
+      {"wave":"sine","at":0,"dur":0.3,"f0":450,"f1":90,"gain":0.2292,"attack":0.05,"am":[30,0.5],"filter":["lowpass",600,0.7]},
+      {"wave":"triangle","at":0,"dur":0.3,"f0":225,"f1":50,"gain":0.1146,"attack":0.05,"am":[30,0.5],"filter":["lowpass",500,0.7]}],
     write: [
       {"wave":"noise","at":0,"dur":0.008,"gain":0.0932,"filter":["highpass",3000,0.7],"attack":0.0005},
       {"wave":"sine","at":0.004,"dur":0.22,"f0":230,"f1":380,"gain":0.4721,"am":[36,0.55],"attack":0.018},
@@ -27,16 +35,20 @@ window.SFX = (() => {
       {"wave":"sine","dur":0.7,"f0":160,"f1":1300,"gain":0.5965,"am":[28,0.5],"attack":0.35},
       {"wave":"noise","at":0.3,"dur":0.8,"gain":2.0878,"filter":["bandpass",2600,25],"attack":0.08},
       {"wave":"sine","at":0.62,"dur":0.9,"f0":1300,"gain":0.2983,"am":[9,0.4],"attack":0.02}],
+    // Reset/New game power cycle: winds down into the scanline, then powers up as the grid springs open.
     reset: [
-      {"wave":"sine","at":0,"dur":0.32,"f0":300,"f1":110,"gain":0.2313,"am":[20,0.4],"attack":0.02},
-      {"wave":"triangle","at":0,"dur":0.32,"f0":300,"f1":110,"gain":0.1388,"am":[20,0.4],"filter":["lowpass",1200,0.7],"attack":0.02},
-      {"wave":"noise","at":0.36,"dur":0.006,"gain":0.0116,"filter":["bandpass",1600,1.5],"attack":0.0005},
-      {"wave":"sine","at":0.37,"dur":0.38,"f0":110,"f1":300,"gain":0.2082,"am":[24,0.45],"attack":0.12},
-      {"wave":"triangle","at":0.37,"dur":0.38,"f0":110,"f1":300,"gain":0.1249,"am":[24,0.45],"filter":["lowpass",1200,0.7],"attack":0.12}],
+      {"wave":"sine","at":0.12,"dur":0.18,"f0":200,"f1":75,"curve":"in","hold":0.1,"gain":0.2313,"am":[20,0.4],"attack":0.02},
+      {"wave":"triangle","at":0.12,"dur":0.18,"f0":200,"f1":75,"curve":"in","hold":0.1,"gain":0.1388,"am":[20,0.4],"filter":["lowpass",1200,0.7],"attack":0.02},
+      {"wave":"noise","at":0.47,"dur":0.006,"gain":0.0116,"filter":["bandpass",1600,1.5],"attack":0.0005},
+      {"wave":"sine","at":0.48,"dur":0.46,"f0":75,"f1":200,"gain":0.2082,"am":[24,0.45],"attack":0.12},
+      {"wave":"triangle","at":0.48,"dur":0.46,"f0":75,"f1":200,"gain":0.1249,"am":[24,0.45],"filter":["lowpass",1200,0.7],"attack":0.12}],
   };
   // When several sounds fire from one action, only the most important plays.
-  const RANK = { on: 1, off: 1, write: 1.5, erase: 1.5, hint: 2, reset: 2.5, mistake: 3, solved: 4 };
-  let ctx = null, out = null, noise = null, queued = null;
+  const RANK = { on: 1, off: 1, open: 1.2, dismiss: 1.2, write: 1.5, erase: 1.5, hint: 2, reset: 2.5, mistake: 3, solved: 4 };
+  const LANE = { open: "sheet", dismiss: "sheet" };
+  const PAIR_GAP = 0.1;
+  let ctx = null, out = null, noise = null;
+  const queued = {};
   const api = { enabled: true, play };
 
   // Browsers only start audio from a user gesture; "ambient" follows the iPhone silent switch and mixes with music.
@@ -78,8 +90,10 @@ window.SFX = (() => {
     } else {
       src = ctx.createOscillator();
       src.type = L.wave === "saw" ? "sawtooth" : L.wave;
-      src.frequency.setValueAtTime(L.f0, t);
-      if (L.f1 && L.f1 !== L.f0) src.frequency.exponentialRampToValueAtTime(L.f1, end);
+      if (L.curve !== "in") src.frequency.setValueAtTime(L.f0, t);
+      // "in" eases the glide: the pitch holds, then plunges near the end.
+      if (L.f1 && L.curve === "in") src.frequency.setValueCurveAtTime(Float32Array.from({ length: 32 }, (_, i) => L.f0 * (L.f1 / L.f0) ** ((i / 31) ** 3)), t, L.dur);
+      else if (L.f1 && L.f1 !== L.f0) src.frequency.exponentialRampToValueAtTime(L.f1, end);
       if (L.fm) {
         const m = ctx.createOscillator(), mg = ctx.createGain();
         m.frequency.value = L.fm[0];
@@ -101,15 +115,24 @@ window.SFX = (() => {
     if (L.filter) {
       const f = ctx.createBiquadFilter();
       f.type = L.filter[0];
-      f.frequency.value = L.filter[1];
+      f.frequency.setValueAtTime(L.filter[1], t);
+      if (L.filter[3]) f.frequency.exponentialRampToValueAtTime(L.filter[3], end);
       // Web Audio takes bandpass Q as a ratio but lowpass Q in dB.
       f.Q.value = f.type === "bandpass" ? L.filter[2] : 20 * Math.log10(L.filter[2]);
       node = node.connect(f);
     }
     const env = ctx.createGain();
-    env.gain.setValueAtTime(0, t);
-    env.gain.linearRampToValueAtTime(L.gain, t + att);
-    env.gain.exponentialRampToValueAtTime(L.gain * 0.001, end);
+    // "rev" plays the envelope backwards: it swells and stops sharply, mirroring a normal fade.
+    if (L.rev) {
+      env.gain.setValueAtTime(L.gain * 0.001, t);
+      env.gain.exponentialRampToValueAtTime(L.gain, end - att);
+      env.gain.linearRampToValueAtTime(0, end);
+    } else {
+      env.gain.setValueAtTime(0, t);
+      env.gain.linearRampToValueAtTime(L.gain, t + att);
+      if (L.hold) env.gain.setValueAtTime(L.gain, t + att + L.hold);
+      env.gain.exponentialRampToValueAtTime(L.gain * 0.001, end);
+    }
     node.connect(env).connect(out);
     src.start(t);
     src.stop(end + 0.01);
@@ -117,20 +140,27 @@ window.SFX = (() => {
 
   function play(name) {
     if (!api.enabled || !SOUNDS[name]) return;
-    if (queued) {
-      if (RANK[name] > RANK[queued]) queued = name;
+    // Dialog sounds have their own lane, so they layer with button taps instead of replacing them.
+    const lane = LANE[name] || "main";
+    if (queued.main || queued.sheet) {
+      if (!queued[lane] || RANK[name] > RANK[queued[lane]]) queued[lane] = name;
       return;
     }
-    queued = name;
-    queueMicrotask(() => {
-      const n = queued;
-      queued = null;
+    queued[lane] = name;
+    // A task, not a microtask, so sounds from separate click listeners still meet here.
+    setTimeout(() => {
+      const { main, sheet } = queued;
+      queued.main = queued.sheet = null;
       unlock();
       if (!ctx || document.hidden) return;
       const t0 = ctx.currentTime + 0.005;
-      SOUNDS[n].forEach((L) => layer(L, t0));
-    });
+      // A tap with a flutter is staggered as a mirror: the open swell leads the tap, the close tap leads the fall.
+      const lag = main && sheet ? PAIR_GAP : 0;
+      if (main) SOUNDS[main].forEach((L) => layer(L, t0 + (sheet === "open" ? lag : 0)));
+      if (sheet) SOUNDS[sheet].forEach((L) => layer(L, t0 + (sheet === "dismiss" ? lag : 0)));
+    }, 0);
   }
+
 
   return api;
 })();

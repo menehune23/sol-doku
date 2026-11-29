@@ -434,6 +434,7 @@
     clearTimeout(winTimer);
     winTimer = setTimeout(() => {
       if (!S.done || document.querySelector("dialog[open]")) return;
+      sfx("open");
       $("#win-sheet").showModal();
       sparks($("#win-sheet"), !S.hints && !S.mistakes);
     }, 3000);
@@ -517,33 +518,38 @@
     $("#notes").setAttribute("aria-pressed", "false");
   }
 
-  function newGame(level, quiet) {
+  function makeGame(level) {
+    const g = Sudoku.generate(level);
+    return {
+      level,
+      puzzle: g.puzzle,
+      solution: g.solution,
+      clues: g.clues,
+      sym: pickSym(),
+      values: g.puzzle.slice(),
+      notes: Array(81).fill(0),
+      hinted: [],
+      history: [],
+      mistakes: 0,
+      hints: 0,
+      elapsed: 0,
+      done: false,
+    };
+  }
+  function startGame(game) {
     clearTimeout(winTimer);
-    $("#loading").hidden = Boolean(quiet);
-    return new Promise((done) => setTimeout(() => {
-      const g = Sudoku.generate(level);
-      S = {
-        level,
-        puzzle: g.puzzle,
-        solution: g.solution,
-        clues: g.clues,
-        sym: pickSym(),
-        values: g.puzzle.slice(),
-        notes: Array(81).fill(0),
-        hinted: [],
-        history: [],
-        mistakes: 0,
-        hints: 0,
-        elapsed: 0,
-        done: false,
-      };
-      store.set("sudoku.level", level);
-      clearUi();
-      save();
-      render();
+    S = game;
+    store.set("sudoku.level", game.level);
+    clearUi();
+    save();
+    render();
+  }
+  function newGame(level) {
+    $("#loading").hidden = false;
+    setTimeout(() => {
+      startGame(makeGame(level));
       $("#loading").hidden = true;
-      done();
-    }, 60));
+    }, 60);
   }
 
   // Timer
@@ -564,6 +570,7 @@
   // Sheets
   function closeSheet(dlg, after) {
     if (!dlg.open || dlg.classList.contains("closing")) return;
+    sfx("dismiss");
     dlg.classList.add("closing");
     setTimeout(() => {
       dlg.querySelector(".sheet-body").scrollTop = 0;
@@ -582,8 +589,13 @@
     dlg.addEventListener("change", (e) => {
       if (e.target.type === "checkbox") sfx(e.target.checked ? "on" : "off");
     });
+    // Swiping down or tapping outside closes the sheet, which plays the flutter down.
+    const dismiss = () => {
+      closeSheet(dlg);
+    };
     dlg.addEventListener("click", (e) => {
-      if (e.target === dlg || e.target.closest("[data-close]")) closeSheet(dlg);
+      if (e.target === dlg) dismiss();
+      else if (e.target.closest("[data-close]")) closeSheet(dlg);
     });
     dlg.addEventListener("cancel", (e) => { e.preventDefault(); closeSheet(dlg); });
     const body = document.createElement("div");
@@ -627,7 +639,7 @@
       dlg.style.transform = "";
       dlg.style.removeProperty("--scrim");
       const flick = dy > 30 && dy / Math.max(e.timeStamp - t, 1) > 0.5;
-      if (dy > 90 || flick || (dy < 6 && e.target.closest(".grabber"))) closeSheet(dlg);
+      if (dy > 90 || flick || (dy < 6 && e.target.closest(".grabber"))) dismiss();
     };
     window.addEventListener("pointerup", endDrag);
     window.addEventListener("pointercancel", endDrag);
@@ -650,27 +662,33 @@
   function openNew() {
     pendingLevel = S ? S.level : store.get("sudoku.level", DEFAULT_LEVEL);
     renderLevels();
+    sfx("open");
     $("#new-sheet").showModal();
   }
   $("#open-new").addEventListener("click", openNew);
   // The grid collapses to a scanline, swaps, and powers back on, in time with the reset sound.
-  function powerCycle(swap) {
+  // Any slow work (building a new grid) runs during the collapse so the swap stays on time.
+  function powerCycle(swap, prep) {
     const area = $(".board-area");
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return void swap();
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return void swap(prep && prep());
+    const t0 = performance.now();
     area.classList.remove("blip-in");
     area.classList.add("blip-out");
-    setTimeout(async () => {
-      await swap();
-      area.classList.replace("blip-out", "blip-in");
-      setTimeout(() => area.classList.remove("blip-in"), 640);
-    }, 340);
+    requestAnimationFrame(() => setTimeout(() => {
+      const next = prep && prep();
+      setTimeout(() => {
+        swap(next);
+        area.classList.replace("blip-out", "blip-in");
+        setTimeout(() => area.classList.remove("blip-in"), 640);
+      }, Math.max(0, 340 - (performance.now() - t0)));
+    }));
   }
   $("#start").addEventListener("click", () => {
     sfx("reset");
     closeSheet($("#new-sheet"));
-    powerCycle(() => newGame(pendingLevel, true));
+    powerCycle(startGame, () => makeGame(pendingLevel));
   });
-  $("#solved-btn").addEventListener("click", () => { fillResults(); $("#win-sheet").showModal(); sparks($("#win-sheet"), !S.hints && !S.mistakes); });
+  $("#solved-btn").addEventListener("click", () => { fillResults(); sfx("open"); $("#win-sheet").showModal(); sparks($("#win-sheet"), !S.hints && !S.mistakes); });
   $("#win-new").addEventListener("click", () => closeSheet($("#win-sheet"), openNew));
 
   function resetGame() {
@@ -690,7 +708,7 @@
     render();
     renderTime();
   }
-  $("#open-reset").addEventListener("click", () => { if (S) $("#reset-sheet").showModal(); });
+  $("#open-reset").addEventListener("click", () => { if (S) { sfx("open"); $("#reset-sheet").showModal(); } });
   $("#do-reset").addEventListener("click", () => { sfx("reset"); closeSheet($("#reset-sheet")); powerCycle(resetGame); });
 
   function setHue(id) {
@@ -715,6 +733,7 @@
     $("#set-sol").checked = settings.sol;
     $("#set-autonotes").checked = settings.autoNotes;
     $("#set-sound").checked = settings.sound;
+    sfx("open");
     $("#hue-sheet").showModal();
   });
   [["#set-timer", "timer"], ["#set-errors", "errors"], ["#set-hints", "hints"], ["#set-sol", "sol"], ["#set-autonotes", "autoNotes"], ["#set-sound", "sound"]].forEach(([sel, key]) =>

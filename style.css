@@ -172,12 +172,12 @@ button:focus-visible, .cell:focus-visible { outline: 0.125rem solid var(--accent
 @keyframes blip-out {
   12% { opacity: 0.4; } 24% { opacity: 1; } 36% { opacity: 0.6; }
   40% { opacity: 1; transform: none; animation-timing-function: cubic-bezier(0.7, 0, 0.9, 0.3); }
-  82% { opacity: 1; transform: scale(0.6, 0.01); }
-  100% { opacity: 0; transform: scale(0.6, 0.01); }
+  82% { opacity: 1; transform: scale(0.5, 0.01); }
+  100% { opacity: 0; transform: scale(0.5, 0.01); }
 }
 @keyframes line-out {
-  0%, 74% { opacity: 0; transform: scaleX(0.6); }
-  82%, 100% { opacity: 1; transform: scaleX(0.6); }
+  0%, 74% { opacity: 0; transform: scaleX(0.5); }
+  82%, 100% { opacity: 1; transform: scaleX(0.5); }
 }
 @keyframes blip-in {
   0% { opacity: 0; transform: scaleY(0.01); }
@@ -187,7 +187,7 @@ button:focus-visible, .cell:focus-visible { outline: 0.125rem solid var(--accent
   80% { opacity: 0.5; } 90%, 100% { opacity: 1; transform: none; }
 }
 @keyframes line-in {
-  0% { opacity: 1; transform: scaleX(0.6); animation-timing-function: cubic-bezier(0.3, 0, 0.2, 1); }
+  0% { opacity: 1; transform: scaleX(0.5); animation-timing-function: cubic-bezier(0.3, 0, 0.2, 1); }
   32%, 38% { opacity: 1; transform: none; }
   50%, 100% { opacity: 0; transform: none; }
 }
