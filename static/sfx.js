@@ -18,19 +18,23 @@ window.SFX = (() => {
     // Dialog dismissal: a low, muffled falling tone with a gentle throb.
     // Dialog open is dismissal played backwards: a low, muffled tone that swells as it rises.
     open: [
-      {"wave":"sine","at":0,"dur":0.3,"f0":90,"f1":450,"gain":0.9168,"attack":0.05,"rev":true,"am":[30,0.5],"filter":["lowpass",600,0.7]},
-      {"wave":"triangle","at":0,"dur":0.3,"f0":50,"f1":225,"gain":0.4584,"attack":0.05,"rev":true,"am":[30,0.5],"filter":["lowpass",500,0.7]}],
+      {"wave":"sine","at":0,"dur":0.3,"f0":90,"f1":450,"gain":0.7459,"attack":0.05,"rev":true,"am":[30,0.25],"filter":["lowpass",600,0.7]},
+      {"wave":"sine","at":0,"dur":0.3,"f0":360,"f1":1800,"gain":0.2611,"attack":0.05,"rev":true,"am":[30,0.25]},
+      {"wave":"triangle","at":0,"dur":0.3,"f0":50,"f1":225,"gain":0.3729,"attack":0.05,"rev":true,"am":[30,0.25],"filter":["lowpass",500,0.7]}],
     dismiss: [
-      {"wave":"sine","at":0,"dur":0.3,"f0":450,"f1":90,"gain":0.9168,"attack":0.05,"am":[30,0.5],"filter":["lowpass",600,0.7]},
-      {"wave":"triangle","at":0,"dur":0.3,"f0":225,"f1":50,"gain":0.4584,"attack":0.05,"am":[30,0.5],"filter":["lowpass",500,0.7]}],
+      {"wave":"sine","at":0,"dur":0.3,"f0":450,"f1":90,"gain":0.7429,"attack":0.05,"am":[30,0.25],"filter":["lowpass",600,0.7]},
+      {"wave":"sine","at":0,"dur":0.3,"f0":1800,"f1":360,"gain":0.26,"attack":0.05,"am":[30,0.25]},
+      {"wave":"triangle","at":0,"dur":0.3,"f0":225,"f1":50,"gain":0.3715,"attack":0.05,"am":[30,0.25],"filter":["lowpass",500,0.7]}],
     write: [
       CLACK_ON,
-      {"wave":"sine","at":0.004,"dur":0.22,"f0":230,"f1":380,"gain":1.1916,"am":[36,0.55],"attack":0.018},
-      {"wave":"triangle","at":0.004,"dur":0.22,"f0":230,"f1":380,"gain":0.7944,"am":[36,0.55],"filter":["lowpass",1200,0.7],"attack":0.018}],
+      {"wave":"sine","at":0.004,"dur":0.22,"f0":230,"f1":380,"gain":0.8388,"am":[36,0.275],"attack":0.018},
+      {"wave":"sine","at":0.004,"dur":0.22,"f0":1380,"f1":2280,"gain":0.2936,"am":[36,0.275],"attack":0.018},
+      {"wave":"triangle","at":0.004,"dur":0.22,"f0":230,"f1":380,"gain":0.5592,"am":[36,0.275],"filter":["lowpass",1200,0.7],"attack":0.018}],
     erase: [
       CLACK_OFF,
-      {"wave":"sine","at":0.004,"dur":0.22,"f0":230,"f1":140,"gain":1.8628,"am":[36,0.55],"attack":0.018},
-      {"wave":"triangle","at":0.004,"dur":0.22,"f0":230,"f1":140,"gain":1.2416,"am":[36,0.55],"filter":["lowpass",1200,0.7],"attack":0.018}],
+      {"wave":"sine","at":0.004,"dur":0.22,"f0":230,"f1":140,"gain":0.8433,"am":[36,0.275],"attack":0.018},
+      {"wave":"sine","at":0.004,"dur":0.22,"f0":1380,"f1":840,"gain":0.2952,"am":[36,0.275],"attack":0.018},
+      {"wave":"triangle","at":0.004,"dur":0.22,"f0":230,"f1":140,"gain":0.5621,"am":[36,0.275],"filter":["lowpass",1200,0.7],"attack":0.018}],
     mistake: [
       {"wave":"square","at":0,"dur":0.09,"f0":185,"gain":0.6584,"attack":0.001,"filter":["lowpass",1400,0.7],"am":[60,0.5]},
       {"wave":"square","at":0.11,"dur":0.13,"f0":185,"gain":0.6584,"attack":0.001,"filter":["lowpass",1400,0.7],"am":[60,0.5]}],
@@ -47,11 +51,13 @@ window.SFX = (() => {
       {"wave":"sine","at":0.62,"dur":0.9,"f0":1300,"gain":0.7528,"am":[9,0.4],"attack":0.02}],
     // Reset/New game power cycle: winds down into the scanline, then powers up as the grid springs open.
     reset: [
-      {"wave":"sine","at":0.12,"dur":0.18,"f0":200,"f1":75,"curve":"in","hold":0.1,"gain":0.9252,"am":[20,0.4],"attack":0.02},
-      {"wave":"triangle","at":0.12,"dur":0.18,"f0":200,"f1":75,"curve":"in","hold":0.1,"gain":0.5552,"am":[20,0.4],"filter":["lowpass",1200,0.7],"attack":0.02},
+      {"wave":"sine","at":0.12,"dur":0.18,"f0":200,"f1":75,"curve":"in","hold":0.1,"gain":0.5577,"am":[20,0.2],"attack":0.02},
+      {"wave":"sine","at":0.12,"dur":0.18,"f0":1600,"f1":600,"curve":"in","hold":0.1,"gain":0.0837,"am":[20,0.2],"attack":0.02},
+      {"wave":"triangle","at":0.12,"dur":0.18,"f0":200,"f1":75,"curve":"in","hold":0.1,"gain":0.3347,"am":[20,0.2],"filter":["lowpass",1200,0.7],"attack":0.02},
       {"wave":"noise","at":0.47,"dur":0.006,"gain":0.0464,"filter":["bandpass",1600,1.5],"attack":0.0005},
-      {"wave":"sine","at":0.48,"dur":0.56,"hold":0.16,"f0":75,"f1":200,"gain":0.8328,"am":[24,0.45],"attack":0.12},
-      {"wave":"triangle","at":0.48,"dur":0.56,"hold":0.16,"f0":75,"f1":200,"gain":0.4996,"am":[24,0.45],"filter":["lowpass",1200,0.7],"attack":0.12}],
+      {"wave":"sine","at":0.48,"dur":0.56,"hold":0.16,"f0":75,"f1":200,"gain":0.502,"am":[24,0.225],"attack":0.12},
+      {"wave":"sine","at":0.48,"dur":0.56,"hold":0.16,"f0":600,"f1":1600,"gain":0.0753,"am":[24,0.225],"attack":0.12},
+      {"wave":"triangle","at":0.48,"dur":0.56,"hold":0.16,"f0":75,"f1":200,"gain":0.3012,"am":[24,0.225],"filter":["lowpass",1200,0.7],"attack":0.12}],
   };
   // When several sounds fire from one action, only the most important plays.
   const RANK = { on: 1, off: 1, keyOn: 1, keyOff: 1, open: 1.2, dismiss: 1.2, write: 1.5, erase: 1.5, hint: 2, reset: 2.5, mistake: 3, solved: 4 };
