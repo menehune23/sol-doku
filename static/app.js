@@ -357,6 +357,7 @@
 
   function hint() {
     if (!S || S.done) return;
+    const slips = S.mistakes;
     commit();
     if (S.done) return;
     let i = selected;
@@ -376,7 +377,9 @@
     clearPeerNotes(i, S.solution[i]);
     S.hints++;
     breakStreak();
-    sfx("hint");
+    // A wrong letter committed by this tap buzzes first, then the hint follows it.
+    if (S.mistakes > slips) setTimeout(() => sfx("hint"), SFX.shape("mistake").end * 1000 + 30);
+    else sfx("hint");
     if (!S.hinted.includes(i)) S.hinted.push(i);
     selected = i;
     previewKey = S.solution[i];
