@@ -572,20 +572,20 @@
       if (after) after();
     }, 220);
   }
-  // Top buttons and dialog buttons click on, dismiss buttons click off, and toggles follow their state.
+  // Top buttons and dialog buttons click on, dismiss buttons whoosh, and toggles follow their state.
   document.querySelectorAll(".icon-btn, #solved-btn").forEach((b) => b.addEventListener("click", () => sfx("on")));
   document.querySelectorAll("dialog").forEach((dlg) => {
     dlg.addEventListener("click", (e) => {
       const b = e.target.closest("button");
-      if (b) sfx(b.matches("[data-close]") ? "off" : "on");
+      if (b) sfx(b.matches("[data-close]") ? "dismiss" : "on");
     });
     dlg.addEventListener("change", (e) => {
       if (e.target.type === "checkbox") sfx(e.target.checked ? "on" : "off");
     });
-    // Swiping down or tapping outside dismisses with the off click; dismiss buttons click on their own.
+    // Swiping down or tapping outside dismisses with the whoosh; dismiss buttons click on their own.
     const dismiss = () => {
       if (!dlg.open || dlg.classList.contains("closing")) return;
-      sfx("off");
+      sfx("dismiss");
       closeSheet(dlg);
     };
     dlg.addEventListener("click", (e) => {

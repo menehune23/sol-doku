@@ -5,6 +5,10 @@ window.SFX = (() => {
       {"wave":"sine","at":0,"dur":0.06,"f0":440,"gain":0.1249,"attack":0.006,"fm":[60,90]}],
     off: [
       {"wave":"sine","at":0,"dur":0.07,"f0":330,"gain":0.1622,"attack":0.006,"fm":[45,70]}],
+    // Dialog dismissal: the off blip over a soft falling whoosh.
+    dismiss: [
+      {"wave":"sine","at":0,"dur":0.07,"f0":330,"gain":0.1622,"attack":0.006,"fm":[45,70]},
+      {"wave":"noise","at":0,"dur":0.24,"gain":0.3209,"attack":0.05,"filter":["bandpass",2400,1.2,450]}],
     write: [
       {"wave":"noise","at":0,"dur":0.008,"gain":0.0932,"filter":["highpass",3000,0.7],"attack":0.0005},
       {"wave":"sine","at":0.004,"dur":0.22,"f0":230,"f1":380,"gain":0.4721,"am":[36,0.55],"attack":0.018},
@@ -35,7 +39,7 @@ window.SFX = (() => {
       {"wave":"triangle","at":0.37,"dur":0.38,"f0":110,"f1":300,"gain":0.1249,"am":[24,0.45],"filter":["lowpass",1200,0.7],"attack":0.12}],
   };
   // When several sounds fire from one action, only the most important plays.
-  const RANK = { on: 1, off: 1, write: 1.5, erase: 1.5, hint: 2, reset: 2.5, mistake: 3, solved: 4 };
+  const RANK = { on: 1, off: 1, dismiss: 1.2, write: 1.5, erase: 1.5, hint: 2, reset: 2.5, mistake: 3, solved: 4 };
   let ctx = null, out = null, noise = null, queued = null;
   const api = { enabled: true, play };
 
@@ -101,7 +105,8 @@ window.SFX = (() => {
     if (L.filter) {
       const f = ctx.createBiquadFilter();
       f.type = L.filter[0];
-      f.frequency.value = L.filter[1];
+      f.frequency.setValueAtTime(L.filter[1], t);
+      if (L.filter[3]) f.frequency.exponentialRampToValueAtTime(L.filter[3], end);
       // Web Audio takes bandpass Q as a ratio but lowpass Q in dB.
       f.Q.value = f.type === "bandpass" ? L.filter[2] : 20 * Math.log10(L.filter[2]);
       node = node.connect(f);
