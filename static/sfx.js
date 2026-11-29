@@ -67,6 +67,8 @@ window.SFX = (() => {
     set enabled(v) { if (v === on) return; on = v; if (on) startHum(); else stopHum(); },
     // When a sound ends, in seconds, so visuals can follow it.
     shape(name) { return { end: Math.max(...SOUNDS[name].map((l) => (l.at || 0) + l.dur)) }; },
+    // How long after scheduling a sound it reaches the speaker, in ms, so visuals can wait for it.
+    get latency() { return ctx ? ((ctx.outputLatency || 0) + (ctx.baseLatency || 0)) * 1000 : 0; },
     get volume() { return vol; },
     set volume(v) { vol = v; if (out) out.gain.value = level(v); },
   };

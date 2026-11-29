@@ -416,27 +416,30 @@
   }
 
   // A held glow that flickers like a humming neon tube: fine jitter over slow random swells, looped.
-  // The audible hum follows the same levels.
+  // The audible hum swells with the same curve, and both start on the audio clock so they land together.
   let btnHum = null;
   function hum(peak, delay = 0) {
     const n = 72, swells = Array.from({ length: 8 }, Math.random);
     swells[7] = swells[0];
     const levels = Array.from({ length: n }, (_, i) => {
       const x = (i / n) * 7, k = Math.floor(x), f = x - k, e = f * f * (3 - 2 * f);
-      return 0.84 + 0.1 * (swells[k] + (swells[k + 1] - swells[k]) * e) + 0.06 * Math.random();
+      return 0.6 * (swells[k] + (swells[k + 1] - swells[k]) * e) + 0.4 * Math.random();
     });
     SFX.enabled = settings.sound;
     SFX.volume = settings.volume;
-    SFX.hum(levels.map((v) => (v - 0.7) / 0.3), delay / 1000);
+    SFX.hum(levels.map((l) => 1 - 0.5 * (1 - l)), delay / 1000);
     btnHum?.cancel();
     peak.getAnimations().forEach((a) => a.cancel());
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return 1;
-    const frames = [...levels, levels[0]].map((opacity) => ({ opacity }));
-    const o = { duration: 6000, iterations: Infinity, delay };
-    peak.animate(frames, o);
-    btnHum = $("#solved-btn").animate(frames, { ...o, pseudoElement: "::after" });
-    return levels[0];
+    const op = levels.map((l) => 1 - 0.16 * (1 - l));
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return op[0];
+    const frames = [...op, op[0]].map((opacity) => ({ opacity }));
+    const start = performance.now() + delay + SFX.latency;
+    const loop = (anim) => { anim.startTime = start; return anim; };
+    loop(peak.animate(frames, { duration: 6000, iterations: Infinity }));
+    btnHum = loop($("#solved-btn").animate(frames, { duration: 6000, iterations: Infinity, pseudoElement: "::after" }));
+    return op[0];
   }
+
 
   // The solved glow builds up over the solved sound, then stays at full.
   let revUp = false;
@@ -444,10 +447,12 @@
     revUp = false;
     const ms = window.SFX.shape("solved").end * 1000, top = hum(peak, ms);
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const frames = [{ opacity: 0 }, { opacity: top }], o = { duration: ms, easing: "ease-in" };
-    peak.animate(frames, o);
-    $("#solved-btn").animate(frames, { ...o, pseudoElement: "::after" });
+    const frames = [{ opacity: 0 }, { opacity: top }], o = { duration: ms, easing: "ease-in", fill: "backwards" };
+    const start = performance.now() + SFX.latency;
+    peak.animate(frames, o).startTime = start;
+    $("#solved-btn").animate(frames, { ...o, pseudoElement: "::after" }).startTime = start;
   }
+
 
 
   const starSVG = (label) =>
