@@ -463,7 +463,7 @@ dialog.sheet[open] { animation: rise 0.22s ease-out; }
   margin: 0 -1.125rem; padding: 0 1.125rem calc(var(--safe-bottom) + 1.125rem);
 }
 .sheet-body > :first-child { margin-top: 0; text-box: trim-start cap alphabetic; }
-.sheet-body > :not(:has(~ :not([hidden]))) { margin-bottom: 0; }
+.sheet-body > :not(:has(~ :not([hidden], [popover]))) { margin-bottom: 0; }
 .sheet-head::after, .sheet-actions::after { content: ""; position: absolute; pointer-events: none; opacity: 0; transition: opacity 0.15s; }
 .sheet-head::after { left: 50%; top: calc(100% + 0.875rem); width: 0.5rem; height: 0.5rem; border: solid var(--neutral-dim); border-width: 0.125rem 0 0 0.125rem; transform: translateX(-50%) rotate(45deg); }
 .sheet.scrolled .sheet-head::after { opacity: 1; }
