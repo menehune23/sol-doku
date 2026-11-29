@@ -564,12 +564,15 @@
       }
       last = now;
       ctx.clearRect(0, 0, W, H);
+      // Sparks show only above the sheet's top edge, so they come out of it and fall back behind it.
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(0, 0, W, sheet.getBoundingClientRect().top - box.top);
+      ctx.clip();
       ctx.globalCompositeOperation = "lighter";
       ctx.lineCap = "round";
       for (const q of ps) {
         const px = q.x, py = q.y;
-        // The trail reaches back behind the last position, except on a spark's first frame, so it never dips below the edge.
-        const tail = q.life ? 0.8 : 0;
         const drag = 0.985 ** dt;
         q.vy += g * dt; q.vx *= drag; q.vy *= drag;
         q.x += q.vx * dt; q.y += q.vy * dt; q.life += dt;
@@ -578,12 +581,13 @@
         ctx.globalAlpha = f;
         ctx.strokeStyle = color;
         ctx.lineWidth = q.w * rem * 3;
-        ctx.beginPath(); ctx.moveTo(px - q.vx * tail, py - q.vy * tail); ctx.lineTo(q.x, q.y); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(px - q.vx * 0.8, py - q.vy * 0.8); ctx.lineTo(q.x, q.y); ctx.stroke();
         ctx.strokeStyle = "#fff";
         ctx.globalAlpha = f * f;
         ctx.lineWidth = q.w * rem;
         ctx.stroke();
       }
+      ctx.restore();
       for (let k = ps.length - 1; k >= 0; k--) if (ps[k].life >= ps[k].max) ps.splice(k, 1);
       SFX.crackle(emitting && sheet.open);
       if ((ps.length || emitting) && sheet.open) requestAnimationFrame(tick);
