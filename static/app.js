@@ -400,7 +400,8 @@
       copy.setAttribute("aria-hidden", "true");
       copy.inert = true;
       boardEl.after(copy);
-      hum(copy);
+      if (revUp) glowUp(copy);
+      else hum(copy);
     } else if (!S.done && peak) {
       peak.remove();
       btnHum?.cancel();
@@ -409,11 +410,9 @@
   }
 
   function afterMove() {
-    const won = S.values.every((v, i) => v === S.solution[i]);
-    if (won) win();
+    if (S.values.every((v, i) => v === S.solution[i])) win();
     save();
     render();
-    if (won) glowUp();
   }
 
   // A held glow that flickers like a humming neon tube: fine jitter over slow random swells, looped.
@@ -440,14 +439,16 @@
   }
 
   // The solved glow builds up over the solved sound, then stays at full.
-  function glowUp() {
-    const peak = boardEl.nextElementSibling;
-    if (!peak || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  let revUp = false;
+  function glowUp(peak) {
+    revUp = false;
     const ms = window.SFX.shape("solved").end * 1000, top = hum(peak, ms);
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const frames = [{ opacity: 0 }, { opacity: top }], o = { duration: ms, easing: "ease-in" };
     peak.animate(frames, o);
     $("#solved-btn").animate(frames, { ...o, pseudoElement: "::after" });
   }
+
 
   const starSVG = (label) =>
     `<svg class="star" viewBox="0 0 24 24" ${label ? `role="img" aria-label="${label}"` : 'aria-hidden="true"'}><path d="M12 1.5l3.1 6.9 7.4.8-5.5 5 1.6 7.3L12 17.7l-6.6 3.8 1.6-7.3-5.5-5 7.4-.8z"/></svg>`;
@@ -472,6 +473,7 @@
   function win() {
     S.done = true;
     sfx("solved");
+    revUp = true;
     S.history = [];
     const best = store.get(BEST_KEY, {});
     const prev = best[S.level];
