@@ -492,6 +492,7 @@
     }
     fillResults();
     selected = -1;
+    previewKey = 0;
     clearTimeout(winTimer);
     winTimer = setTimeout(() => {
       if (!S.done || document.querySelector("dialog[open]")) return;
@@ -566,6 +567,7 @@
         ctx.stroke();
       }
       for (let k = ps.length - 1; k >= 0; k--) if (ps[k].life >= ps[k].max) ps.splice(k, 1);
+      SFX.crackle(emitting && sheet.open);
       if ((ps.length || emitting) && sheet.open) requestAnimationFrame(tick);
       else { ctx.clearRect(0, 0, W, H); cv.hidePopover(); }
     };

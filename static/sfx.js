@@ -100,12 +100,49 @@ window.SFX = (() => {
       const top = levels.indexOf(Math.max(...levels)), max = levels[top];
       return { times: times.slice(0, top + 1), levels: levels.slice(0, top + 1).map((v) => v / max) };
     },
+    // A soft electric crackle under the sparks. Cheap to call every frame: it only acts when its state changes.
+    crackle(play) {
+      play = play && on && ctx && !document.hidden;
+      if (play && crk?.ctx !== ctx) {
+        if (!crkBuf || crkBuf.sampleRate !== ctx.sampleRate) crkBuf = crackleBuffer(ctx);
+        const src = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+        src.buffer = crkBuf; src.loop = true;
+        f.type = "bandpass"; f.frequency.value = 4000; f.Q.value = 0.7;
+        g.gain.setValueAtTime(0, ctx.currentTime);
+        g.gain.linearRampToValueAtTime(CRACKLE_GAIN, ctx.currentTime + 0.05);
+        src.connect(f).connect(g).connect(out);
+        src.start();
+        crk = { ctx, src, g };
+      } else if (!play && crk) {
+        if (crk.ctx === ctx) {
+          const t = ctx.currentTime;
+          crk.g.gain.setValueAtTime(crk.g.gain.value, t);
+          crk.g.gain.linearRampToValueAtTime(0, t + 0.3);
+          crk.src.stop(t + 0.31);
+        }
+        crk = null;
+      }
+    },
     // When a sound ends, in seconds, so visuals can follow it.
     shape(name) { return { end: Math.max(...SOUNDS[name].map((l) => (l.at || 0) + l.dur)) }; },
     get volume() { return vol; },
     set volume(v) { vol = v; if (out) out.gain.value = level(v); },
   };
   let vol = 100;
+  const CRACKLE_GAIN = 1.1;
+  let crk = null, crkBuf = null;
+  // Two seconds of tiny random ticks, about 35 a second, looped.
+  function crackleBuffer(c) {
+    const sr = c.sampleRate, n = 2 * sr, b = c.createBuffer(1, n, sr), d = b.getChannelData(0);
+    for (let t = 0; ; ) {
+      t += Math.round(-Math.log(1 - Math.random()) / 35 * sr);
+      if (t >= n - 0.01 * sr) break;
+      const a = (0.3 + 0.7 * Math.random() ** 2) * (Math.random() < 0.5 ? -1 : 1);
+      const len = Math.round((0.002 + 0.004 * Math.random()) * sr);
+      for (let k = 0; k < len; k++) d[t + k] += a * (Math.random() * 2 - 1) * Math.exp(-5 * k / len);
+    }
+    return b;
+  }
 
   // Browsers only start audio from a user gesture; "ambient" follows the iPhone silent switch and mixes with music.
   function unlock() {
