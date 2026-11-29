@@ -491,8 +491,7 @@
       store.set(STREAK_KEY, st);
     }
     fillResults();
-    selected = -1;
-    previewKey = 0;
+    clearUi();
     clearTimeout(winTimer);
     winTimer = setTimeout(() => {
       if (!S.done || document.querySelector("dialog[open]")) return;
