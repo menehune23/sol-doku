@@ -508,6 +508,15 @@
     requestAnimationFrame(tick);
   }
 
+  // Reset and New game start from a clean slate: no selection, held key, or Notes mode.
+  function clearUi() {
+    selected = -1;
+    previewKey = 0;
+    notesMode = false;
+    lastTap = { i: -1, t: 0 };
+    $("#notes").setAttribute("aria-pressed", "false");
+  }
+
   function newGame(level, quiet) {
     clearTimeout(winTimer);
     $("#loading").hidden = Boolean(quiet);
@@ -529,9 +538,7 @@
         done: false,
       };
       store.set("sudoku.level", level);
-      selected = -1;
-      notesMode = false;
-      $("#notes").setAttribute("aria-pressed", "false");
+      clearUi();
       save();
       render();
       $("#loading").hidden = true;
@@ -676,10 +683,9 @@
       hints: 0,
       elapsed: 0,
       done: false,
+      pending: -1,
     });
-    selected = -1;
-    notesMode = false;
-    $("#notes").setAttribute("aria-pressed", "false");
+    clearUi();
     save();
     render();
     renderTime();
