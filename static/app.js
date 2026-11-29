@@ -786,6 +786,33 @@
     S.values = S.solution.slice();
     afterMove();
   });
+  // Staging-only: plays 16 taps on their own and reports their in-page peaks, to tell iOS output changes from app changes.
+  $("#debug-sound")?.addEventListener("click", async () => {
+    const btn = $("#debug-sound");
+    if (btn.disabled) return;
+    btn.disabled = true;
+    sfx("on");
+    await new Promise((r) => setTimeout(r, 300));
+    const c = SFX.context, out = SFX.output;
+    if (!c) { btn.disabled = false; alert("Sound is off or audio didn't start"); return; }
+    const an = c.createAnalyser(); an.fftSize = 2048; out.connect(an);
+    const buf = new Float32Array(an.fftSize), peaks = [], states = [];
+    for (let i = 0; i < 16; i++) {
+      btn.textContent = `Tap ${i + 1}/16`;
+      sfx(i % 2 ? "off" : "on");
+      states.push(c.state);
+      let pk = 0; const end = performance.now() + 1500;
+      while (performance.now() < end) {
+        await new Promise((r) => requestAnimationFrame(r));
+        an.getFloatTimeDomainData(buf);
+        for (const v of buf) pk = Math.max(pk, Math.abs(v));
+      }
+      peaks.push(pk.toFixed(3));
+    }
+    out.disconnect(an);
+    btn.textContent = "Sound test"; btn.disabled = false;
+    alert([`Peaks (on, off, …): ${peaks.join(" ")}`, `States: ${[...new Set(states)].join(", ")}`, `Rate ${c.sampleRate} Hz · base ${((c.baseLatency || 0) * 1000).toFixed(1)} ms · output ${((c.outputLatency || 0) * 1000).toFixed(1)} ms`, `Session: ${navigator.audioSession?.type ?? "n/a"} · volume ${settings.volume}`].join("\n"));
+  });
   $("#win-new").addEventListener("click", () => closeSheet($("#win-sheet"), openNew));
 
   function resetGame() {
@@ -949,7 +976,7 @@
   }
 })();
 
-if (!/\.devinapps\.com$|^localhost$|^127\./.test(location.hostname)) { document.getElementById("request-link")?.remove(); document.getElementById("debug-solve")?.remove(); }
+if (!/\.devinapps\.com$|^localhost$|^127\./.test(location.hostname)) { document.getElementById("request-link")?.remove(); document.getElementById("debug-solve")?.remove(); document.getElementById("debug-sound")?.remove(); }
 
 document.addEventListener("touchmove", (e) => {
   const dlg = document.querySelector("dialog[open]");
