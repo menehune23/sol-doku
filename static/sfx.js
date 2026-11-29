@@ -62,16 +62,11 @@ window.SFX = (() => {
   const level = (v) => (v / 100) ** 2;
   let on = true;
   const api = {
-    play, hum,
+    play,
     get enabled() { return on; },
-    set enabled(v) { if (v === on) return; on = v; if (on) startHum(); else stopHum(); },
+    set enabled(v) { on = v; },
     // When a sound ends, in seconds, so visuals can follow it.
     shape(name) { return { end: Math.max(...SOUNDS[name].map((l) => (l.at || 0) + l.dur)) }; },
-    // When a sound started now will reach the speaker, on the performance.now() clock, so visuals can land with it.
-    audibleNow() {
-      const now = performance.now();
-      return ctx && ctx.state === "running" ? Math.min(Math.max(perfAt(ctx.currentTime + 0.005), now), now + 500) : now;
-    },
     get volume() { return vol; },
     set volume(v) { vol = v; if (out) out.gain.value = level(v); },
   };
@@ -117,75 +112,10 @@ window.SFX = (() => {
       b.connect(ctx.destination);
       b.start();
     }
-    startHum();
   }
-  // The solved hum carries on the solved sweep: the same tone and throb, held two and three octaves below its top note.
-  // Its level loops through `levels` (0–1, spread over HUM_LOOP seconds) so it flickers with the solved glow.
-  // Six nodes in all; it stops whenever sound or the page goes away.
-  const HUM_LOOP = 6, HUM_GAIN = 0.12;
-  let humWant = null, humNodes = null;
-  // `at` is when the loop's start should be heard, on the performance.now() clock.
-  function hum(levels, at = performance.now()) {
-    stopHum();
-    humWant = levels && { levels, at };
-    startHum();
-  }
-  // Maps between the audio clock and performance.now() at the speaker, including output latency.
-  function clock() {
-    const ts = ctx.getOutputTimestamp?.();
-    if (ts && Math.abs(ts.performanceTime - performance.now()) < 1000) return ts;
-    return { contextTime: ctx.currentTime, performanceTime: performance.now() + ((ctx.outputLatency || 0) + (ctx.baseLatency || 0)) * 1000 };
-  }
-  function perfAt(t) { const c = clock(); return c.performanceTime + (t - c.contextTime) * 1000; }
-  function startHum() {
-    if (!humWant || humNodes || !on || !ctx || document.hidden) return;
-    const sweep = SOUNDS.solved[0], [rateHz, depth] = sweep.am, top = sweep.f1;
-    // The throb is baked into the level loop; a whole number of throbs per loop keeps it seamless.
-    const throbs = Math.round(rateHz * HUM_LOOP);
-    const rate = 8000, n = rate * HUM_LOOP, L = humWant.levels, buf = ctx.createBuffer(1, n, rate), d = buf.getChannelData(0);
-    for (let i = 0; i < n; i++) {
-      const x = (i / n) * L.length, k = Math.floor(x), f = x - k;
-      const throb = 1 - depth + depth * Math.sin(2 * Math.PI * throbs * i / n);
-      d[i] = HUM_GAIN * throb * (L[k] + (L[(k + 1) % L.length] - L[k]) * f);
-    }
-    const hi = ctx.createOscillator(), lo = ctx.createOscillator(), lg = ctx.createGain();
-    const g = ctx.createGain(), mod = ctx.createBufferSource(), fade = ctx.createGain();
-    hi.frequency.value = top / 4;
-    lo.frequency.value = top / 8;
-    lg.gain.value = 0.6;
-    g.gain.value = 0;
-    mod.buffer = buf;
-    mod.loop = true;
-    mod.connect(g.gain);
-    hi.connect(g);
-    lo.connect(lg).connect(g);
-    g.connect(fade).connect(out);
-    const c = clock(), soonest = ctx.currentTime + 0.02;
-    let t = c.contextTime + (humWant.at - c.performanceTime) / 1000, offset = 0;
-    if (t < soonest) { offset = ((soonest - t) % HUM_LOOP); t = soonest; }
-    fade.gain.setValueAtTime(0, t);
-    fade.gain.linearRampToValueAtTime(1, t + 0.3);
-    hi.start(t);
-    lo.start(t);
-    mod.start(t, offset);
-    humNodes = { srcs: [hi, lo, mod], fade };
-  }
-  function stopHum() {
-    if (!humNodes) return;
-    const { srcs, fade } = humNodes;
-    humNodes = null;
-    if (!ctx) return;
-    const t = ctx.currentTime;
-    fade.gain.cancelScheduledValues(t);
-    fade.gain.setValueAtTime(fade.gain.value, t);
-    fade.gain.linearRampToValueAtTime(0, t + 0.15);
-    srcs.forEach((x) => x.stop(t + 0.16));
-  }
-
-
   ["pointerdown", "touchend", "click", "keydown"].forEach((t) => document.addEventListener(t, unlock, { capture: true, passive: true }));
   // iOS can leave a context silent after backgrounding, so rebuild it on the next tap.
-  const drop = () => { humNodes = null; if (ctx) { ctx.close().catch(() => {}); ctx = null; } };
+  const drop = () => { if (ctx) { ctx.close().catch(() => {}); ctx = null; } };
   document.addEventListener("visibilitychange", () => { if (document.hidden) drop(); });
   window.addEventListener("pagehide", drop);
 

@@ -401,11 +401,10 @@
       copy.inert = true;
       boardEl.after(copy);
       if (revUp) glowUp(copy);
-      else hum(copy);
+      else flicker(copy);
     } else if (!S.done && peak) {
       peak.remove();
-      btnHum?.cancel();
-      SFX.hum(null);
+      btnFlicker?.cancel();
     }
   }
 
@@ -415,27 +414,23 @@
     render();
   }
 
-  // A held glow that flickers like a humming neon tube: fine jitter over slow random swells, looped.
-  // The audible hum swells with the same curve, and both start on the audio clock so they land together.
-  let btnHum = null;
-  function hum(peak, at = performance.now()) {
+  // A held glow that flickers like a neon tube: fine jitter over slow random swells, looped.
+  let btnFlicker = null;
+  function flicker(peak, at = performance.now()) {
     const n = 72, swells = Array.from({ length: 8 }, Math.random);
     swells[7] = swells[0];
     const levels = Array.from({ length: n }, (_, i) => {
       const x = (i / n) * 7, k = Math.floor(x), f = x - k, e = f * f * (3 - 2 * f);
       return 0.6 * (swells[k] + (swells[k + 1] - swells[k]) * e) + 0.4 * Math.random();
     });
-    SFX.enabled = settings.sound;
-    SFX.volume = settings.volume;
-    SFX.hum(levels.map((l) => 1 - 0.5 * (1 - l)), at);
-    btnHum?.cancel();
+    btnFlicker?.cancel();
     peak.getAnimations().forEach((a) => a.cancel());
     const op = levels.map((l) => 1 - 0.16 * (1 - l));
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return op[0];
     const frames = [...op, op[0]].map((opacity) => ({ opacity }));
     const loop = (anim) => { anim.startTime = at; return anim; };
     loop(peak.animate(frames, { duration: 6000, iterations: Infinity }));
-    btnHum = loop($("#solved-btn").animate(frames, { duration: 6000, iterations: Infinity, pseudoElement: "::after" }));
+    btnFlicker = loop($("#solved-btn").animate(frames, { duration: 6000, iterations: Infinity, pseudoElement: "::after" }));
     return op[0];
   }
 
@@ -444,7 +439,7 @@
   let revUp = false;
   function glowUp(peak) {
     revUp = false;
-    const ms = SFX.shape("solved").end * 1000, start = SFX.audibleNow(), top = hum(peak, start + ms);
+    const ms = SFX.shape("solved").end * 1000, start = performance.now(), top = flicker(peak, start + ms);
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const frames = [{ opacity: 0 }, { opacity: top }], o = { duration: ms, easing: "ease-in", fill: "backwards" };
     peak.animate(frames, o).startTime = start;
