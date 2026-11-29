@@ -49,7 +49,14 @@ window.SFX = (() => {
   const PAIR_GAP = { open: 0, dismiss: 0.2 };
   let ctx = null, out = null, noise = null;
   const queued = {};
-  const api = { enabled: true, play };
+  // Volume is a 0–100 setting; 30 is the level the sounds were tuned at.
+  const level = (v) => 0.4 * v / 30;
+  const api = {
+    enabled: true, play,
+    get volume() { return vol; },
+    set volume(v) { vol = v; if (out) out.gain.value = level(v); },
+  };
+  let vol = 50;
 
   // Browsers only start audio from a user gesture; "ambient" follows the iPhone silent switch and mixes with music.
   function unlock() {
@@ -60,8 +67,15 @@ window.SFX = (() => {
       try { if (navigator.audioSession) navigator.audioSession.type = "ambient"; } catch {}
       ctx = new AC();
       out = ctx.createGain();
-      out.gain.value = 0.4;
-      out.connect(ctx.destination);
+      out.gain.value = level(vol);
+      // A limiter keeps loud settings from clipping when sounds overlap.
+      const lim = ctx.createDynamicsCompressor();
+      lim.threshold.value = -3;
+      lim.knee.value = 0;
+      lim.ratio.value = 20;
+      lim.attack.value = 0.002;
+      lim.release.value = 0.1;
+      out.connect(lim).connect(ctx.destination);
       noise = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
       const d = noise.getChannelData(0);
       for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;

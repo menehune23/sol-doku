@@ -46,7 +46,7 @@
   let previewKey = 0;
   const DEFAULT_LEVEL = "easy";
   let pendingLevel = DEFAULT_LEVEL;
-  const settings = { timer: true, errors: true, hints: true, sol: true, autoNotes: true, sound: true };
+  const settings = { timer: true, errors: true, hints: true, sol: true, autoNotes: true, sound: true, volume: 50 };
   const SOLAT = {
     h: "[h]ot", a: "[a]pple", e: "p[e]t", i: "s[i]t", ah: "h[o]t", u: "h[u]t", uu: "p[u]t",
     w: "[w]et", o: "n[o]", oo: "f[oo]d", y: "[y]es", ee: "m[ee]t", ey: "n[a]me", ahy: "l[i]ke", yoo: "h[u]ge",
@@ -61,7 +61,7 @@
   };
   const save = () => store.set(KEY, S);
   Object.assign(settings, store.get("sudoku.settings", {}));
-  const sfx = (name) => { SFX.enabled = settings.sound; SFX.play(name); };
+  const sfx = (name) => { SFX.enabled = settings.sound; SFX.volume = settings.volume; SFX.play(name); };
   const fmt = (sec) => {
     sec = Math.min(Math.floor(sec), 359999);
     const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), s = sec % 60;
@@ -733,6 +733,7 @@
     $("#set-sol").checked = settings.sol;
     $("#set-autonotes").checked = settings.autoNotes;
     $("#set-sound").checked = settings.sound;
+    showVolume();
     sfx("open");
     $("#hue-sheet").showModal();
   });
@@ -740,9 +741,23 @@
     $(sel).addEventListener("change", (e) => {
       settings[key] = e.target.checked;
       store.set("sudoku.settings", settings);
+      showVolume();
       render();
     })
   );
+  function showVolume() {
+    const r = $("#set-volume");
+    r.value = settings.volume;
+    r.disabled = !settings.sound;
+    r.style.setProperty("--fill", `${settings.volume}%`);
+    $("#vol-val").textContent = `${settings.volume}%`;
+  }
+  $("#set-volume").addEventListener("input", (e) => {
+    settings.volume = +e.target.value;
+    store.set("sudoku.settings", settings);
+    showVolume();
+  });
+  $("#set-volume").addEventListener("change", () => sfx("on"));
 
   // Tools
   $("#undo").addEventListener("click", undo);
