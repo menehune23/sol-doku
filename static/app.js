@@ -564,11 +564,12 @@
       }
       last = now;
       ctx.clearRect(0, 0, W, H);
-      // Sparks show only above the sheet's top edge, so they come out of it and fall back behind it.
-      ctx.save();
-      ctx.beginPath();
-      ctx.rect(0, 0, W, sheet.getBoundingClientRect().top - box.top);
-      ctx.clip();
+      // Rising sparks show only above the sheet's top edge, so they come out of it exactly.
+      // Falling ones may drop in front of it a little, fading out within 3rem.
+      const edge = sheet.getBoundingClientRect().top - box.top;
+      const above = new Path2D();
+      above.rect(0, 0, W, edge);
+      const fadeBelow = 3 * rem;
       ctx.globalCompositeOperation = "lighter";
       ctx.lineCap = "round";
       for (const q of ps) {
@@ -576,8 +577,10 @@
         const drag = 0.985 ** dt;
         q.vy += g * dt; q.vx *= drag; q.vy *= drag;
         q.x += q.vx * dt; q.y += q.vy * dt; q.life += dt;
-        const f = 1 - q.life / q.max;
-        if (f <= 0) continue;
+        const rising = q.vy < 0;
+        const f = (1 - q.life / q.max) * (rising ? 1 : Math.min(1, 1 - (q.y - edge) / fadeBelow));
+        if (f <= 0) { if (!rising && q.y > edge) q.life = q.max; continue; }
+        if (rising) { ctx.save(); ctx.clip(above); }
         ctx.globalAlpha = f;
         ctx.strokeStyle = color;
         ctx.lineWidth = q.w * rem * 3;
@@ -586,8 +589,8 @@
         ctx.globalAlpha = f * f;
         ctx.lineWidth = q.w * rem;
         ctx.stroke();
+        if (rising) ctx.restore();
       }
-      ctx.restore();
       for (let k = ps.length - 1; k >= 0; k--) if (ps[k].life >= ps[k].max) ps.splice(k, 1);
       SFX.crackle(emitting && sheet.open);
       if ((ps.length || emitting) && sheet.open) requestAnimationFrame(tick);
