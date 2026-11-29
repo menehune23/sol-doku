@@ -116,7 +116,7 @@ window.SFX = (() => {
   }
   // The solved hum: a quiet mains buzz whose level loops through `levels` (0–1, spread over HUM_LOOP seconds),
   // so it can flicker in step with the solved glow. Five nodes in all; it stops whenever sound or the page goes away.
-  const HUM_LOOP = 6, HUM_GAIN = 0.04;
+  const HUM_LOOP = 6, HUM_GAIN = 0.06;
   let humWant = null, humNodes = null;
   function hum(levels, delay = 0) {
     stopHum();
@@ -132,9 +132,9 @@ window.SFX = (() => {
     }
     const osc = ctx.createOscillator(), lp = ctx.createBiquadFilter(), g = ctx.createGain(), mod = ctx.createBufferSource(), fade = ctx.createGain();
     osc.type = "sawtooth";
-    osc.frequency.value = 120;
+    osc.frequency.value = 60;
     lp.type = "lowpass";
-    lp.frequency.value = 1500;
+    lp.frequency.value = 400;
     g.gain.value = 0;
     mod.buffer = buf;
     mod.loop = true;
