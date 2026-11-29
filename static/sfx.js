@@ -59,14 +59,14 @@ window.SFX = (() => {
   const PAIR_GAP = { open: 0, dismiss: 0.2 };
   let ctx = null, out = null, noise = null;
   const queued = {};
-  // Volume is a 0–100 setting on a squared curve: 50 plays the sounds at their tuned level, 100 at 4×.
-  const level = (v) => (v / 50) ** 2;
+  // Volume is a 0–100 setting on a squared curve: 100 plays the sounds at their tuned level.
+  const level = (v) => (v / 100) ** 2;
   const api = {
     enabled: true, play,
     get volume() { return vol; },
     set volume(v) { vol = v; if (out) out.gain.value = level(v); },
   };
-  let vol = 50;
+  let vol = 100;
 
   // Browsers only start audio from a user gesture; "ambient" follows the iPhone silent switch and mixes with music.
   function unlock() {
