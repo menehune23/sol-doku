@@ -14,27 +14,27 @@ window.SFX = (() => {
       {"wave":"sine","at":0,"dur":0.3,"f0":450,"f1":90,"gain":0.2292,"attack":0.05,"am":[30,0.5],"filter":["lowpass",600,0.7]},
       {"wave":"triangle","at":0,"dur":0.3,"f0":225,"f1":50,"gain":0.1146,"attack":0.05,"am":[30,0.5],"filter":["lowpass",500,0.7]}],
     write: [
-      {"wave":"noise","at":0,"dur":0.008,"gain":0.0932,"filter":["highpass",3000,0.7],"attack":0.0005},
-      {"wave":"sine","at":0.004,"dur":0.22,"f0":230,"f1":380,"gain":0.4721,"am":[36,0.55],"attack":0.018},
-      {"wave":"triangle","at":0.004,"dur":0.22,"f0":230,"f1":380,"gain":0.3148,"am":[36,0.55],"filter":["lowpass",1200,0.7],"attack":0.018}],
+      {"wave":"noise","at":0,"dur":0.008,"gain":0.0588,"filter":["highpass",3000,0.7],"attack":0.0005},
+      {"wave":"sine","at":0.004,"dur":0.22,"f0":230,"f1":380,"gain":0.2979,"am":[36,0.55],"attack":0.018},
+      {"wave":"triangle","at":0.004,"dur":0.22,"f0":230,"f1":380,"gain":0.1986,"am":[36,0.55],"filter":["lowpass",1200,0.7],"attack":0.018}],
     erase: [
       {"wave":"noise","at":0,"dur":0.011,"gain":0.2699,"filter":["bandpass",1600,1.5],"attack":0.0005},
       {"wave":"sine","at":0.004,"dur":0.22,"f0":230,"f1":140,"gain":0.4657,"am":[36,0.55],"attack":0.018},
       {"wave":"triangle","at":0.004,"dur":0.22,"f0":230,"f1":140,"gain":0.3104,"am":[36,0.55],"filter":["lowpass",1200,0.7],"attack":0.018}],
     mistake: [
-      {"wave":"square","at":0,"dur":0.09,"f0":185,"gain":0.2608,"attack":0.001,"filter":["lowpass",1400,0.7],"am":[60,0.5]},
-      {"wave":"square","at":0.11,"dur":0.13,"f0":185,"gain":0.2608,"attack":0.001,"filter":["lowpass",1400,0.7],"am":[60,0.5]}],
+      {"wave":"square","at":0,"dur":0.09,"f0":185,"gain":0.1646,"attack":0.001,"filter":["lowpass",1400,0.7],"am":[60,0.5]},
+      {"wave":"square","at":0.11,"dur":0.13,"f0":185,"gain":0.1646,"attack":0.001,"filter":["lowpass",1400,0.7],"am":[60,0.5]}],
     hint: [
-      {"wave":"square","at":0.0,"dur":0.025,"f0":2100,"gain":0.103,"attack":0.001,"filter":["lowpass",5000,0.7]},
-      {"wave":"square","at":0.03,"dur":0.025,"f0":2800,"gain":0.103,"attack":0.001,"filter":["lowpass",5000,0.7]},
-      {"wave":"square","at":0.06,"dur":0.025,"f0":1900,"gain":0.103,"attack":0.001,"filter":["lowpass",5000,0.7]},
-      {"wave":"square","at":0.09,"dur":0.025,"f0":3100,"gain":0.103,"attack":0.001,"filter":["lowpass",5000,0.7]},
-      {"wave":"square","at":0.12,"dur":0.025,"f0":2400,"gain":0.103,"attack":0.001,"filter":["lowpass",5000,0.7]},
-      {"wave":"square","at":0.15,"dur":0.025,"f0":3400,"gain":0.103,"attack":0.001,"filter":["lowpass",5000,0.7]}],
+      {"wave":"square","at":0.0,"dur":0.025,"f0":2100,"gain":0.065,"attack":0.001,"filter":["lowpass",5000,0.7]},
+      {"wave":"square","at":0.03,"dur":0.025,"f0":2800,"gain":0.065,"attack":0.001,"filter":["lowpass",5000,0.7]},
+      {"wave":"square","at":0.06,"dur":0.025,"f0":1900,"gain":0.065,"attack":0.001,"filter":["lowpass",5000,0.7]},
+      {"wave":"square","at":0.09,"dur":0.025,"f0":3100,"gain":0.065,"attack":0.001,"filter":["lowpass",5000,0.7]},
+      {"wave":"square","at":0.12,"dur":0.025,"f0":2400,"gain":0.065,"attack":0.001,"filter":["lowpass",5000,0.7]},
+      {"wave":"square","at":0.15,"dur":0.025,"f0":3400,"gain":0.065,"attack":0.001,"filter":["lowpass",5000,0.7]}],
     solved: [
-      {"wave":"sine","dur":0.7,"f0":160,"f1":1300,"gain":0.5965,"am":[28,0.5],"attack":0.35},
-      {"wave":"noise","at":0.3,"dur":0.8,"gain":2.0878,"filter":["bandpass",2600,25],"attack":0.08},
-      {"wave":"sine","at":0.62,"dur":0.9,"f0":1300,"gain":0.2983,"am":[9,0.4],"attack":0.02}],
+      {"wave":"sine","dur":0.7,"f0":160,"f1":1300,"gain":0.3764,"am":[28,0.5],"attack":0.35},
+      {"wave":"noise","at":0.3,"dur":0.8,"gain":1.3173,"filter":["bandpass",2600,25],"attack":0.08},
+      {"wave":"sine","at":0.62,"dur":0.9,"f0":1300,"gain":0.1882,"am":[9,0.4],"attack":0.02}],
     // Reset/New game power cycle: winds down into the scanline, then powers up as the grid springs open.
     reset: [
       {"wave":"sine","at":0.12,"dur":0.18,"f0":200,"f1":75,"curve":"in","hold":0.1,"gain":0.2313,"am":[20,0.4],"attack":0.02},
@@ -46,7 +46,7 @@ window.SFX = (() => {
   // When several sounds fire from one action, only the most important plays.
   const RANK = { on: 1, off: 1, open: 1.2, dismiss: 1.2, write: 1.5, erase: 1.5, hint: 2, reset: 2.5, mistake: 3, solved: 4 };
   const LANE = { open: "sheet", dismiss: "sheet" };
-  const PAIR_GAP = 0.2;
+  const PAIR_GAP = { open: 0.1, dismiss: 0.2 };
   let ctx = null, out = null, noise = null;
   const queued = {};
   const api = { enabled: true, play };
@@ -155,7 +155,7 @@ window.SFX = (() => {
       if (!ctx || document.hidden) return;
       const t0 = ctx.currentTime + 0.005;
       // A tap with a flutter is staggered as a mirror: the open swell leads the tap, the close tap leads the fall.
-      const lag = main && sheet ? PAIR_GAP : 0;
+      const lag = main && sheet ? PAIR_GAP[sheet] : 0;
       if (main) SOUNDS[main].forEach((L) => layer(L, t0 + (sheet === "open" ? lag : 0)));
       if (sheet) SOUNDS[sheet].forEach((L) => layer(L, t0 + (sheet === "dismiss" ? lag : 0)));
     }, 0);
