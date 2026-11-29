@@ -114,9 +114,10 @@ window.SFX = (() => {
     }
     startHum();
   }
-  // The solved hum: a quiet idling-engine rumble whose level loops through `levels` (0–1, spread over HUM_LOOP seconds),
-  // so it can flicker in step with the solved glow. Seven nodes in all; it stops whenever sound or the page goes away.
-  const HUM_LOOP = 6, HUM_GAIN = 0.12, HUM_THROB = 5.5;
+  // The solved hum carries on the solved sweep: the same tone and throb, held two and three octaves below its top note.
+  // Its level loops through `levels` (0–1, spread over HUM_LOOP seconds) so it flickers with the solved glow.
+  // Six nodes in all; it stops whenever sound or the page goes away.
+  const HUM_LOOP = 6, HUM_GAIN = 0.12;
   let humWant = null, humNodes = null;
   function hum(levels, delay = 0) {
     stopHum();
@@ -125,39 +126,36 @@ window.SFX = (() => {
   }
   function startHum() {
     if (!humWant || humNodes || !on || !ctx || document.hidden) return;
-    // The level loop also carries the engine's idle throb (a whole number of pulses per loop, so it repeats seamlessly).
+    const sweep = SOUNDS.solved[0], [rateHz, depth] = sweep.am, top = sweep.f1;
+    // The throb is baked into the level loop; a whole number of throbs per loop keeps it seamless.
+    const throbs = Math.round(rateHz * HUM_LOOP);
     const rate = 8000, n = rate * HUM_LOOP, L = humWant.levels, buf = ctx.createBuffer(1, n, rate), d = buf.getChannelData(0);
     for (let i = 0; i < n; i++) {
       const x = (i / n) * L.length, k = Math.floor(x), f = x - k;
-      const throb = 0.55 + 0.45 * Math.cos(2 * Math.PI * HUM_THROB * i / rate) ** 2;
+      const throb = 1 - depth + depth * Math.sin(2 * Math.PI * throbs * i / n);
       d[i] = HUM_GAIN * throb * (L[k] + (L[(k + 1) % L.length] - L[k]) * f);
     }
-    const osc = ctx.createOscillator(), rumble = ctx.createBufferSource(), rg = ctx.createGain(), lp = ctx.createBiquadFilter();
+    const hi = ctx.createOscillator(), lo = ctx.createOscillator(), lg = ctx.createGain();
     const g = ctx.createGain(), mod = ctx.createBufferSource(), fade = ctx.createGain();
-    osc.type = "triangle";
-    osc.frequency.value = 46;
-    rumble.buffer = noise;
-    rumble.loop = true;
-    rg.gain.value = 4;
-    lp.type = "lowpass";
-    lp.frequency.value = 160;
+    hi.frequency.value = top / 4;
+    lo.frequency.value = top / 8;
+    lg.gain.value = 0.6;
     g.gain.value = 0;
     mod.buffer = buf;
     mod.loop = true;
     mod.connect(g.gain);
-    osc.connect(lp);
-    rumble.connect(rg).connect(lp);
-    lp.connect(g).connect(fade).connect(out);
+    hi.connect(g);
+    lo.connect(lg).connect(g);
+    g.connect(fade).connect(out);
     const wait = Math.max(0, (humWant.at - performance.now()) / 1000), t = ctx.currentTime + wait;
     const offset = wait ? 0 : ((performance.now() - humWant.at) / 1000) % HUM_LOOP;
     fade.gain.setValueAtTime(0, t);
     fade.gain.linearRampToValueAtTime(1, t + 0.3);
-    osc.start(t);
-    rumble.start(t, Math.random());
+    hi.start(t);
+    lo.start(t);
     mod.start(t, offset);
-    humNodes = { srcs: [osc, rumble, mod], fade };
+    humNodes = { srcs: [hi, lo, mod], fade };
   }
-
   function stopHum() {
     if (!humNodes) return;
     const { srcs, fade } = humNodes;
