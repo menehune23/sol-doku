@@ -61,13 +61,13 @@ window.SFX = (() => {
   const queued = {};
   // Volume is a 0–100 setting on a squared curve: 50 plays the sounds at their tuned level, 100 at up to 4×.
   const level = (v) => (v / 50) ** 2;
-  // Above 50%, each sound grows only until its peak matches the loudest sound at 50%, so nothing drives the limiter harder than the default does.
+  // Above 50%, each sound grows only until its peak reaches full scale, so nothing drives the limiter harder than at 50%.
   const peaks = {};
-  let measured = false, ceiling = 0;
+  let measured = false;
   const boost = (name) => {
     const l = level(vol);
     if (l <= 1) return l;
-    return peaks[name] && ceiling ? Math.min(l, Math.max(1, ceiling / peaks[name])) : 1;
+    return peaks[name] ? Math.min(l, Math.max(1, 1 / peaks[name])) : 1;
   };
   // Measures each sound's peak at its tuned level by rendering it silently once.
   function measure() {
@@ -81,7 +81,6 @@ window.SFX = (() => {
         let pk = 0;
         for (let i = 0; i < d.length; i++) pk = Math.max(pk, Math.abs(d[i]));
         peaks[name] = pk;
-        ceiling = Math.max(ceiling, pk);
       }).catch(() => {});
     });
   }
