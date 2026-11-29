@@ -5,10 +5,10 @@ window.SFX = (() => {
       {"wave":"sine","at":0,"dur":0.06,"f0":440,"gain":0.1249,"attack":0.006,"fm":[60,90]}],
     off: [
       {"wave":"sine","at":0,"dur":0.07,"f0":330,"gain":0.1622,"attack":0.006,"fm":[45,70]}],
-    // Dialog dismissal: the off blip over a soft falling whoosh.
+    // Dialog dismissal: the off blip over a soft, low whoosh.
     dismiss: [
       {"wave":"sine","at":0,"dur":0.07,"f0":330,"gain":0.1622,"attack":0.006,"fm":[45,70]},
-      {"wave":"noise","at":0,"dur":0.24,"gain":0.3209,"attack":0.05,"filter":["bandpass",2400,1.2,450]}],
+      {"wave":"noise","at":0,"dur":0.3,"gain":0.5344,"attack":0.08,"filter":["lowpass",900,0.7,180]}],
     write: [
       {"wave":"noise","at":0,"dur":0.008,"gain":0.0932,"filter":["highpass",3000,0.7],"attack":0.0005},
       {"wave":"sine","at":0.004,"dur":0.22,"f0":230,"f1":380,"gain":0.4721,"am":[36,0.55],"attack":0.018},
