@@ -400,7 +400,11 @@
       copy.setAttribute("aria-hidden", "true");
       copy.inert = true;
       boardEl.after(copy);
-    } else if (!S.done && peak) peak.remove();
+      hum(copy);
+    } else if (!S.done && peak) {
+      peak.remove();
+      btnHum?.cancel();
+    }
   }
 
   function afterMove() {
@@ -411,12 +415,34 @@
     if (won) glowUp();
   }
 
+  // A held glow that flickers like a humming neon tube: fine jitter over slow random swells, looped.
+  let btnHum = null;
+  function hum(peak, delay = 0) {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return 1;
+    const n = 72, swells = Array.from({ length: 7 }, Math.random);
+    swells.push(swells[0]);
+    const frames = Array.from({ length: n + 1 }, (_, i) => {
+      const x = (i / n) * 7, k = Math.floor(x), f = x - k, e = f * f * (3 - 2 * f);
+      const swell = swells[k] + (swells[Math.min(k + 1, 7)] - swells[k]) * e;
+      return { opacity: i === n ? undefined : 0.84 + 0.1 * swell + 0.06 * Math.random() };
+    });
+    frames[n].opacity = frames[0].opacity;
+    const o = { duration: 6000, iterations: Infinity, delay };
+    peak.getAnimations().forEach((a) => a.cancel());
+    peak.animate(frames, o);
+    btnHum?.cancel();
+    btnHum = $("#solved-btn").animate(frames, { ...o, pseudoElement: "::after" });
+    return frames[0].opacity;
+  }
+
   // The solved glow builds up over the solved sound, then stays at full.
   function glowUp() {
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const o = { duration: window.SFX.shape("solved").end * 1000, easing: "ease-in" };
-    boardEl.nextElementSibling?.animate([{ opacity: 0 }, { opacity: 1 }], o);
-    $("#solved-btn").animate([{ opacity: 0 }, { opacity: 1 }], { ...o, pseudoElement: "::after" });
+    const peak = boardEl.nextElementSibling;
+    if (!peak || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const ms = window.SFX.shape("solved").end * 1000, top = hum(peak, ms);
+    const frames = [{ opacity: 0 }, { opacity: top }], o = { duration: ms, easing: "ease-in" };
+    peak.animate(frames, o);
+    $("#solved-btn").animate(frames, { ...o, pseudoElement: "::after" });
   }
 
   const starSVG = (label) =>
