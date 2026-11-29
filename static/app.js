@@ -404,9 +404,20 @@
   }
 
   function afterMove() {
-    if (S.values.every((v, i) => v === S.solution[i])) win();
+    const won = S.values.every((v, i) => v === S.solution[i]);
+    if (won) win();
     save();
     render();
+    if (won) pulseOnce();
+  }
+
+  // One solved-grid pulse, timed from the solved sound's own envelope.
+  function pulseOnce() {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const { peak, end } = window.SFX.shape("solved");
+    const frames = [{ opacity: 0 }, { opacity: 1, offset: peak / end, easing: "cubic-bezier(0.3, 0.7, 0.5, 1)" }, { opacity: 0 }];
+    boardEl.nextElementSibling?.animate(frames, end * 1000);
+    $("#solved-btn").animate(frames, { duration: end * 1000, pseudoElement: "::after" });
   }
 
   const starSVG = (label) =>
@@ -432,10 +443,6 @@
   function win() {
     S.done = true;
     sfx("solved");
-    // The solved pulse plays once, in time with the solved sound.
-    $("#app").classList.add("just-solved");
-    clearTimeout(pulseTimer);
-    pulseTimer = setTimeout(() => $("#app").classList.remove("just-solved"), 3000);
     S.history = [];
     const best = store.get(BEST_KEY, {});
     const prev = best[S.level];
@@ -461,7 +468,7 @@
     }, 3000);
   }
 
-  let winTimer = 0, pulseTimer = 0;
+  let winTimer = 0;
   let sparkRun = 0;
   function sparks(sheet, continuous) {
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
