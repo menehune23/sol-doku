@@ -274,8 +274,7 @@
       lastTap = { i: -1, t: 0 };
       return;
     }
-    // Tapping outside the grid deselects, so retapping a cell never does.
-    if (selected !== i) select(i);
+    if (selected === i) deselect(); else select(i);
   }
 
   function select(i) {
