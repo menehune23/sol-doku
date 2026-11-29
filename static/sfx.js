@@ -249,6 +249,7 @@ window.SFX = (() => {
   }
 
   const STALE_AFTER_MS = 400;
+  const SPEAKER_READY_AT = 0.2;
   function play(name) {
     if (!on || !SOUNDS[name]) return;
     // Dialog sounds have their own lane, so they layer with button taps instead of replacing them.
@@ -265,7 +266,7 @@ window.SFX = (() => {
       const requested = performance.now();
       if (!(await ensureAudio()) || document.hidden) return;
       if (performance.now() - requested > STALE_AFTER_MS) return;
-      const t0 = ctx.currentTime + 0.005;
+      const t0 = Math.max(ctx.currentTime + 0.005, SPEAKER_READY_AT);
       // Taps play instantly; a flutter paired with a tap waits its gap.
       const lag = main && sheet ? PAIR_GAP[sheet] : 0;
       if (main) SOUNDS[main].forEach((L) => layer(L, t0));
