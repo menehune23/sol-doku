@@ -565,11 +565,12 @@
       if (after) after();
     }, 220);
   }
-  // Top buttons and buttons inside dialogs share the on click; toggles play on or off.
+  // Top buttons and dialog buttons click on, dismiss buttons click off, and toggles follow their state.
   document.querySelectorAll(".icon-btn, #solved-btn").forEach((b) => b.addEventListener("click", () => sfx("on")));
   document.querySelectorAll("dialog").forEach((dlg) => {
     dlg.addEventListener("click", (e) => {
-      if (e.target.closest("button")) sfx("on");
+      const b = e.target.closest("button");
+      if (b) sfx(b.matches("[data-close]") ? "off" : "on");
     });
     dlg.addEventListener("change", (e) => {
       if (e.target.type === "checkbox") sfx(e.target.checked ? "on" : "off");
