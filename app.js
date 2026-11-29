@@ -786,6 +786,36 @@
     S.values = S.solution.slice();
     afterMove();
   });
+  // Staging-only: plays 10 taps of one variant, 1.5s apart, to compare how the iPhone speaker treats each.
+  const TAP_TESTS = {
+    // A: the current tap.
+    a: (on) => SFX.sounds[on ? "on" : "off"],
+    // B: the same tap, three times longer with a softer start.
+    b: (on) => [
+      {"wave":"noise","at":0,"dur":0.024,"gain":on ? 0.28 : 0.33,"filter":["bandpass",on ? 2500 : 2000,3],"attack":0.003},
+      {"wave":"sine","at":0,"dur":0.06,"f0":on ? 600 : 480,"gain":on ? 0.105 : 0.123,"attack":0.004}],
+    // C: the current tap inside 0.25s of a 30 Hz tone the phone speaker can't reproduce, so the output is already active.
+    c: (on) => [
+      {"wave":"sine","at":0,"dur":0.25,"f0":30,"gain":0.1,"attack":0.03,"hold":0.15},
+      ...SFX.sounds[on ? "on" : "off"].map((l) => ({ ...l, at: 0.08 }))],
+    // D: a low, longer blip in the dialog sounds' register.
+    d: (on) => [
+      {"wave":"sine","at":0,"dur":0.07,"f0":on ? 330 : 260,"f1":on ? 300 : 230,"gain":0.3,"attack":0.006,"filter":["lowpass",700,0.7]}],
+  };
+  document.querySelectorAll("[data-tap-test]").forEach((btn) => btn.addEventListener("click", async () => {
+    if (document.querySelector("[data-tap-test]:disabled")) return;
+    const label = btn.textContent, make = TAP_TESTS[btn.dataset.tapTest];
+    btn.disabled = true;
+    await new Promise((r) => setTimeout(r, 300));
+    for (let i = 0; i < 10; i++) {
+      btn.textContent = String(i + 1);
+      SFX.sounds.tapTest = make(i % 2 === 0);
+      sfx("tapTest");
+      await new Promise((r) => setTimeout(r, 1500));
+    }
+    delete SFX.sounds.tapTest;
+    btn.textContent = label; btn.disabled = false;
+  }));
   $("#win-new").addEventListener("click", () => closeSheet($("#win-sheet"), openNew));
 
   function resetGame() {
@@ -949,7 +979,7 @@
   }
 })();
 
-if (!/\.devinapps\.com$|^localhost$|^127\./.test(location.hostname)) { document.getElementById("request-link")?.remove(); document.getElementById("debug-solve")?.remove(); }
+if (!/\.devinapps\.com$|^localhost$|^127\./.test(location.hostname)) { document.getElementById("request-link")?.remove(); document.getElementById("debug-solve")?.remove(); document.querySelectorAll("[data-tap-test]").forEach((b) => b.remove()); }
 
 document.addEventListener("touchmove", (e) => {
   const dlg = document.querySelector("dialog[open]");

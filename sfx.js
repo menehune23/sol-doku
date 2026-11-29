@@ -60,6 +60,10 @@ window.SFX = (() => {
     get enabled() { return on; },
     set enabled(v) { on = v; },
     // How long a sound takes to reach the speaker, in ms, so visuals can wait for it.
+    // Staging-only diagnostics: the live context and the output gain the sounds pass through.
+    get context() { return ctx; },
+    get output() { return out; },
+    get sounds() { return SOUNDS; },
     get latency() { return ctx ? ((ctx.outputLatency || 0) + (ctx.baseLatency || 0)) * 1000 : 0; },
     // How loud a sound seems as it builds, up to its loudest moment: levels 0–1 at times in seconds.
     // Each layer's envelope is weighted by how well a phone speaker plays its pitch at that moment.
@@ -90,7 +94,7 @@ window.SFX = (() => {
     },
     // A soft electric crackle under the sparks. Cheap to call every frame: it only acts when its state changes.
     crackle(play) {
-      play = play && on && ctx && !document.hidden;
+      play = play && on && ctx?.state === "running" && !document.hidden;
       if (play && crk?.ctx !== ctx) {
         if (!crkBuf || crkBuf.sampleRate !== ctx.sampleRate) crkBuf = crackleBuffer(ctx);
         const src = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
@@ -136,48 +140,52 @@ window.SFX = (() => {
     return b;
   }
 
-  // Browsers only start audio from a user gesture; "ambient" follows the iPhone silent switch and mixes with music.
-  function unlock() {
-    if (!on) return;
-    if (!ctx) {
-      const AC = window.AudioContext || window.webkitAudioContext;
-      if (!AC) return;
-      try { if (navigator.audioSession) navigator.audioSession.type = "ambient"; } catch {}
-      ctx = new AC();
-      out = ctx.createGain();
-      out.gain.value = level(vol);
-      // A limiter keeps loud settings from clipping when sounds overlap.
-      const lim = ctx.createDynamicsCompressor();
-      lim.threshold.value = -3;
-      lim.knee.value = 0;
-      lim.ratio.value = 20;
-      lim.attack.value = 0.002;
-      lim.release.value = 0.1;
-      // The limiter takes ~2 ms to react, so a soft clipper rounds off any peak above 90% that slips past it.
-      const pre = ctx.createGain();
-      pre.gain.value = 0.5;
-      const clip = ctx.createWaveShaper();
-      const curve = new Float32Array(2049);
-      for (let i = 0; i < curve.length; i++) {
-        const x = 4 * i / (curve.length - 1) - 2, a = Math.abs(x);
-        curve[i] = Math.sign(x) * (a <= 0.9 ? a : 0.9 + 0.1 * Math.tanh((a - 0.9) / 0.1));
-      }
-      clip.curve = curve;
-      out.connect(lim).connect(pre).connect(clip).connect(ctx.destination);
-      noise = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
-      const d = noise.getChannelData(0);
-      for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  function buildGraph() {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    try { if (navigator.audioSession) navigator.audioSession.type = "ambient"; } catch {}
+    ctx = new AC();
+    out = ctx.createGain();
+    out.gain.value = level(vol);
+    const limiter = ctx.createDynamicsCompressor();
+    limiter.threshold.value = -3;
+    limiter.knee.value = 0;
+    limiter.ratio.value = 20;
+    limiter.attack.value = 0.002;
+    limiter.release.value = 0.1;
+    const halve = ctx.createGain();
+    halve.gain.value = 0.5;
+    const softClip = ctx.createWaveShaper();
+    const curve = new Float32Array(2049);
+    for (let i = 0; i < curve.length; i++) {
+      const x = 4 * i / (curve.length - 1) - 2, a = Math.abs(x);
+      curve[i] = Math.sign(x) * (a <= 0.9 ? a : 0.9 + 0.1 * Math.tanh((a - 0.9) / 0.1));
     }
-    if (ctx.state !== "running") {
-      ctx.resume().catch(() => {});
-      // iOS Safari only starts audio once a sound plays inside a touchend or click.
-      const b = ctx.createBufferSource();
-      b.buffer = ctx.createBuffer(1, 1, ctx.sampleRate);
-      b.connect(ctx.destination);
-      b.start();
-    }
+    softClip.curve = curve;
+    out.connect(limiter).connect(halve).connect(softClip).connect(ctx.destination);
+    noise = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
+    const d = noise.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
   }
-  ["pointerdown", "touchend", "click", "keydown"].forEach((t) => document.addEventListener(t, unlock, { capture: true, passive: true }));
+
+  let resuming = null;
+  async function ensureAudio({ fromGesture = false } = {}) {
+    if (!on) return false;
+    if (!ctx && fromGesture) buildGraph();
+    if (!ctx) return false;
+    const live = ctx;
+    if (live.state !== "running") {
+      if (fromGesture || !resuming) {
+        const attempt = live.resume().catch(() => {});
+        resuming = attempt;
+        attempt.then(() => { if (resuming === attempt) resuming = null; });
+      }
+      await resuming;
+    }
+    return ctx === live && live.state === "running";
+  }
+  const GESTURES = ["pointerdown", "touchend", "click", "keydown"];
+  GESTURES.forEach((t) => document.addEventListener(t, () => ensureAudio({ fromGesture: true }), { capture: true, passive: true }));
   // iOS can leave a context silent after backgrounding, so rebuild it on the next tap.
   const drop = () => { if (ctx) { ctx.close().catch(() => {}); ctx = null; } };
   document.addEventListener("visibilitychange", () => { if (document.hidden) drop(); });
@@ -240,6 +248,7 @@ window.SFX = (() => {
     src.stop(end + 0.01);
   }
 
+  const STALE_AFTER_MS = 400;
   function play(name) {
     if (!on || !SOUNDS[name]) return;
     // Dialog sounds have their own lane, so they layer with button taps instead of replacing them.
@@ -250,11 +259,12 @@ window.SFX = (() => {
     }
     queued[lane] = name;
     // A task, not a microtask, so sounds from separate click listeners still meet here.
-    setTimeout(() => {
+    setTimeout(async () => {
       const { main, sheet } = queued;
       queued.main = queued.sheet = null;
-      unlock();
-      if (!ctx || document.hidden) return;
+      const requested = performance.now();
+      if (!(await ensureAudio()) || document.hidden) return;
+      if (performance.now() - requested > STALE_AFTER_MS) return;
       const t0 = ctx.currentTime + 0.005;
       // Taps play instantly; a flutter paired with a tap waits its gap.
       const lag = main && sheet ? PAIR_GAP[sheet] : 0;
@@ -262,7 +272,6 @@ window.SFX = (() => {
       if (sheet) SOUNDS[sheet].forEach((L) => layer(L, t0 + lag));
     }, 0);
   }
-
 
   return api;
 })();
