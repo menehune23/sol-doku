@@ -1,6 +1,6 @@
 // Synthesized console sounds ("on" for select/add, "write" for entering a value, "off" and "erase" for their reverses): each is a few short layers built with Web Audio, so there are no audio files.
 window.SFX = (() => {
-  // Key clacks that start write/erase: short, resonant noise bursts like a hard plastic key.
+  // Key clacks that start key presses and write/erase: short, resonant noise bursts like a hard plastic key.
   const CLACK_ON = {"wave":"noise","at":0,"dur":0.014,"gain":0.8,"filter":["bandpass",2000,4],"attack":0.0005};
   const CLACK_OFF = {"wave":"noise","at":0,"dur":0.016,"gain":1.8,"filter":["bandpass",1300,4],"attack":0.0005};
   const SOUNDS = {
@@ -44,8 +44,9 @@ window.SFX = (() => {
   // A hint writes a letter without a key press, so it plays Write's tone without the clack.
   SOUNDS.hint = SOUNDS.write.filter((l) => l !== CLACK_ON);
   // When several sounds fire from one action, only the most important plays.
-  SOUNDS.keyOn = SOUNDS.on;
-  SOUNDS.keyOff = SOUNDS.off;
+  // Key presses clack, then play the tap.
+  SOUNDS.keyOn = [CLACK_ON, ...SOUNDS.on.map((l) => ({ ...l, at: l.at + 0.004 }))];
+  SOUNDS.keyOff = [CLACK_OFF, ...SOUNDS.off.map((l) => ({ ...l, at: l.at + 0.004 }))];
   const RANK = { on: 1, off: 1, keyOn: 1, keyOff: 1, open: 1.2, dismiss: 1.2, write: 1.5, hint: 1.5, erase: 1.5, reset: 2.5, mistake: 3, solved: 4 };
   const LANE = { open: "sheet", dismiss: "sheet" };
   const PAIR_GAP = { open: 0, dismiss: 0.2 };
