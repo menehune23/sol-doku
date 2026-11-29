@@ -497,7 +497,7 @@
     clearTimeout(winTimer);
     winTimer = setTimeout(() => {
       if (!S.done || document.querySelector("dialog[open]")) return;
-      sfx("victory");
+      sfx("open");
       $("#win-sheet").showModal();
       sparks($("#win-sheet"), !S.hints && !S.mistakes);
     }, 3000);

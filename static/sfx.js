@@ -34,12 +34,6 @@ window.SFX = (() => {
     mistake: [
       {"wave":"square","at":0,"dur":0.09,"f0":185,"gain":0.6584,"attack":0.001,"filter":["lowpass",1400,0.7],"am":[60,0.5]},
       {"wave":"square","at":0.11,"dur":0.13,"f0":185,"gain":0.6584,"attack":0.001,"filter":["lowpass",1400,0.7],"am":[60,0.5]}],
-    // Results dialog opening by itself: a two-tone victory call in the solved sweep's tone, a fifth apart, under its top note.
-    victory: [
-      {"wave":"sine","at":0.00,"dur":0.22,"f0":650,"gain":0.5289,"am":[28,0.3],"attack":0.015},
-      {"wave":"triangle","at":0.00,"dur":0.22,"f0":650,"gain":0.2645,"am":[28,0.3],"attack":0.015,"filter":["lowpass",1625,0.7]},
-      {"wave":"sine","at":0.16,"dur":0.60,"f0":975,"gain":0.5289,"am":[28,0.3],"attack":0.015},
-      {"wave":"triangle","at":0.16,"dur":0.60,"f0":975,"gain":0.2645,"am":[28,0.3],"attack":0.015,"filter":["lowpass",2437,0.7]}],
     // Solved: one long rising sweep that fills the 3s wait and fades out as the results dialog opens.
     solved: [
       {"wave":"sine","dur":2.8,"f0":160,"f1":1300,"gain":1.5056,"am":[28,0.5],"attack":0.9}],
@@ -54,9 +48,9 @@ window.SFX = (() => {
   // A hint writes a letter without a key press, so it plays Write's tone without the clack.
   SOUNDS.hint = SOUNDS.write.filter((l) => l !== CLACK_ON);
   // When several sounds fire from one action, only the most important plays.
-  const RANK = { on: 1, off: 1, keyOn: 1, keyOff: 1, open: 1.2, dismiss: 1.2, victory: 1.2, write: 1.5, hint: 1.5, erase: 1.5, reset: 2.5, mistake: 3, solved: 4 };
-  const LANE = { open: "sheet", dismiss: "sheet", victory: "sheet" };
-  const PAIR_GAP = { open: 0, dismiss: 0.2, victory: 0 };
+  const RANK = { on: 1, off: 1, keyOn: 1, keyOff: 1, open: 1.2, dismiss: 1.2, write: 1.5, hint: 1.5, erase: 1.5, reset: 2.5, mistake: 3, solved: 4 };
+  const LANE = { open: "sheet", dismiss: "sheet" };
+  const PAIR_GAP = { open: 0, dismiss: 0.2 };
   let ctx = null, out = null, noise = null;
   const queued = {};
   // Volume is a 0–100 setting on a squared curve: 100 plays the sounds at their tuned level.
