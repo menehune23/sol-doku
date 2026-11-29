@@ -399,6 +399,7 @@
       copy.removeAttribute("role");
       copy.removeAttribute("aria-label");
       copy.classList.add("peak");
+      copy.querySelectorAll(".flash").forEach((c) => c.classList.remove("flash"));
       copy.setAttribute("aria-hidden", "true");
       copy.inert = true;
       boardEl.after(copy);
@@ -865,6 +866,8 @@
   $("#undo").addEventListener("click", undo);
   $("#erase").addEventListener("click", erase);
   $("#hint").addEventListener("click", hint);
+  // Drop the hint flash once it plays, so a later copy of the board (the solved glow) doesn't replay it.
+  boardEl.addEventListener("animationend", (e) => { if (e.animationName === "flash") e.target.classList.remove("flash"); });
   const toggleNotes = () => {
     if ($("#notes").disabled) return;
     commit();
