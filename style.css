@@ -332,11 +332,11 @@ button:focus-visible, .cell:focus-visible { outline: 0.125rem solid var(--accent
 .solved .tools > .tool:not(#solved-btn) { visibility: hidden; }
 .solved #solved-btn { position: absolute; inset: 0; display: flex; flex-direction: row; justify-content: center; gap: 0.625rem; border-color: var(--accent); background: rgba(var(--accent-rgb), 0.16); }
 .solved #solved-btn { border-color: rgba(var(--accent-rgb), 0.55); }
-.solved #solved-btn::after { content: ""; position: absolute; inset: -1px; border: 1px solid var(--accent); border-radius: inherit; box-shadow: 0 0 0.625rem rgba(var(--accent-rgb), 0.55); pointer-events: none; opacity: 0; animation: peak 2.4s ease-in-out infinite; }
+.solved #solved-btn::after { content: ""; position: absolute; inset: -1px; border: 1px solid var(--accent); border-radius: inherit; box-shadow: 0 0 0.625rem rgba(var(--accent-rgb), 0.55); pointer-events: none; }
 .solved #solved-btn svg, .solved #solved-btn span { color: color-mix(in srgb, var(--neutral) 85%, var(--surface)); }
 .solved #solved-btn span { font-size: 0.6875rem; }
-@keyframes peak { 50% { opacity: 1; } }
-.board.peak { --pulse: 1; pointer-events: none; opacity: 0; animation: peak 2.4s ease-in-out infinite; }
+/* Full solved glow; app.js builds it up over the solved sound. */
+.board.peak { --pulse: 1; pointer-events: none; }
 .solved .board { --box-line: color-mix(in srgb, var(--accent) calc(80% + 20% * var(--pulse)), var(--surface)); }
 .solved .cell.given { color: color-mix(in srgb, var(--letter) calc(100% * var(--pulse)), color-mix(in srgb, var(--text) 75%, var(--surface))); }
 .solved .board {
@@ -360,7 +360,6 @@ button:focus-visible, .cell:focus-visible { outline: 0.125rem solid var(--accent
     drop-shadow(0 0 0.3125rem rgba(var(--accent-rgb), 0.6))
     drop-shadow(0 0 0.625rem rgba(var(--accent-rgb), 0.5));
 }
-@media (prefers-reduced-motion: reduce) { .board.peak, .solved #solved-btn::after { display: none; } }
 
 .pad { display: grid; grid-template-columns: repeat(9, 1fr); gap: 0.3125rem; }
 .key {
@@ -431,6 +430,7 @@ button:focus-visible, .cell:focus-visible { outline: 0.125rem solid var(--accent
 .footer .info svg { width: 1.125rem; height: 1.125rem; flex: none; }
 .footer .info span { text-decoration: underline; }
 .footer .info span[hidden] { display: none; }
+.footer .debug { margin-left: auto; padding: 0; border: 0; background: none; color: inherit; font: inherit; letter-spacing: inherit; text-transform: inherit; text-decoration: underline; cursor: pointer; }
 
 /* Sheets */
 dialog.sheet {
@@ -463,7 +463,7 @@ dialog.sheet[open] { animation: rise 0.22s ease-out; }
   margin: 0 -1.125rem; padding: 0 1.125rem calc(var(--safe-bottom) + 1.125rem);
 }
 .sheet-body > :first-child { margin-top: 0; text-box: trim-start cap alphabetic; }
-.sheet-body > :not(:has(~ :not([hidden]))) { margin-bottom: 0; }
+.sheet-body > :not(:has(~ :not([hidden], [popover]))) { margin-bottom: 0; }
 .sheet-head::after, .sheet-actions::after { content: ""; position: absolute; pointer-events: none; opacity: 0; transition: opacity 0.15s; }
 .sheet-head::after { left: 50%; top: calc(100% + 0.875rem); width: 0.5rem; height: 0.5rem; border: solid var(--neutral-dim); border-width: 0.125rem 0 0 0.125rem; transform: translateX(-50%) rotate(45deg); }
 .sheet.scrolled .sheet-head::after { opacity: 1; }
@@ -616,7 +616,7 @@ dialog.sheet.closing::backdrop { opacity: 0; }
 .hue-name { font-family: var(--mono); font-size: 0.75rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent); margin: 0.25rem 0 1rem; }
 
 .stats { display: grid; margin: 0 0 1rem; }
-.stat { --row-pad: 0.9375rem; display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; padding: var(--row-pad) 0.125rem; margin: 0; }
+.stat { --row-pad: 0.75rem; display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; padding: var(--row-pad) 0.125rem; margin: 0; }
 .stat:first-child { padding-top: 0; }
 .stat + .stat { border-top: 1px dashed color-mix(in srgb, var(--neutral) 12%, transparent); }
 .stat-div { height: 1px; margin: 0.25rem 0; background: var(--border); }

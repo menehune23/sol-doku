@@ -18,11 +18,11 @@ window.SFX = (() => {
     // Dialog dismissal: a low, muffled falling tone with a gentle throb.
     // Dialog open is dismissal played backwards: a low, muffled tone that swells as it rises.
     open: [
-      {"wave":"sine","at":0,"dur":0.3,"f0":90,"f1":450,"gain":0.9168,"attack":0.05,"rev":true,"am":[30,0.5],"filter":["lowpass",600,0.7]},
-      {"wave":"triangle","at":0,"dur":0.3,"f0":50,"f1":225,"gain":0.4584,"attack":0.05,"rev":true,"am":[30,0.5],"filter":["lowpass",500,0.7]}],
+      {"wave":"sine","at":0,"dur":0.3,"f0":67.5,"f1":337.5,"gain":0.4584,"attack":0.05,"rev":true,"am":[30,0.5],"filter":["lowpass",600,0.7]},
+      {"wave":"triangle","at":0,"dur":0.3,"f0":37.5,"f1":168.8,"gain":0.2292,"attack":0.05,"rev":true,"am":[30,0.5],"filter":["lowpass",500,0.7]}],
     dismiss: [
-      {"wave":"sine","at":0,"dur":0.3,"f0":450,"f1":90,"gain":0.9168,"attack":0.05,"am":[30,0.5],"filter":["lowpass",600,0.7]},
-      {"wave":"triangle","at":0,"dur":0.3,"f0":225,"f1":50,"gain":0.4584,"attack":0.05,"am":[30,0.5],"filter":["lowpass",500,0.7]}],
+      {"wave":"sine","at":0,"dur":0.3,"f0":337.5,"f1":67.5,"gain":0.4584,"attack":0.05,"am":[30,0.5],"filter":["lowpass",600,0.7]},
+      {"wave":"triangle","at":0,"dur":0.3,"f0":168.8,"f1":37.5,"gain":0.2292,"attack":0.05,"am":[30,0.5],"filter":["lowpass",500,0.7]}],
     write: [
       CLACK_ON,
       {"wave":"sine","at":0.004,"dur":0.22,"f0":230,"f1":380,"gain":1.1916,"am":[36,0.55],"attack":0.018},
@@ -34,17 +34,9 @@ window.SFX = (() => {
     mistake: [
       {"wave":"square","at":0,"dur":0.09,"f0":185,"gain":0.6584,"attack":0.001,"filter":["lowpass",1400,0.7],"am":[60,0.5]},
       {"wave":"square","at":0.11,"dur":0.13,"f0":185,"gain":0.6584,"attack":0.001,"filter":["lowpass",1400,0.7],"am":[60,0.5]}],
-    hint: [
-      {"wave":"square","at":0.0,"dur":0.025,"f0":2100,"gain":0.26,"attack":0.001,"filter":["lowpass",5000,0.7]},
-      {"wave":"square","at":0.03,"dur":0.025,"f0":2800,"gain":0.26,"attack":0.001,"filter":["lowpass",5000,0.7]},
-      {"wave":"square","at":0.06,"dur":0.025,"f0":1900,"gain":0.26,"attack":0.001,"filter":["lowpass",5000,0.7]},
-      {"wave":"square","at":0.09,"dur":0.025,"f0":3100,"gain":0.26,"attack":0.001,"filter":["lowpass",5000,0.7]},
-      {"wave":"square","at":0.12,"dur":0.025,"f0":2400,"gain":0.26,"attack":0.001,"filter":["lowpass",5000,0.7]},
-      {"wave":"square","at":0.15,"dur":0.025,"f0":3400,"gain":0.26,"attack":0.001,"filter":["lowpass",5000,0.7]}],
+    // Solved: one long rising sweep that fills the 3s wait and fades out as the results dialog opens.
     solved: [
-      {"wave":"sine","dur":0.7,"f0":160,"f1":1300,"gain":1.5056,"am":[28,0.5],"attack":0.35},
-      {"wave":"noise","at":0.3,"dur":0.8,"gain":5.2692,"filter":["bandpass",2600,25],"attack":0.08},
-      {"wave":"sine","at":0.62,"dur":0.9,"f0":1300,"gain":0.7528,"am":[9,0.4],"attack":0.02}],
+      {"wave":"sine","dur":2.8,"f0":160,"f1":1300,"gain":1.5056,"am":[28,0.5],"attack":0.9}],
     // Reset/New game power cycle: winds down into the scanline, then powers up as the grid springs open.
     reset: [
       {"wave":"sine","at":0.12,"dur":0.18,"f0":200,"f1":75,"curve":"in","hold":0.1,"gain":0.9252,"am":[20,0.4],"attack":0.02},
@@ -53,24 +45,101 @@ window.SFX = (() => {
       {"wave":"sine","at":0.48,"dur":0.56,"hold":0.16,"f0":75,"f1":200,"gain":0.8328,"am":[24,0.45],"attack":0.12},
       {"wave":"triangle","at":0.48,"dur":0.56,"hold":0.16,"f0":75,"f1":200,"gain":0.4996,"am":[24,0.45],"filter":["lowpass",1200,0.7],"attack":0.12}],
   };
+  // A hint writes a letter without a key press, so it plays Write's tone without the clack.
+  SOUNDS.hint = SOUNDS.write.filter((l) => l !== CLACK_ON);
   // When several sounds fire from one action, only the most important plays.
-  const RANK = { on: 1, off: 1, keyOn: 1, keyOff: 1, open: 1.2, dismiss: 1.2, write: 1.5, erase: 1.5, hint: 2, reset: 2.5, mistake: 3, solved: 4 };
+  const RANK = { on: 1, off: 1, keyOn: 1, keyOff: 1, open: 1.2, dismiss: 1.2, write: 1.5, hint: 1.5, erase: 1.5, reset: 2.5, mistake: 3, solved: 4 };
   const LANE = { open: "sheet", dismiss: "sheet" };
   const PAIR_GAP = { open: 0, dismiss: 0.2 };
   let ctx = null, out = null, noise = null;
   const queued = {};
   // Volume is a 0–100 setting on a squared curve: 100 plays the sounds at their tuned level.
   const level = (v) => (v / 100) ** 2;
+  let on = true;
   const api = {
-    enabled: true, play,
+    play,
+    get enabled() { return on; },
+    set enabled(v) { on = v; },
+    // How long a sound takes to reach the speaker, in ms, so visuals can wait for it.
+    get latency() { return ctx ? ((ctx.outputLatency || 0) + (ctx.baseLatency || 0)) * 1000 : 0; },
+    // How loud a sound seems as it builds, up to its loudest moment: levels 0–1 at times in seconds.
+    // Each layer's envelope is weighted by how well a phone speaker plays its pitch at that moment.
+    rise(name, steps = 64) {
+      const L = SOUNDS[name], end = api.shape(name).end;
+      const amp = (l, t) => {
+        const a = t - (l.at || 0), att = l.attack ?? 0.002, d = l.dur;
+        if (a < 0 || a > d) return 0;
+        if (l.rev) return a < d - att ? 0.001 ** (1 - a / (d - att)) : (d - a) / att;
+        if (a < att) return a / att;
+        const h = att + (l.hold || 0);
+        return a < h ? 1 : 0.001 ** ((a - h) / (d - h));
+      };
+      const pitch = (l, t) => {
+        if (l.wave === "noise") return l.filter ? l.filter[1] : 2000;
+        const a = Math.min(Math.max((t - (l.at || 0)) / l.dur, 0), 1);
+        return l.f1 ? l.f0 * (l.f1 / l.f0) ** a : l.f0;
+      };
+      const heard = (f) => (f / 600) ** 2 / (1 + (f / 600) ** 2);
+      const times = [], levels = [];
+      for (let i = 0; i <= steps; i++) {
+        const t = (i / steps) * end;
+        times.push(t);
+        levels.push(L.reduce((sum, l) => sum + l.gain * amp(l, t) * heard(pitch(l, t)), 0) ** 0.6);
+      }
+      const top = levels.indexOf(Math.max(...levels)), max = levels[top];
+      return { times: times.slice(0, top + 1), levels: levels.slice(0, top + 1).map((v) => v / max) };
+    },
+    // A soft electric crackle under the sparks. Cheap to call every frame: it only acts when its state changes.
+    crackle(play) {
+      play = play && on && ctx && !document.hidden;
+      if (play && crk?.ctx !== ctx) {
+        if (!crkBuf || crkBuf.sampleRate !== ctx.sampleRate) crkBuf = crackleBuffer(ctx);
+        const src = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+        src.buffer = crkBuf; src.loop = true;
+        f.type = "bandpass"; f.frequency.value = 800; f.Q.value = 0.7;
+        g.gain.setValueAtTime(0, ctx.currentTime);
+        g.gain.linearRampToValueAtTime(CRACKLE_GAIN, ctx.currentTime + 0.05);
+        src.connect(f).connect(g).connect(out);
+        src.start();
+        crk = { ctx, src, g };
+      } else if (!play && crk) {
+        if (crk.ctx === ctx) {
+          const t = ctx.currentTime;
+          crk.g.gain.setValueAtTime(crk.g.gain.value, t);
+          crk.g.gain.linearRampToValueAtTime(0, t + 0.3);
+          crk.src.stop(t + 0.31);
+        }
+        crk = null;
+      }
+    },
+    // When a sound ends, in seconds, so visuals can follow it.
+    shape(name) { return { end: Math.max(...SOUNDS[name].map((l) => (l.at || 0) + l.dur)) }; },
     get volume() { return vol; },
     set volume(v) { vol = v; if (out) out.gain.value = level(v); },
   };
   let vol = 100;
+  const CRACKLE_GAIN = 0.72;
+  let crk = null, crkBuf = null;
+  // Two seconds of soft, rounded ticks, about 16 a second, looped.
+  function crackleBuffer(c) {
+    const sr = c.sampleRate, n = 2 * sr, b = c.createBuffer(1, n, sr), d = b.getChannelData(0);
+    const rise = Math.round(0.003 * sr);
+    for (let t = 0; ; ) {
+      t += Math.round(-Math.log(1 - Math.random()) / 16 * sr);
+      if (t >= n - 0.03 * sr) break;
+      const a = (0.3 + 0.7 * Math.random() ** 2) * (Math.random() < 0.5 ? -1 : 1);
+      const len = Math.round((0.008 + 0.010 * Math.random()) * sr);
+      for (let k = 0; k < len; k++) {
+        const e = Math.exp(-3.5 * k / len) * (k < rise ? Math.sin(Math.PI / 2 * k / rise) ** 2 : 1);
+        d[t + k] += a * (Math.random() * 2 - 1) * e;
+      }
+    }
+    return b;
+  }
 
   // Browsers only start audio from a user gesture; "ambient" follows the iPhone silent switch and mixes with music.
   function unlock() {
-    if (!api.enabled) return;
+    if (!on) return;
     if (!ctx) {
       const AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return;
@@ -173,7 +242,7 @@ window.SFX = (() => {
   }
 
   function play(name) {
-    if (!api.enabled || !SOUNDS[name]) return;
+    if (!on || !SOUNDS[name]) return;
     // Dialog sounds have their own lane, so they layer with button taps instead of replacing them.
     const lane = LANE[name] || "main";
     if (queued.main || queued.sheet) {

@@ -174,7 +174,11 @@
     syncPeak();
     if (S.done) {
       const copies = boardEl.nextElementSibling.children;
-      for (let i = 0; i < 81; i++) copies[i].className = cells[i].className;
+      // The copy mirrors each cell's state, except the hint flash, which would replay on the copy.
+      for (let i = 0; i < 81; i++) {
+        copies[i].className = cells[i].className;
+        copies[i].classList.remove("flash");
+      }
     }
     $("#hint").hidden = !settings.hints;
     padEl.classList.toggle("notes-on", notesMode);
@@ -357,6 +361,8 @@
 
   function hint() {
     if (!S || S.done) return;
+    // A wrong letter still pending in the selected cell is replaced by the hint, not counted as an error.
+    if (S.pending === selected && S.values[selected] !== S.solution[selected]) S.pending = -1;
     commit();
     if (S.done) return;
     let i = selected;
@@ -400,7 +406,12 @@
       copy.setAttribute("aria-hidden", "true");
       copy.inert = true;
       boardEl.after(copy);
-    } else if (!S.done && peak) peak.remove();
+      if (revUp) glowUp(copy);
+      else flicker(copy);
+    } else if (!S.done && peak) {
+      peak.remove();
+      btnFlicker?.cancel();
+    }
   }
 
   function afterMove() {
@@ -408,6 +419,44 @@
     save();
     render();
   }
+
+  // A held glow that flickers like a neon tube: fine jitter over slow random swells, looped.
+  let btnFlicker = null;
+  function flicker(peak, at = performance.now()) {
+    const n = 72, swells = Array.from({ length: 8 }, Math.random);
+    swells[7] = swells[0];
+    const levels = Array.from({ length: n }, (_, i) => {
+      const x = (i / n) * 7, k = Math.floor(x), f = x - k, e = f * f * (3 - 2 * f);
+      return 0.6 * (swells[k] + (swells[k + 1] - swells[k]) * e) + 0.4 * Math.random();
+    });
+    btnFlicker?.cancel();
+    peak.getAnimations().forEach((a) => a.cancel());
+    const op = levels.map((l) => 1 - 0.16 * (1 - l));
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return op[0];
+    const frames = [...op, op[0]].map((opacity) => ({ opacity }));
+    const loop = (anim) => { anim.startTime = at; return anim; };
+    loop(peak.animate(frames, { duration: 6000, iterations: Infinity }));
+    btnFlicker = loop($("#solved-btn").animate(frames, { duration: 6000, iterations: Infinity, pseudoElement: "::after" }));
+    return op[0];
+  }
+
+
+  // The solved glow builds up over the solved sound, then stays at full.
+  let revUp = false;
+  // The glow builds with the solved sound as it's heard, reaching full at its loudest moment.
+  function glowUp(peak) {
+    revUp = false;
+    const { times, levels } = SFX.rise("solved"), ms = times.at(-1) * 1000;
+    const start = performance.now() + SFX.latency, top = flicker(peak, start + ms);
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const frames = levels.map((l, i) => ({ opacity: l * top, offset: times[i] * 1000 / ms }));
+    const o = { duration: ms, fill: "backwards" };
+    peak.animate(frames, o).startTime = start;
+    $("#solved-btn").animate(frames, { ...o, pseudoElement: "::after" }).startTime = start;
+  }
+
+
+
 
   const starSVG = (label) =>
     `<svg class="star" viewBox="0 0 24 24" ${label ? `role="img" aria-label="${label}"` : 'aria-hidden="true"'}><path d="M12 1.5l3.1 6.9 7.4.8-5.5 5 1.6 7.3L12 17.7l-6.6 3.8 1.6-7.3-5.5-5 7.4-.8z"/></svg>`;
@@ -432,6 +481,7 @@
   function win() {
     S.done = true;
     sfx("solved");
+    revUp = true;
     S.history = [];
     const best = store.get(BEST_KEY, {});
     const prev = best[S.level];
@@ -447,7 +497,7 @@
       store.set(STREAK_KEY, st);
     }
     fillResults();
-    selected = -1;
+    clearUi();
     clearTimeout(winTimer);
     winTimer = setTimeout(() => {
       if (!S.done || document.querySelector("dialog[open]")) return;
@@ -463,11 +513,22 @@
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const cv = $("#sparks");
     if (!cv.showPopover) return;
+    // Wait for the sheet's opening slide, so sparks leave its resting top edge.
+    const anims = sheet.getAnimations();
+    if (anims.length) {
+      const wait = ++sparkRun;
+      Promise.all(anims.map((x) => x.finished)).then(() => {
+        if (wait === sparkRun && sheet.open) sparks(sheet, continuous);
+      }, () => {});
+      return;
+    }
     const run = ++sparkRun;
     const dpr = devicePixelRatio || 1;
-    const W = innerWidth, H = innerHeight;
-    cv.width = W * dpr; cv.height = H * dpr;
     if (!cv.matches(":popover-open")) cv.showPopover();
+    // Size and place the drawing from the canvas's real box; on iOS, 100vh can differ from innerHeight.
+    const box = cv.getBoundingClientRect();
+    const W = box.width, H = box.height;
+    cv.width = W * dpr; cv.height = H * dpr;
     const ctx = cv.getContext("2d");
     ctx.scale(dpr, dpr);
     const color = getComputedStyle(sheet).getPropertyValue("--accent").trim();
@@ -479,7 +540,7 @@
         const a = -Math.PI / 2 + (Math.random() - 0.5) * 1.4;
         const v = (0.35 + Math.random() * 0.55) * rem;
         ps.push({
-          x: r.left + Math.random() * r.width, y: r.top,
+          x: r.left - box.left + Math.random() * r.width, y: r.top - box.top,
           vx: Math.cos(a) * v, vy: Math.sin(a) * v,
           life: 0, max: 45 + Math.random() * 35, w: 0.035 + Math.random() * 0.035,
         });
@@ -492,6 +553,8 @@
     const tick = (now) => {
       if (run !== sparkRun) return;
       t0 ||= now;
+      // After a pause (tab hidden), pick up where it left off instead of catching up.
+      if (last && now - last > 100) { t0 += now - last - 1000 / 60; last = now - 1000 / 60; }
       const dt = last ? Math.min((now - last) / (1000 / 60), 3) : 1;
       const emitting = continuous || now - t0 < burstMs;
       if (emitting && last) {
@@ -520,6 +583,7 @@
         ctx.stroke();
       }
       for (let k = ps.length - 1; k >= 0; k--) if (ps[k].life >= ps[k].max) ps.splice(k, 1);
+      SFX.crackle(emitting && sheet.open);
       if ((ps.length || emitting) && sheet.open) requestAnimationFrame(tick);
       else { ctx.clearRect(0, 0, W, H); cv.hidePopover(); }
     };
@@ -706,6 +770,12 @@
     powerCycle(startGame, () => makeGame(pendingLevel));
   });
   $("#solved-btn").addEventListener("click", () => { fillResults(); sfx("open"); $("#win-sheet").showModal(); sparks($("#win-sheet"), !S.hints && !S.mistakes); });
+  // Staging-only shortcut for testing the solved flow.
+  $("#debug-solve")?.addEventListener("click", () => {
+    if (!S || S.done) return;
+    S.values = S.solution.slice();
+    afterMove();
+  });
   $("#win-new").addEventListener("click", () => closeSheet($("#win-sheet"), openNew));
 
   function resetGame() {
@@ -810,6 +880,8 @@
   $("#undo").addEventListener("click", undo);
   $("#erase").addEventListener("click", erase);
   $("#hint").addEventListener("click", hint);
+  // Drop the hint flash once it plays, so a later copy of the board (the solved glow) doesn't replay it.
+  boardEl.addEventListener("animationend", (e) => { if (e.animationName === "flash") e.target.classList.remove("flash"); });
   const toggleNotes = () => {
     if ($("#notes").disabled) return;
     commit();
@@ -867,7 +939,7 @@
   }
 })();
 
-if (!/\.devinapps\.com$|^localhost$|^127\./.test(location.hostname)) document.getElementById("request-link")?.remove();
+if (!/\.devinapps\.com$|^localhost$|^127\./.test(location.hostname)) { document.getElementById("request-link")?.remove(); document.getElementById("debug-solve")?.remove(); }
 
 document.addEventListener("touchmove", (e) => {
   const dlg = document.querySelector("dialog[open]");
