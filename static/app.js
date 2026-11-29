@@ -762,9 +762,10 @@
   });
   $("#set-volume").addEventListener("change", () => sfx("on"));
   // iOS only drags a range input from its small thumb, which is hard to catch at the ends,
-  // so the whole track takes the touch and jumps to the finger.
+  // so the whole Volume row takes the touch and the thumb jumps to the finger.
   {
     const r = $("#set-volume");
+    const row = r.closest(".volume");
     const at = (x) => {
       const box = r.getBoundingClientRect();
       const thumb = parseFloat(getComputedStyle(document.documentElement).fontSize) * 1.125;
@@ -773,22 +774,22 @@
       if (v !== +r.value) { r.value = v; r.dispatchEvent(new Event("input")); }
     };
     let id = null;
-    r.addEventListener("pointerdown", (e) => {
-      if (r.disabled || e.button > 0) return;
+    row.addEventListener("pointerdown", (e) => {
+      if (r.disabled || e.button > 0 || e.clientX < r.getBoundingClientRect().left - 16) return;
       e.preventDefault();
       id = e.pointerId;
-      r.setPointerCapture(id);
+      row.setPointerCapture(id);
       at(e.clientX);
     });
-    r.addEventListener("pointermove", (e) => { if (e.pointerId === id) at(e.clientX); });
+    row.addEventListener("pointermove", (e) => { if (e.pointerId === id) at(e.clientX); });
     const end = (e) => {
       if (e.pointerId !== id) return;
       id = null;
       r.dispatchEvent(new Event("change"));
     };
-    r.addEventListener("pointerup", end);
-    r.addEventListener("pointercancel", end);
-    ["mousedown", "touchstart"].forEach((t) => r.addEventListener(t, (e) => e.preventDefault(), { passive: false }));
+    row.addEventListener("pointerup", end);
+    row.addEventListener("pointercancel", end);
+    ["mousedown", "touchstart", "click"].forEach((t) => row.addEventListener(t, (e) => { if (e.target === r || id !== null || t === "click") e.preventDefault(); }, { passive: false }));
   }
 
   // Tools

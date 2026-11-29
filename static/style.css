@@ -597,7 +597,7 @@ dialog.sheet.closing::backdrop { opacity: 0; }
 .volume:has(input:disabled) small { color: var(--text-muted); }
 .sound-box { border: 1px solid var(--border); background: var(--surface-2); }
 .sound-box .toggle, .sound-box .volume { border: 0; background: none; }
-.sound-box .volume { padding-top: 0; padding-bottom: 0.25rem; margin-top: -0.5rem; }
+.sound-box .volume { touch-action: none; cursor: pointer; padding-top: 0; padding-bottom: 0.25rem; margin-top: -0.5rem; }
 .sound-box .volume strong { font-family: var(--mono); font-size: 0.625rem; font-weight: normal; letter-spacing: 0.16em; color: var(--neutral-muted); }
 .sound-box .volume small { margin-top: 0; }
 .volume input:focus-visible { outline: 0.125rem solid var(--accent); outline-offset: 0.125rem; }
