@@ -249,7 +249,7 @@ window.SFX = (() => {
   }
 
   // Each tap shifts pitch, brightness, and level by a small random amount, so repeats don't sound identical.
-  const DITHER = { pitch: 0.15, bright: 0.08, level: 0.15 };
+  const DITHER = { pitch: 0.25, bright: 0.15, level: 0.25 };
   const jitter = (amount) => 1 + (Math.random() * 2 - 1) * amount;
   function dithered(layers) {
     const pitch = jitter(DITHER.pitch), bright = jitter(DITHER.bright), gain = jitter(DITHER.level);
