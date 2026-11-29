@@ -46,7 +46,7 @@
   let previewKey = 0;
   const DEFAULT_LEVEL = "easy";
   let pendingLevel = DEFAULT_LEVEL;
-  const settings = { timer: true, errors: true, hints: true, sol: true, autoNotes: true };
+  const settings = { timer: true, errors: true, hints: true, sol: true, autoNotes: true, sound: true };
   const SOLAT = {
     h: "[h]ot", a: "[a]pple", e: "p[e]t", i: "s[i]t", ah: "h[o]t", u: "h[u]t", uu: "p[u]t",
     w: "[w]et", o: "n[o]", oo: "f[oo]d", y: "[y]es", ee: "m[ee]t", ey: "n[a]me", ahy: "l[i]ke", yoo: "h[u]ge",
@@ -61,6 +61,7 @@
   };
   const save = () => store.set(KEY, S);
   Object.assign(settings, store.get("sudoku.settings", {}));
+  const sfx = (name) => { SFX.enabled = settings.sound; SFX.play(name); };
   const fmt = (sec) => {
     sec = Math.min(Math.floor(sec), 359999);
     const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), s = sec % 60;
@@ -212,6 +213,7 @@
     commit();
     selected = -1;
     previewKey = previewKey === d ? 0 : d;
+    sfx(previewKey ? "on" : "off");
     render();
   }
 
@@ -221,13 +223,14 @@
     if (i == null || i < 0) return;
     S.pending = -1;
     const d = S.values[i];
-    if (d && d !== S.solution[i]) { S.mistakes++; breakStreak(); }
+    if (d && d !== S.solution[i]) { S.mistakes++; breakStreak(); if (settings.errors) sfx("mistake"); }
     afterMove();
   }
 
   function deselect() {
     commit();
     if (selected < 0 && !previewKey) return;
+    sfx("off");
     previewKey = selected >= 0 && S ? S.values[selected] || previewKey : 0;
     selected = -1;
     render();
@@ -267,7 +270,7 @@
 
   function select(i) {
     const same = selected === i;
-    if (!same) commit();
+    if (!same) { commit(); sfx("on"); }
     selected = i;
     render();
   }
@@ -292,6 +295,7 @@
       if (S.values[i]) return;
       pushHistory();
       S.notes[i] ^= 1 << (d - 1);
+      sfx(S.notes[i] & (1 << (d - 1)) ? "on" : "off");
     } else {
       if (S.values[i] === d) return;
       if (S.pending === i) S.notes = S.history[S.history.length - 1].n.slice();
@@ -300,6 +304,7 @@
       S.notes[i] = 0;
       clearPeerNotes(i, d);
       S.pending = i;
+      sfx("write");
       if (S.values.every((v, k) => v === S.solution[k])) { commit(); return; }
     }
     afterMove();
@@ -309,6 +314,7 @@
     if (!S || S.done || selected < 0 || fixed(selected)) return;
     if (!S.values[selected] && !S.notes[selected]) return;
     if (notesMode && S.values[selected]) return;
+    sfx(S.values[selected] ? "erase" : "off");
     // Deleting a pending letter clears the cell and brings back the notes it removed.
     if (S.pending === selected) {
       S.notes = S.history[S.history.length - 1].n.slice();
@@ -353,6 +359,7 @@
     clearPeerNotes(i, S.solution[i]);
     S.hints++;
     breakStreak();
+    sfx("hint");
     if (!S.hinted.includes(i)) S.hinted.push(i);
     selected = i;
     previewKey = S.solution[i];
@@ -407,6 +414,7 @@
 
   function win() {
     S.done = true;
+    sfx("solved");
     S.history = [];
     const best = store.get(BEST_KEY, {});
     const prev = best[S.level];
@@ -674,9 +682,10 @@
     $("#set-hints").checked = settings.hints;
     $("#set-sol").checked = settings.sol;
     $("#set-autonotes").checked = settings.autoNotes;
+    $("#set-sound").checked = settings.sound;
     $("#hue-sheet").showModal();
   });
-  [["#set-timer", "timer"], ["#set-errors", "errors"], ["#set-hints", "hints"], ["#set-sol", "sol"], ["#set-autonotes", "autoNotes"]].forEach(([sel, key]) =>
+  [["#set-timer", "timer"], ["#set-errors", "errors"], ["#set-hints", "hints"], ["#set-sol", "sol"], ["#set-autonotes", "autoNotes"], ["#set-sound", "sound"]].forEach(([sel, key]) =>
     $(sel).addEventListener("change", (e) => {
       settings[key] = e.target.checked;
       store.set("sudoku.settings", settings);
