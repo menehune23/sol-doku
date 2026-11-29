@@ -46,7 +46,7 @@ window.SFX = (() => {
   // When several sounds fire from one action, only the most important plays.
   const RANK = { on: 1, off: 1, open: 1.2, dismiss: 1.2, write: 1.5, erase: 1.5, hint: 2, reset: 2.5, mistake: 3, solved: 4 };
   const LANE = { open: "sheet", dismiss: "sheet" };
-  const PAIR_GAP = { open: 0, dismiss: 0.2 };
+  const PAIR_GAP = { open: 0.2, dismiss: 0.2 };
   let ctx = null, out = null, noise = null;
   const queued = {};
   const api = { enabled: true, play };
