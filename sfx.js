@@ -1,10 +1,20 @@
 // Synthesized console sounds ("on" for select/add, "write" for entering a value, "off" and "erase" for their reverses): each is a few short layers built with Web Audio, so there are no audio files.
 window.SFX = (() => {
+  // Key clacks that start write/erase and keypad taps: short, resonant noise bursts like a hard plastic key.
+  const CLACK_ON = {"wave":"noise","at":0,"dur":0.014,"gain":0.2,"filter":["bandpass",2000,4],"attack":0.0005};
+  const CLACK_OFF = {"wave":"noise","at":0,"dur":0.016,"gain":0.45,"filter":["bandpass",1300,4],"attack":0.0005};
   const SOUNDS = {
     on: [
       {"wave":"sine","at":0,"dur":0.06,"f0":440,"gain":0.1249,"attack":0.006,"fm":[60,90]}],
     off: [
       {"wave":"sine","at":0,"dur":0.07,"f0":330,"gain":0.1622,"attack":0.006,"fm":[45,70]}],
+    // Keypad taps: the on/off blip after the same click that starts write/erase, like a keyboard key.
+    keyOn: [
+      CLACK_ON,
+      {"wave":"sine","at":0.004,"dur":0.06,"f0":440,"gain":0.1249,"attack":0.006,"fm":[60,90]}],
+    keyOff: [
+      CLACK_OFF,
+      {"wave":"sine","at":0.004,"dur":0.07,"f0":330,"gain":0.1622,"attack":0.006,"fm":[45,70]}],
     // Dialog dismissal: a low, muffled falling tone with a gentle throb.
     // Dialog open is dismissal played backwards: a low, muffled tone that swells as it rises.
     open: [
@@ -14,11 +24,11 @@ window.SFX = (() => {
       {"wave":"sine","at":0,"dur":0.3,"f0":450,"f1":90,"gain":0.2292,"attack":0.05,"am":[30,0.5],"filter":["lowpass",600,0.7]},
       {"wave":"triangle","at":0,"dur":0.3,"f0":225,"f1":50,"gain":0.1146,"attack":0.05,"am":[30,0.5],"filter":["lowpass",500,0.7]}],
     write: [
-      {"wave":"noise","at":0,"dur":0.008,"gain":0.0588,"filter":["highpass",3000,0.7],"attack":0.0005},
+      CLACK_ON,
       {"wave":"sine","at":0.004,"dur":0.22,"f0":230,"f1":380,"gain":0.2979,"am":[36,0.55],"attack":0.018},
       {"wave":"triangle","at":0.004,"dur":0.22,"f0":230,"f1":380,"gain":0.1986,"am":[36,0.55],"filter":["lowpass",1200,0.7],"attack":0.018}],
     erase: [
-      {"wave":"noise","at":0,"dur":0.011,"gain":0.2699,"filter":["bandpass",1600,1.5],"attack":0.0005},
+      CLACK_OFF,
       {"wave":"sine","at":0.004,"dur":0.22,"f0":230,"f1":140,"gain":0.4657,"am":[36,0.55],"attack":0.018},
       {"wave":"triangle","at":0.004,"dur":0.22,"f0":230,"f1":140,"gain":0.3104,"am":[36,0.55],"filter":["lowpass",1200,0.7],"attack":0.018}],
     mistake: [
@@ -44,7 +54,7 @@ window.SFX = (() => {
       {"wave":"triangle","at":0.48,"dur":0.56,"hold":0.16,"f0":75,"f1":200,"gain":0.1249,"am":[24,0.45],"filter":["lowpass",1200,0.7],"attack":0.12}],
   };
   // When several sounds fire from one action, only the most important plays.
-  const RANK = { on: 1, off: 1, open: 1.2, dismiss: 1.2, write: 1.5, erase: 1.5, hint: 2, reset: 2.5, mistake: 3, solved: 4 };
+  const RANK = { on: 1, off: 1, keyOn: 1, keyOff: 1, open: 1.2, dismiss: 1.2, write: 1.5, erase: 1.5, hint: 2, reset: 2.5, mistake: 3, solved: 4 };
   const LANE = { open: "sheet", dismiss: "sheet" };
   const PAIR_GAP = { open: 0, dismiss: 0.2 };
   let ctx = null, out = null, noise = null;
