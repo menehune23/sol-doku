@@ -4,13 +4,13 @@ window.SFX = (() => {
   const CLACK_ON = {"wave":"noise","at":0,"dur":0.014,"gain":0.8,"filter":["bandpass",2000,4],"attack":0.0005};
   const CLACK_OFF = {"wave":"noise","at":0,"dur":0.016,"gain":1.8,"filter":["bandpass",1300,4],"attack":0.0005};
   const SOUNDS = {
-    // Taps on buttons and the keypad: a low synth blip, a filtered saw over a softer sine, both wobbling, lower for off.
+    // Taps on buttons and the keypad: a tiny muted click with a faint low body, lower for off.
     on: [
-      {"wave":"saw","at":0,"dur":0.07,"f0":220,"gain":0.791,"attack":0.004,"fm":[60,45],"filter":["lowpass",1000,0.7]},
-      {"wave":"sine","at":0,"dur":0.07,"f0":220,"gain":0.3955,"attack":0.004,"fm":[60,45]}],
+      {"wave":"noise","at":0,"dur":0.008,"gain":0.4696,"filter":["bandpass",2500,3],"attack":0.0005},
+      {"wave":"sine","at":0,"dur":0.02,"f0":600,"gain":0.1761,"attack":0.001}],
     off: [
-      {"wave":"saw","at":0,"dur":0.07,"f0":165,"gain":0.8018,"attack":0.004,"fm":[60,33.8],"filter":["lowpass",1000,0.7]},
-      {"wave":"sine","at":0,"dur":0.07,"f0":165,"gain":0.4009,"attack":0.004,"fm":[60,33.8]}],
+      {"wave":"noise","at":0,"dur":0.008,"gain":0.5486,"filter":["bandpass",2000,3],"attack":0.0005},
+      {"wave":"sine","at":0,"dur":0.02,"f0":480,"gain":0.2057,"attack":0.001}],
     // Dialog dismissal: a low, muffled falling tone with a gentle throb.
     // Dialog open is dismissal played backwards: a low, muffled tone that swells as it rises.
     open: [
