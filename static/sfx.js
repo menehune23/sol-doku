@@ -249,7 +249,7 @@ window.SFX = (() => {
   }
 
   const STALE_AFTER_MS = 400;
-  const SPEAKER_READY_AT = 0.1;
+  const SPEAKER_READY_AT = 0.2;
   function play(name) {
     if (!on || !SOUNDS[name]) return;
     // Dialog sounds have their own lane, so they layer with button taps instead of replacing them.
