@@ -2,9 +2,11 @@
 window.SFX = (() => {
   const SOUNDS = {
     on: [
-      {"wave":"noise","at":0,"dur":0.008,"gain":0.5482,"filter":["highpass",3000,0.7],"attack":0.0005}],
+      {"wave":"noise","at":0,"dur":0.004,"gain":0.1003,"filter":["lowpass",2500,0.7],"attack":0.0005},
+      {"wave":"triangle","at":0,"dur":0.022,"f0":1600,"gain":0.198,"filter":["lowpass",3000,0.7],"attack":0.001}],
     off: [
-      {"wave":"noise","at":0,"dur":0.011,"gain":1.5887,"filter":["bandpass",1600,1.5],"attack":0.0005}],
+      {"wave":"noise","at":0,"dur":0.006,"gain":0.5227,"filter":["bandpass",1150,1.5],"attack":0.0005},
+      {"wave":"triangle","at":0,"dur":0.026,"f0":1150,"gain":0.1644,"filter":["lowpass",3000,0.7],"attack":0.001}],
     write: [
       {"wave":"noise","at":0,"dur":0.008,"gain":0.1316,"filter":["highpass",3000,0.7],"attack":0.0005},
       {"wave":"sine","at":0.004,"dur":0.22,"f0":230,"f1":380,"gain":0.6669,"am":[36,0.55],"attack":0.018},

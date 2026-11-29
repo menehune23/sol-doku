@@ -205,7 +205,8 @@
   const fixed = (i) => Boolean(S.puzzle[i]) || (S.hinted.includes(i) && S.values[i] === S.solution[i]);
 
   function keyTap(d) {
-    if (S && !S.done && selected >= 0 && !(notesMode && S.values[selected]) && !fixed(selected)) {
+    if (S && !S.done && selected >= 0 && fixed(selected)) return;
+    if (S && !S.done && selected >= 0 && !(notesMode && S.values[selected])) {
       if (previewKey && !notesMode) previewKey = d;
       input(d);
       return;
