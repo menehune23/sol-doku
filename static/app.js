@@ -314,7 +314,7 @@
     if (!S || S.done || selected < 0 || fixed(selected)) return;
     if (!S.values[selected] && !S.notes[selected]) return;
     if (notesMode && S.values[selected]) return;
-    sfx("off");
+    sfx(S.values[selected] ? "erase" : "off");
     // Deleting a pending letter clears the cell and brings back the notes it removed.
     if (S.pending === selected) {
       S.notes = S.history[S.history.length - 1].n.slice();

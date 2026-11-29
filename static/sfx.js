@@ -1,4 +1,4 @@
-// Synthesized console sounds ("on" for select/add, "write" for entering a value, "off" for their reverse): each is a few short layers built with Web Audio, so there are no audio files.
+// Synthesized console sounds ("on" for select/add, "write" for entering a value, "off" and "erase" for their reverses): each is a few short layers built with Web Audio, so there are no audio files.
 window.SFX = (() => {
   const SOUNDS = {
     on: [
@@ -9,6 +9,10 @@ window.SFX = (() => {
       {"wave":"noise","at":0,"dur":0.008,"gain":0.1316,"filter":["highpass",3000,0.7],"attack":0.0005},
       {"wave":"sine","at":0.004,"dur":0.22,"f0":230,"f1":380,"gain":0.6669,"am":[36,0.55],"attack":0.018},
       {"wave":"triangle","at":0.004,"dur":0.22,"f0":230,"f1":380,"gain":0.4446,"am":[36,0.55],"filter":["lowpass",1200,0.7],"attack":0.018}],
+    erase: [
+      {"wave":"noise","at":0,"dur":0.011,"gain":0.3813,"filter":["bandpass",1600,1.5],"attack":0.0005},
+      {"wave":"sine","at":0.004,"dur":0.22,"f0":380,"f1":230,"gain":0.6669,"am":[36,0.55],"attack":0.018},
+      {"wave":"triangle","at":0.004,"dur":0.22,"f0":380,"f1":230,"gain":0.4446,"am":[36,0.55],"filter":["lowpass",1200,0.7],"attack":0.018}],
     mistake: [
       {"wave":"square","at":0,"dur":0.09,"f0":185,"gain":0.655,"attack":0.001,"filter":["lowpass",1400,0.7],"am":[60,0.5]},
       {"wave":"square","at":0.11,"dur":0.13,"f0":185,"gain":0.655,"attack":0.001,"filter":["lowpass",1400,0.7],"am":[60,0.5]}],
@@ -25,7 +29,7 @@ window.SFX = (() => {
       {"wave":"sine","at":0.62,"dur":0.9,"f0":1300,"gain":0.4463,"am":[9,0.4],"attack":0.02}],
   };
   // When several sounds fire from one action, only the most important plays.
-  const RANK = { on: 1, off: 1, write: 1.5, hint: 2, mistake: 3, solved: 4 };
+  const RANK = { on: 1, off: 1, write: 1.5, erase: 1.5, hint: 2, mistake: 3, solved: 4 };
   let ctx = null, out = null, noise = null, queued = null;
   const api = { enabled: true, play };
 
