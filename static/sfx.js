@@ -45,7 +45,9 @@ window.SFX = (() => {
   };
   // When several sounds fire from one action, only the most important plays.
   const RANK = { on: 1, off: 1, open: 1.2, dismiss: 1.2, write: 1.5, erase: 1.5, hint: 2, reset: 2.5, mistake: 3, solved: 4 };
-  let ctx = null, out = null, noise = null, queued = null;
+  const LANE = { open: "sheet", dismiss: "sheet" };
+  let ctx = null, out = null, noise = null;
+  const queued = {};
   const api = { enabled: true, play };
 
   // Browsers only start audio from a user gesture; "ambient" follows the iPhone silent switch and mixes with music.
@@ -137,14 +139,16 @@ window.SFX = (() => {
 
   function play(name) {
     if (!api.enabled || !SOUNDS[name]) return;
-    if (queued) {
-      if (RANK[name] > RANK[queued]) queued = name;
+    // Dialog sounds have their own lane, so they layer with button taps instead of replacing them.
+    const lane = LANE[name] || "main";
+    if (queued[lane]) {
+      if (RANK[name] > RANK[queued[lane]]) queued[lane] = name;
       return;
     }
-    queued = name;
+    queued[lane] = name;
     queueMicrotask(() => {
-      const n = queued;
-      queued = null;
+      const n = queued[lane];
+      queued[lane] = null;
       unlock();
       if (!ctx || document.hidden) return;
       const t0 = ctx.currentTime + 0.005;

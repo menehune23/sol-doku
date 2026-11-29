@@ -434,6 +434,7 @@
     clearTimeout(winTimer);
     winTimer = setTimeout(() => {
       if (!S.done || document.querySelector("dialog[open]")) return;
+      sfx("open");
       $("#win-sheet").showModal();
       sparks($("#win-sheet"), !S.hints && !S.mistakes);
     }, 3000);
@@ -569,6 +570,7 @@
   // Sheets
   function closeSheet(dlg, after) {
     if (!dlg.open || dlg.classList.contains("closing")) return;
+    sfx("dismiss");
     dlg.classList.add("closing");
     setTimeout(() => {
       dlg.querySelector(".sheet-body").scrollTop = 0;
@@ -587,10 +589,8 @@
     dlg.addEventListener("change", (e) => {
       if (e.target.type === "checkbox") sfx(e.target.checked ? "on" : "off");
     });
-    // Swiping down or tapping outside dismisses with the whoosh; dismiss buttons click off on their own.
+    // Swiping down or tapping outside closes the sheet, which plays the flutter down.
     const dismiss = () => {
-      if (!dlg.open || dlg.classList.contains("closing")) return;
-      sfx("dismiss");
       closeSheet(dlg);
     };
     dlg.addEventListener("click", (e) => {
