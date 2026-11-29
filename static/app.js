@@ -669,6 +669,7 @@
     setTimeout(async () => {
       await swap();
       area.classList.replace("blip-out", "blip-in");
+      sfx("powerup");
       setTimeout(() => area.classList.remove("blip-in"), 640);
     }, 340);
   }

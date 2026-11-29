@@ -31,15 +31,17 @@ window.SFX = (() => {
       {"wave":"sine","dur":0.7,"f0":160,"f1":1300,"gain":0.5965,"am":[28,0.5],"attack":0.35},
       {"wave":"noise","at":0.3,"dur":0.8,"gain":2.0878,"filter":["bandpass",2600,25],"attack":0.08},
       {"wave":"sine","at":0.62,"dur":0.9,"f0":1300,"gain":0.2983,"am":[9,0.4],"attack":0.02}],
+    // Reset/New game power cycle: "reset" winds down with the collapse, "powerup" restarts as the grid returns.
     reset: [
-      {"wave":"sine","at":0,"dur":0.32,"f0":300,"f1":110,"gain":0.2313,"am":[20,0.4],"attack":0.02},
-      {"wave":"triangle","at":0,"dur":0.32,"f0":300,"f1":110,"gain":0.1388,"am":[20,0.4],"filter":["lowpass",1200,0.7],"attack":0.02},
-      {"wave":"noise","at":0.36,"dur":0.006,"gain":0.0116,"filter":["bandpass",1600,1.5],"attack":0.0005},
-      {"wave":"sine","at":0.37,"dur":0.38,"f0":110,"f1":300,"gain":0.2082,"am":[24,0.45],"attack":0.12},
-      {"wave":"triangle","at":0.37,"dur":0.38,"f0":110,"f1":300,"gain":0.1249,"am":[24,0.45],"filter":["lowpass",1200,0.7],"attack":0.12}],
+      {"wave":"sine","at":0.13,"dur":0.21,"f0":300,"f1":110,"gain":0.2313,"am":[20,0.4],"attack":0.02},
+      {"wave":"triangle","at":0.13,"dur":0.21,"f0":300,"f1":110,"gain":0.1388,"am":[20,0.4],"filter":["lowpass",1200,0.7],"attack":0.02}],
+    powerup: [
+      {"wave":"noise","at":0,"dur":0.006,"gain":0.0116,"filter":["bandpass",1600,1.5],"attack":0.0005},
+      {"wave":"sine","at":0.01,"dur":0.46,"f0":110,"f1":300,"gain":0.2082,"am":[24,0.45],"attack":0.12},
+      {"wave":"triangle","at":0.01,"dur":0.46,"f0":110,"f1":300,"gain":0.1249,"am":[24,0.45],"filter":["lowpass",1200,0.7],"attack":0.12}],
   };
   // When several sounds fire from one action, only the most important plays.
-  const RANK = { on: 1, off: 1, dismiss: 1.2, write: 1.5, erase: 1.5, hint: 2, reset: 2.5, mistake: 3, solved: 4 };
+  const RANK = { on: 1, off: 1, dismiss: 1.2, write: 1.5, erase: 1.5, hint: 2, reset: 2.5, powerup: 2.5, mistake: 3, solved: 4 };
   let ctx = null, out = null, noise = null, queued = null;
   const api = { enabled: true, play };
 
