@@ -1,61 +1,62 @@
 // Synthesized console sounds ("on" for select/add, "write" for entering a value, "off" and "erase" for their reverses): each is a few short layers built with Web Audio, so there are no audio files.
 window.SFX = (() => {
   // Key clacks that start write/erase and keypad taps: short, resonant noise bursts like a hard plastic key.
-  const CLACK_ON = {"wave":"noise","at":0,"dur":0.014,"filter":["bandpass",2000,4],"attack":0.0005};
-  const CLACK_OFF = {"wave":"noise","at":0,"dur":0.016,"filter":["bandpass",1300,4],"attack":0.0005};
+  const CLACK_ON = {"wave":"noise","at":0,"dur":0.014,"gain":0.8,"filter":["bandpass",2000,4],"attack":0.0005};
+  const CLACK_OFF = {"wave":"noise","at":0,"dur":0.016,"gain":1.8,"filter":["bandpass",1300,4],"attack":0.0005};
   const SOUNDS = {
     on: [
-      {"wave":"sine","at":0,"dur":0.06,"f0":660,"gain":0.8908,"attack":0.005,"fm":[60,110]}],
+      {"wave":"sine","at":0,"dur":0.06,"f0":440,"gain":0.4996,"attack":0.006,"fm":[60,90]}],
     off: [
-      {"wave":"sine","at":0,"dur":0.07,"f0":495,"gain":0.8764,"attack":0.005,"fm":[45,85]}],
+      {"wave":"sine","at":0,"dur":0.07,"f0":330,"gain":0.6488,"attack":0.006,"fm":[45,70]}],
+    // Keypad taps: the on/off blip after the same click that starts write/erase, like a keyboard key.
     keyOn: [
-      {...CLACK_ON,"gain":1.4429},
-      {"wave":"sine","at":0.004,"dur":0.06,"f0":660,"gain":0.9018,"attack":0.005,"fm":[60,110]}],
+      CLACK_ON,
+      {"wave":"sine","at":0.004,"dur":0.06,"f0":440,"gain":0.4996,"attack":0.006,"fm":[60,90]}],
     keyOff: [
-      {...CLACK_OFF,"gain":2.4811},
-      {"wave":"sine","at":0.004,"dur":0.07,"f0":495,"gain":0.8861,"attack":0.005,"fm":[45,85]}],
+      CLACK_OFF,
+      {"wave":"sine","at":0.004,"dur":0.07,"f0":330,"gain":0.6488,"attack":0.006,"fm":[45,70]}],
+    // Dialog dismissal: a low, muffled falling tone with a gentle throb.
+    // Dialog open is dismissal played backwards: a low, muffled tone that swells as it rises.
     open: [
-      {"wave":"sine","at":0,"dur":0.24,"f0":280,"f1":700,"gain":0.6736,"attack":0.04,"rev":true,"am":[30,0.2],"filter":["lowpass",1400,0.7]},
-      {"wave":"triangle","at":0,"dur":0.24,"f0":280,"f1":700,"gain":0.3368,"attack":0.04,"rev":true,"am":[30,0.2],"filter":["lowpass",2000,0.7]}],
+      {"wave":"sine","at":0,"dur":0.3,"f0":90,"f1":450,"gain":0.9168,"attack":0.05,"rev":true,"am":[30,0.5],"filter":["lowpass",600,0.7]},
+      {"wave":"triangle","at":0,"dur":0.3,"f0":50,"f1":225,"gain":0.4584,"attack":0.05,"rev":true,"am":[30,0.5],"filter":["lowpass",500,0.7]}],
     dismiss: [
-      {"wave":"sine","at":0,"dur":0.24,"f0":700,"f1":280,"gain":0.5898,"attack":0.04,"am":[30,0.2],"filter":["lowpass",1400,0.7]},
-      {"wave":"triangle","at":0,"dur":0.24,"f0":700,"f1":280,"gain":0.2949,"attack":0.04,"am":[30,0.2],"filter":["lowpass",2000,0.7]}],
+      {"wave":"sine","at":0,"dur":0.3,"f0":450,"f1":90,"gain":0.9168,"attack":0.05,"am":[30,0.5],"filter":["lowpass",600,0.7]},
+      {"wave":"triangle","at":0,"dur":0.3,"f0":225,"f1":50,"gain":0.4584,"attack":0.05,"am":[30,0.5],"filter":["lowpass",500,0.7]}],
     write: [
-      {...CLACK_ON,"gain":0.2737},
-      {"wave":"sine","at":0.004,"dur":0.18,"f0":440,"f1":660,"gain":0.4085,"am":[36,0.25],"attack":0.012,"hold":0.04},
-      {"wave":"triangle","at":0.004,"dur":0.18,"f0":440,"f1":660,"gain":0.2737,"am":[36,0.25],"filter":["lowpass",2400,0.7],"attack":0.012,"hold":0.04}],
+      CLACK_ON,
+      {"wave":"sine","at":0.004,"dur":0.22,"f0":230,"f1":380,"gain":1.1916,"am":[36,0.55],"attack":0.018},
+      {"wave":"triangle","at":0.004,"dur":0.22,"f0":230,"f1":380,"gain":0.7944,"am":[36,0.55],"filter":["lowpass",1200,0.7],"attack":0.018}],
     erase: [
-      {...CLACK_OFF,"gain":0.4017},
-      {"wave":"sine","at":0.004,"dur":0.18,"f0":440,"f1":294,"gain":0.4141,"am":[36,0.25],"attack":0.012,"hold":0.04},
-      {"wave":"triangle","at":0.004,"dur":0.18,"f0":440,"f1":294,"gain":0.2774,"am":[36,0.25],"filter":["lowpass",2400,0.7],"attack":0.012,"hold":0.04}],
+      CLACK_OFF,
+      {"wave":"sine","at":0.004,"dur":0.22,"f0":230,"f1":140,"gain":1.8628,"am":[36,0.55],"attack":0.018},
+      {"wave":"triangle","at":0.004,"dur":0.22,"f0":230,"f1":140,"gain":1.2416,"am":[36,0.55],"filter":["lowpass",1200,0.7],"attack":0.018}],
     mistake: [
-      {"wave":"square","at":0,"dur":0.09,"f0":233,"gain":1.1371,"attack":0.001,"filter":["lowpass",1800,0.7],"am":[60,0.5]},
-      {"wave":"square","at":0.11,"dur":0.13,"f0":233,"gain":1.1371,"attack":0.001,"filter":["lowpass",1800,0.7],"am":[60,0.5]}],
+      {"wave":"square","at":0,"dur":0.09,"f0":185,"gain":0.6584,"attack":0.001,"filter":["lowpass",1400,0.7],"am":[60,0.5]},
+      {"wave":"square","at":0.11,"dur":0.13,"f0":185,"gain":0.6584,"attack":0.001,"filter":["lowpass",1400,0.7],"am":[60,0.5]}],
     hint: [
-      {"wave":"square","at":0.0,"dur":0.025,"f0":2100,"gain":0.6201,"attack":0.001,"filter":["lowpass",5000,0.7]},
-      {"wave":"square","at":0.03,"dur":0.025,"f0":2800,"gain":0.6201,"attack":0.001,"filter":["lowpass",5000,0.7]},
-      {"wave":"square","at":0.06,"dur":0.025,"f0":1900,"gain":0.6201,"attack":0.001,"filter":["lowpass",5000,0.7]},
-      {"wave":"square","at":0.09,"dur":0.025,"f0":3100,"gain":0.6201,"attack":0.001,"filter":["lowpass",5000,0.7]},
-      {"wave":"square","at":0.12,"dur":0.025,"f0":2400,"gain":0.6201,"attack":0.001,"filter":["lowpass",5000,0.7]},
-      {"wave":"square","at":0.15,"dur":0.025,"f0":3400,"gain":0.6201,"attack":0.001,"filter":["lowpass",5000,0.7]}],
+      {"wave":"square","at":0.0,"dur":0.025,"f0":2100,"gain":0.26,"attack":0.001,"filter":["lowpass",5000,0.7]},
+      {"wave":"square","at":0.03,"dur":0.025,"f0":2800,"gain":0.26,"attack":0.001,"filter":["lowpass",5000,0.7]},
+      {"wave":"square","at":0.06,"dur":0.025,"f0":1900,"gain":0.26,"attack":0.001,"filter":["lowpass",5000,0.7]},
+      {"wave":"square","at":0.09,"dur":0.025,"f0":3100,"gain":0.26,"attack":0.001,"filter":["lowpass",5000,0.7]},
+      {"wave":"square","at":0.12,"dur":0.025,"f0":2400,"gain":0.26,"attack":0.001,"filter":["lowpass",5000,0.7]},
+      {"wave":"square","at":0.15,"dur":0.025,"f0":3400,"gain":0.26,"attack":0.001,"filter":["lowpass",5000,0.7]}],
     solved: [
-      {"wave":"sine","at":0,"dur":0.5,"f0":330,"f1":1320,"gain":0.615,"attack":0.2,"hold":0.12,"am":[28,0.2]},
-      {"wave":"triangle","at":0,"dur":0.5,"f0":330,"f1":1320,"gain":0.246,"attack":0.2,"hold":0.12,"am":[28,0.2],"filter":["lowpass",3000,0.7]},
-      {"wave":"noise","at":0.25,"dur":0.7,"gain":0.984,"filter":["bandpass",2640,25],"attack":0.08},
-      {"wave":"sine","at":0.45,"dur":0.9,"f0":1320,"gain":0.5535,"am":[9,0.3],"attack":0.01},
-      {"wave":"sine","at":0.45,"dur":0.6,"f0":1980,"gain":0.1845,"attack":0.01}],
+      {"wave":"sine","dur":0.7,"f0":160,"f1":1300,"gain":1.5056,"am":[28,0.5],"attack":0.35},
+      {"wave":"noise","at":0.3,"dur":0.8,"gain":5.2692,"filter":["bandpass",2600,25],"attack":0.08},
+      {"wave":"sine","at":0.62,"dur":0.9,"f0":1300,"gain":0.7528,"am":[9,0.4],"attack":0.02}],
+    // Reset/New game power cycle: winds down into the scanline, then powers up as the grid springs open.
     reset: [
-      {"wave":"sine","at":0.12,"dur":0.18,"f0":440,"f1":165,"curve":"in","hold":0.1,"gain":0.3411,"am":[20,0.2],"attack":0.02},
-      {"wave":"triangle","at":0.12,"dur":0.18,"f0":440,"f1":165,"curve":"in","hold":0.1,"gain":0.2047,"am":[20,0.2],"filter":["lowpass",2400,0.7],"attack":0.02},
-      {"wave":"noise","at":0.47,"dur":0.006,"gain":0.0171,"filter":["bandpass",2400,1.5],"attack":0.0005},
-      {"wave":"sine","at":0.48,"dur":0.5,"hold":0.16,"f0":165,"f1":440,"gain":0.307,"am":[24,0.2],"attack":0.12},
-      {"wave":"triangle","at":0.48,"dur":0.5,"hold":0.16,"f0":165,"f1":440,"gain":0.1842,"am":[24,0.2],"filter":["lowpass",2400,0.7],"attack":0.12}],
+      {"wave":"sine","at":0.12,"dur":0.18,"f0":200,"f1":75,"curve":"in","hold":0.1,"gain":0.9252,"am":[20,0.4],"attack":0.02},
+      {"wave":"triangle","at":0.12,"dur":0.18,"f0":200,"f1":75,"curve":"in","hold":0.1,"gain":0.5552,"am":[20,0.4],"filter":["lowpass",1200,0.7],"attack":0.02},
+      {"wave":"noise","at":0.47,"dur":0.006,"gain":0.0464,"filter":["bandpass",1600,1.5],"attack":0.0005},
+      {"wave":"sine","at":0.48,"dur":0.56,"hold":0.16,"f0":75,"f1":200,"gain":0.8328,"am":[24,0.45],"attack":0.12},
+      {"wave":"triangle","at":0.48,"dur":0.56,"hold":0.16,"f0":75,"f1":200,"gain":0.4996,"am":[24,0.45],"filter":["lowpass",1200,0.7],"attack":0.12}],
   };
   // When several sounds fire from one action, only the most important plays.
   const RANK = { on: 1, off: 1, keyOn: 1, keyOff: 1, open: 1.2, dismiss: 1.2, write: 1.5, erase: 1.5, hint: 2, reset: 2.5, mistake: 3, solved: 4 };
   const LANE = { open: "sheet", dismiss: "sheet" };
   const PAIR_GAP = { open: 0, dismiss: 0.2 };
-
   let ctx = null, out = null, noise = null;
   const queued = {};
   // Volume is a 0–100 setting on a squared curve: 100 plays the sounds at their tuned level.
@@ -79,7 +80,7 @@ window.SFX = (() => {
       out.gain.value = level(vol);
       // A limiter keeps loud settings from clipping when sounds overlap.
       const lim = ctx.createDynamicsCompressor();
-      lim.threshold.value = -0.5;
+      lim.threshold.value = -3;
       lim.knee.value = 0;
       lim.ratio.value = 20;
       lim.attack.value = 0.002;
@@ -114,7 +115,7 @@ window.SFX = (() => {
   document.addEventListener("visibilitychange", () => { if (document.hidden) drop(); });
   window.addEventListener("pagehide", drop);
 
-  function layer(L, t0, dest = out) {
+  function layer(L, t0) {
     const t = t0 + (L.at || 0), end = t + L.dur, att = L.attack ?? 0.002;
     let src;
     if (L.wave === "noise") {
@@ -166,13 +167,9 @@ window.SFX = (() => {
       if (L.hold) env.gain.setValueAtTime(L.gain, t + att + L.hold);
       env.gain.exponentialRampToValueAtTime(L.gain * 0.001, end);
     }
-    node.connect(env).connect(dest);
+    node.connect(env).connect(out);
     src.start(t);
     src.stop(end + 0.01);
-  }
-
-  function voice(name, t) {
-    SOUNDS[name].forEach((L) => layer(L, t));
   }
 
   function play(name) {
@@ -193,8 +190,8 @@ window.SFX = (() => {
       const t0 = ctx.currentTime + 0.005;
       // Taps play instantly; a flutter paired with a tap waits its gap.
       const lag = main && sheet ? PAIR_GAP[sheet] : 0;
-      if (main) voice(main, t0);
-      if (sheet) voice(sheet, t0 + lag);
+      if (main) SOUNDS[main].forEach((L) => layer(L, t0));
+      if (sheet) SOUNDS[sheet].forEach((L) => layer(L, t0 + lag));
     }, 0);
   }
 
