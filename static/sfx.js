@@ -51,8 +51,10 @@ window.SFX = (() => {
       {"wave":"sine","at":0.48,"dur":0.56,"hold":0.16,"f0":75,"f1":200,"gain":0.8328,"am":[24,0.45],"attack":0.12},
       {"wave":"triangle","at":0.48,"dur":0.56,"hold":0.16,"f0":75,"f1":200,"gain":0.4996,"am":[24,0.45],"filter":["lowpass",1200,0.7],"attack":0.12}],
   };
+  // A hint writes a letter without a key press, so it plays Write's tone without the clack.
+  SOUNDS.hint = SOUNDS.write.filter((l) => l !== CLACK_ON);
   // When several sounds fire from one action, only the most important plays.
-  const RANK = { on: 1, off: 1, keyOn: 1, keyOff: 1, open: 1.2, dismiss: 1.2, victory: 1.2, write: 1.5, erase: 1.5, reset: 2.5, mistake: 3, solved: 4 };
+  const RANK = { on: 1, off: 1, keyOn: 1, keyOff: 1, open: 1.2, dismiss: 1.2, victory: 1.2, write: 1.5, hint: 1.5, erase: 1.5, reset: 2.5, mistake: 3, solved: 4 };
   const LANE = { open: "sheet", dismiss: "sheet", victory: "sheet" };
   const PAIR_GAP = { open: 0, dismiss: 0.2, victory: 0 };
   let ctx = null, out = null, noise = null;

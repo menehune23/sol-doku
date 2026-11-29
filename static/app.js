@@ -378,7 +378,7 @@
     clearPeerNotes(i, S.solution[i]);
     S.hints++;
     breakStreak();
-    sfx("write");
+    sfx("hint");
     if (!S.hinted.includes(i)) S.hinted.push(i);
     selected = i;
     previewKey = S.solution[i];
