@@ -508,10 +508,19 @@
     requestAnimationFrame(tick);
   }
 
-  function newGame(level) {
+  // Reset and New game start from a clean slate: no selection, held key, or Notes mode.
+  function clearUi() {
+    selected = -1;
+    previewKey = 0;
+    notesMode = false;
+    lastTap = { i: -1, t: 0 };
+    $("#notes").setAttribute("aria-pressed", "false");
+  }
+
+  function newGame(level, quiet) {
     clearTimeout(winTimer);
-    $("#loading").hidden = false;
-    setTimeout(() => {
+    $("#loading").hidden = Boolean(quiet);
+    return new Promise((done) => setTimeout(() => {
       const g = Sudoku.generate(level);
       S = {
         level,
@@ -529,13 +538,12 @@
         done: false,
       };
       store.set("sudoku.level", level);
-      selected = -1;
-      notesMode = false;
-      $("#notes").setAttribute("aria-pressed", "false");
+      clearUi();
       save();
       render();
       $("#loading").hidden = true;
-    }, 60);
+      done();
+    }, 60));
   }
 
   // Timer
@@ -645,7 +653,23 @@
     $("#new-sheet").showModal();
   }
   $("#open-new").addEventListener("click", openNew);
-  $("#start").addEventListener("click", () => closeSheet($("#new-sheet"), () => newGame(pendingLevel)));
+  // The grid collapses to a scanline, swaps, and powers back on, in time with the reset sound.
+  function powerCycle(swap) {
+    const area = $(".board-area");
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return void swap();
+    area.classList.remove("blip-in");
+    area.classList.add("blip-out");
+    setTimeout(async () => {
+      await swap();
+      area.classList.replace("blip-out", "blip-in");
+      setTimeout(() => area.classList.remove("blip-in"), 640);
+    }, 340);
+  }
+  $("#start").addEventListener("click", () => {
+    sfx("reset");
+    closeSheet($("#new-sheet"));
+    powerCycle(() => newGame(pendingLevel, true));
+  });
   $("#solved-btn").addEventListener("click", () => { fillResults(); $("#win-sheet").showModal(); sparks($("#win-sheet"), !S.hints && !S.mistakes); });
   $("#win-new").addEventListener("click", () => closeSheet($("#win-sheet"), openNew));
 
@@ -659,16 +683,15 @@
       hints: 0,
       elapsed: 0,
       done: false,
+      pending: -1,
     });
-    selected = -1;
-    notesMode = false;
-    $("#notes").setAttribute("aria-pressed", "false");
+    clearUi();
     save();
     render();
     renderTime();
   }
   $("#open-reset").addEventListener("click", () => { if (S) $("#reset-sheet").showModal(); });
-  $("#do-reset").addEventListener("click", () => { sfx("reset"); closeSheet($("#reset-sheet"), resetGame); });
+  $("#do-reset").addEventListener("click", () => { sfx("reset"); closeSheet($("#reset-sheet")); powerCycle(resetGame); });
 
   function setHue(id) {
     document.documentElement.dataset.hue = id;
