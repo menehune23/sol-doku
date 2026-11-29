@@ -16,15 +16,15 @@ window.SFX = (() => {
       {"wave":"sine","at":0.004,"dur":0.22,"f0":230,"f1":140,"gain":0.4657,"am":[36,0.55],"attack":0.018},
       {"wave":"triangle","at":0.004,"dur":0.22,"f0":230,"f1":140,"gain":0.3104,"am":[36,0.55],"filter":["lowpass",1200,0.7],"attack":0.018}],
     mistake: [
-      {"wave":"square","at":0,"dur":0.09,"f0":185,"gain":0.4637,"attack":0.001,"filter":["lowpass",1400,0.7],"am":[60,0.5]},
-      {"wave":"square","at":0.11,"dur":0.13,"f0":185,"gain":0.4637,"attack":0.001,"filter":["lowpass",1400,0.7],"am":[60,0.5]}],
+      {"wave":"square","at":0,"dur":0.09,"f0":185,"gain":0.2608,"attack":0.001,"filter":["lowpass",1400,0.7],"am":[60,0.5]},
+      {"wave":"square","at":0.11,"dur":0.13,"f0":185,"gain":0.2608,"attack":0.001,"filter":["lowpass",1400,0.7],"am":[60,0.5]}],
     hint: [
-      {"wave":"square","at":0.0,"dur":0.025,"f0":2100,"gain":0.1632,"attack":0.001,"filter":["lowpass",5000,0.7]},
-      {"wave":"square","at":0.03,"dur":0.025,"f0":2800,"gain":0.1632,"attack":0.001,"filter":["lowpass",5000,0.7]},
-      {"wave":"square","at":0.06,"dur":0.025,"f0":1900,"gain":0.1632,"attack":0.001,"filter":["lowpass",5000,0.7]},
-      {"wave":"square","at":0.09,"dur":0.025,"f0":3100,"gain":0.1632,"attack":0.001,"filter":["lowpass",5000,0.7]},
-      {"wave":"square","at":0.12,"dur":0.025,"f0":2400,"gain":0.1632,"attack":0.001,"filter":["lowpass",5000,0.7]},
-      {"wave":"square","at":0.15,"dur":0.025,"f0":3400,"gain":0.1632,"attack":0.001,"filter":["lowpass",5000,0.7]}],
+      {"wave":"square","at":0.0,"dur":0.025,"f0":2100,"gain":0.103,"attack":0.001,"filter":["lowpass",5000,0.7]},
+      {"wave":"square","at":0.03,"dur":0.025,"f0":2800,"gain":0.103,"attack":0.001,"filter":["lowpass",5000,0.7]},
+      {"wave":"square","at":0.06,"dur":0.025,"f0":1900,"gain":0.103,"attack":0.001,"filter":["lowpass",5000,0.7]},
+      {"wave":"square","at":0.09,"dur":0.025,"f0":3100,"gain":0.103,"attack":0.001,"filter":["lowpass",5000,0.7]},
+      {"wave":"square","at":0.12,"dur":0.025,"f0":2400,"gain":0.103,"attack":0.001,"filter":["lowpass",5000,0.7]},
+      {"wave":"square","at":0.15,"dur":0.025,"f0":3400,"gain":0.103,"attack":0.001,"filter":["lowpass",5000,0.7]}],
     solved: [
       {"wave":"sine","dur":0.7,"f0":160,"f1":1300,"gain":0.5965,"am":[28,0.5],"attack":0.35},
       {"wave":"noise","at":0.3,"dur":0.8,"gain":2.0878,"filter":["bandpass",2600,25],"attack":0.08},
