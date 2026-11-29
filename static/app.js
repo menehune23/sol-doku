@@ -46,7 +46,7 @@
   let previewKey = 0;
   const DEFAULT_LEVEL = "easy";
   let pendingLevel = DEFAULT_LEVEL;
-  const settings = { timer: true, errors: true, hints: true, sol: true, autoNotes: true, sound: true, volume: 50, volumeTuned: 50 };
+  const settings = { timer: true, errors: true, hints: true, sol: true, autoNotes: true, sound: true, volume: 100, volumeTuned: 100 };
   const SOLAT = {
     h: "[h]ot", a: "[a]pple", e: "p[e]t", i: "s[i]t", ah: "h[o]t", u: "h[u]t", uu: "p[u]t",
     w: "[w]et", o: "n[o]", oo: "f[oo]d", y: "[y]es", ee: "m[ee]t", ey: "n[a]me", ahy: "l[i]ke", yoo: "h[u]ge",
@@ -61,12 +61,12 @@
   };
   const save = () => store.set(KEY, S);
   const savedSettings = store.get("sudoku.settings", {});
-  // The tuned level has moved between 50% and 100%; saved volumes from before it settled at 50% reset to 50%.
-  if (savedSettings.volumeTuned !== 50) Object.assign(savedSettings, { volume: 50, volumeTuned: 50 });
+  // 50% used to be the tuned level; it's now 100%, so older saved volumes move to 100%.
+  if (savedSettings.volumeTuned !== 100) Object.assign(savedSettings, { volume: 100, volumeTuned: 100 });
   Object.assign(settings, savedSettings);
   // Volume never reaches zero; the Sound switch is the off control.
   const MIN_VOLUME = 5;
-  settings.volume = Math.min(100, Math.max(MIN_VOLUME, +settings.volume || 50));
+  settings.volume = Math.min(100, Math.max(MIN_VOLUME, +settings.volume || 100));
   const sfx = (name) => { SFX.enabled = settings.sound; SFX.volume = settings.volume; SFX.play(name); };
   const fmt = (sec) => {
     sec = Math.min(Math.floor(sec), 359999);

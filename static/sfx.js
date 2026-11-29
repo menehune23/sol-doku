@@ -1,57 +1,55 @@
 // Synthesized console sounds ("on" for select/add, "write" for entering a value, "off" and "erase" for their reverses): each is a few short layers built with Web Audio, so there are no audio files.
 window.SFX = (() => {
   // Key clacks that start write/erase and keypad taps: short, resonant noise bursts like a hard plastic key.
-  const CLACK_ON = {"wave":"noise","at":0,"dur":0.014,"filter":["bandpass",4000,4],"attack":0.0005};
-  const CLACK_OFF = {"wave":"noise","at":0,"dur":0.016,"filter":["bandpass",2600,4],"attack":0.0005};
+  const CLACK_ON = {"wave":"noise","at":0,"dur":0.014,"filter":["bandpass",2000,4],"attack":0.0005};
+  const CLACK_OFF = {"wave":"noise","at":0,"dur":0.016,"filter":["bandpass",1300,4],"attack":0.0005};
   const SOUNDS = {
     on: [
-      {"wave":"sine","at":0,"dur":0.06,"f0":880,"gain":0.3829,"attack":0.006,"fm":[60,180]}],
+      {"wave":"sine","at":0,"dur":0.06,"f0":660,"gain":0.8908,"attack":0.005,"fm":[60,110]}],
     off: [
-      {"wave":"sine","at":0,"dur":0.07,"f0":660,"gain":0.4096,"attack":0.006,"fm":[45,140]}],
-    // Keypad taps: the on/off blip after the same click that starts write/erase, like a keyboard key.
+      {"wave":"sine","at":0,"dur":0.07,"f0":495,"gain":0.8764,"attack":0.005,"fm":[45,85]}],
     keyOn: [
-      {...CLACK_ON,"gain":0.6105},
-      {"wave":"sine","at":0.004,"dur":0.06,"f0":880,"gain":0.3813,"attack":0.006,"fm":[60,180]}],
+      {...CLACK_ON,"gain":1.4429},
+      {"wave":"sine","at":0.004,"dur":0.06,"f0":660,"gain":0.9018,"attack":0.005,"fm":[60,110]}],
     keyOff: [
-      {...CLACK_OFF,"gain":1.1104},
-      {"wave":"sine","at":0.004,"dur":0.07,"f0":660,"gain":0.4002,"attack":0.006,"fm":[45,140]}],
-    // Dialog dismissal: a low, muffled falling tone with a gentle throb.
-    // Dialog open is dismissal played backwards: a low, muffled tone that swells as it rises.
+      {...CLACK_OFF,"gain":2.4811},
+      {"wave":"sine","at":0.004,"dur":0.07,"f0":495,"gain":0.8861,"attack":0.005,"fm":[45,85]}],
     open: [
-      {"wave":"sine","at":0,"dur":0.3,"f0":180,"f1":900,"gain":0.4053,"attack":0.05,"rev":true,"am":[30,0.5],"filter":["lowpass",1200,0.7]},
-      {"wave":"triangle","at":0,"dur":0.3,"f0":100,"f1":450,"gain":0.2026,"attack":0.05,"rev":true,"am":[30,0.5],"filter":["lowpass",1000,0.7]}],
+      {"wave":"sine","at":0,"dur":0.24,"f0":280,"f1":700,"gain":0.6736,"attack":0.04,"rev":true,"am":[30,0.2],"filter":["lowpass",1400,0.7]},
+      {"wave":"triangle","at":0,"dur":0.24,"f0":280,"f1":700,"gain":0.3368,"attack":0.04,"rev":true,"am":[30,0.2],"filter":["lowpass",2000,0.7]}],
     dismiss: [
-      {"wave":"sine","at":0,"dur":0.3,"f0":900,"f1":180,"gain":0.3864,"attack":0.05,"am":[30,0.5],"filter":["lowpass",1200,0.7]},
-      {"wave":"triangle","at":0,"dur":0.3,"f0":450,"f1":100,"gain":0.1932,"attack":0.05,"am":[30,0.5],"filter":["lowpass",1000,0.7]}],
+      {"wave":"sine","at":0,"dur":0.24,"f0":700,"f1":280,"gain":0.5898,"attack":0.04,"am":[30,0.2],"filter":["lowpass",1400,0.7]},
+      {"wave":"triangle","at":0,"dur":0.24,"f0":700,"f1":280,"gain":0.2949,"attack":0.04,"am":[30,0.2],"filter":["lowpass",2000,0.7]}],
     write: [
-      {...CLACK_ON,"gain":0.2618},
-      {"wave":"sine","at":0.004,"dur":0.22,"f0":460,"f1":760,"gain":0.39,"am":[36,0.55],"attack":0.018},
-      {"wave":"triangle","at":0.004,"dur":0.22,"f0":460,"f1":760,"gain":0.26,"am":[36,0.55],"filter":["lowpass",2400,0.7],"attack":0.018}],
+      {...CLACK_ON,"gain":0.2737},
+      {"wave":"sine","at":0.004,"dur":0.18,"f0":440,"f1":660,"gain":0.4085,"am":[36,0.25],"attack":0.012,"hold":0.04},
+      {"wave":"triangle","at":0.004,"dur":0.18,"f0":440,"f1":660,"gain":0.2737,"am":[36,0.25],"filter":["lowpass",2400,0.7],"attack":0.012,"hold":0.04}],
     erase: [
-      {...CLACK_OFF,"gain":0.3602},
-      {"wave":"sine","at":0.004,"dur":0.22,"f0":460,"f1":280,"gain":0.3728,"am":[36,0.55],"attack":0.018},
-      {"wave":"triangle","at":0.004,"dur":0.22,"f0":460,"f1":280,"gain":0.2485,"am":[36,0.55],"filter":["lowpass",2400,0.7],"attack":0.018}],
+      {...CLACK_OFF,"gain":0.4017},
+      {"wave":"sine","at":0.004,"dur":0.18,"f0":440,"f1":294,"gain":0.4141,"am":[36,0.25],"attack":0.012,"hold":0.04},
+      {"wave":"triangle","at":0.004,"dur":0.18,"f0":440,"f1":294,"gain":0.2774,"am":[36,0.25],"filter":["lowpass",2400,0.7],"attack":0.012,"hold":0.04}],
     mistake: [
-      {"wave":"square","at":0,"dur":0.09,"f0":370,"gain":0.4453,"attack":0.001,"filter":["lowpass",2800,0.7],"am":[60,0.5]},
-      {"wave":"square","at":0.11,"dur":0.13,"f0":370,"gain":0.4453,"attack":0.001,"filter":["lowpass",2800,0.7],"am":[60,0.5]}],
+      {"wave":"square","at":0,"dur":0.09,"f0":233,"gain":1.1371,"attack":0.001,"filter":["lowpass",1800,0.7],"am":[60,0.5]},
+      {"wave":"square","at":0.11,"dur":0.13,"f0":233,"gain":1.1371,"attack":0.001,"filter":["lowpass",1800,0.7],"am":[60,0.5]}],
     hint: [
-      {"wave":"square","at":0.0,"dur":0.025,"f0":2100,"gain":0.3058,"attack":0.001,"filter":["lowpass",5000,0.7]},
-      {"wave":"square","at":0.03,"dur":0.025,"f0":2800,"gain":0.3058,"attack":0.001,"filter":["lowpass",5000,0.7]},
-      {"wave":"square","at":0.06,"dur":0.025,"f0":1900,"gain":0.3058,"attack":0.001,"filter":["lowpass",5000,0.7]},
-      {"wave":"square","at":0.09,"dur":0.025,"f0":3100,"gain":0.3058,"attack":0.001,"filter":["lowpass",5000,0.7]},
-      {"wave":"square","at":0.12,"dur":0.025,"f0":2400,"gain":0.3058,"attack":0.001,"filter":["lowpass",5000,0.7]},
-      {"wave":"square","at":0.15,"dur":0.025,"f0":3400,"gain":0.3058,"attack":0.001,"filter":["lowpass",5000,0.7]}],
+      {"wave":"square","at":0.0,"dur":0.025,"f0":2100,"gain":0.6201,"attack":0.001,"filter":["lowpass",5000,0.7]},
+      {"wave":"square","at":0.03,"dur":0.025,"f0":2800,"gain":0.6201,"attack":0.001,"filter":["lowpass",5000,0.7]},
+      {"wave":"square","at":0.06,"dur":0.025,"f0":1900,"gain":0.6201,"attack":0.001,"filter":["lowpass",5000,0.7]},
+      {"wave":"square","at":0.09,"dur":0.025,"f0":3100,"gain":0.6201,"attack":0.001,"filter":["lowpass",5000,0.7]},
+      {"wave":"square","at":0.12,"dur":0.025,"f0":2400,"gain":0.6201,"attack":0.001,"filter":["lowpass",5000,0.7]},
+      {"wave":"square","at":0.15,"dur":0.025,"f0":3400,"gain":0.6201,"attack":0.001,"filter":["lowpass",5000,0.7]}],
     solved: [
-      {"wave":"sine","dur":0.7,"f0":320,"f1":2600,"gain":0.3721,"am":[28,0.5],"attack":0.35},
-      {"wave":"noise","at":0.3,"dur":0.8,"gain":1.3024,"filter":["bandpass",5200,25],"attack":0.08},
-      {"wave":"sine","at":0.62,"dur":0.9,"f0":2600,"gain":0.1861,"am":[9,0.4],"attack":0.02}],
-    // Reset/New game power cycle: winds down into the scanline, then powers up as the grid springs open.
+      {"wave":"sine","at":0,"dur":0.5,"f0":330,"f1":1320,"gain":0.615,"attack":0.2,"hold":0.12,"am":[28,0.2]},
+      {"wave":"triangle","at":0,"dur":0.5,"f0":330,"f1":1320,"gain":0.246,"attack":0.2,"hold":0.12,"am":[28,0.2],"filter":["lowpass",3000,0.7]},
+      {"wave":"noise","at":0.25,"dur":0.7,"gain":0.984,"filter":["bandpass",2640,25],"attack":0.08},
+      {"wave":"sine","at":0.45,"dur":0.9,"f0":1320,"gain":0.5535,"am":[9,0.3],"attack":0.01},
+      {"wave":"sine","at":0.45,"dur":0.6,"f0":1980,"gain":0.1845,"attack":0.01}],
     reset: [
-      {"wave":"sine","at":0.12,"dur":0.18,"f0":400,"f1":150,"curve":"in","hold":0.1,"gain":0.1534,"am":[20,0.4],"attack":0.02},
-      {"wave":"triangle","at":0.12,"dur":0.18,"f0":400,"f1":150,"curve":"in","hold":0.1,"gain":0.0921,"am":[20,0.4],"filter":["lowpass",2400,0.7],"attack":0.02},
-      {"wave":"noise","at":0.47,"dur":0.006,"gain":0.0077,"filter":["bandpass",3200,1.5],"attack":0.0005},
-      {"wave":"sine","at":0.48,"dur":0.56,"hold":0.16,"f0":150,"f1":400,"gain":0.1381,"am":[24,0.45],"attack":0.12},
-      {"wave":"triangle","at":0.48,"dur":0.56,"hold":0.16,"f0":150,"f1":400,"gain":0.0828,"am":[24,0.45],"filter":["lowpass",2400,0.7],"attack":0.12}],
+      {"wave":"sine","at":0.12,"dur":0.18,"f0":440,"f1":165,"curve":"in","hold":0.1,"gain":0.3411,"am":[20,0.2],"attack":0.02},
+      {"wave":"triangle","at":0.12,"dur":0.18,"f0":440,"f1":165,"curve":"in","hold":0.1,"gain":0.2047,"am":[20,0.2],"filter":["lowpass",2400,0.7],"attack":0.02},
+      {"wave":"noise","at":0.47,"dur":0.006,"gain":0.0171,"filter":["bandpass",2400,1.5],"attack":0.0005},
+      {"wave":"sine","at":0.48,"dur":0.5,"hold":0.16,"f0":165,"f1":440,"gain":0.307,"am":[24,0.2],"attack":0.12},
+      {"wave":"triangle","at":0.48,"dur":0.5,"hold":0.16,"f0":165,"f1":440,"gain":0.1842,"am":[24,0.2],"filter":["lowpass",2400,0.7],"attack":0.12}],
   };
   // When several sounds fire from one action, only the most important plays.
   const RANK = { on: 1, off: 1, keyOn: 1, keyOff: 1, open: 1.2, dismiss: 1.2, write: 1.5, erase: 1.5, hint: 2, reset: 2.5, mistake: 3, solved: 4 };
@@ -60,14 +58,14 @@ window.SFX = (() => {
 
   let ctx = null, out = null, noise = null;
   const queued = {};
-  // Volume is a 0–100 setting: 50 plays the sounds at their tuned level and 100 at 2×, which still fits under the maximum.
-  const level = (v) => v / 50;
+  // Volume is a 0–100 setting on a squared curve: 100 plays the sounds at their tuned level.
+  const level = (v) => (v / 100) ** 2;
   const api = {
     enabled: true, play,
     get volume() { return vol; },
     set volume(v) { vol = v; if (out) out.gain.value = level(v); },
   };
-  let vol = 50;
+  let vol = 100;
 
   // Browsers only start audio from a user gesture; "ambient" follows the iPhone silent switch and mixes with music.
   function unlock() {
