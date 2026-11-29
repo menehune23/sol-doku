@@ -166,29 +166,30 @@ button:focus-visible, .cell:focus-visible { outline: 0.125rem solid var(--accent
 .blip-out, .blip-in { pointer-events: none; }
 .blip-out .board-wrap { animation: blip-out 340ms linear forwards; }
 .blip-out::after { animation: line-out 340ms linear forwards; }
-.blip-in .board-wrap { animation: blip-in 560ms linear both; }
-.blip-in::after { animation: line-in 560ms linear both; }
-/* Collapse starts slow and snaps shut; the line holds, then the power-up springs open and settles. */
+.blip-in .board-wrap { animation: blip-in 640ms linear both; }
+.blip-in::after { animation: line-in 640ms linear both; }
+/* Collapse narrows and snaps shut; the line widens back out, then the grid springs open and settles. */
 @keyframes blip-out {
   12% { opacity: 0.4; } 24% { opacity: 1; } 36% { opacity: 0.6; }
   40% { opacity: 1; transform: none; animation-timing-function: cubic-bezier(0.7, 0, 0.9, 0.3); }
-  82% { opacity: 1; transform: scaleY(0.01); }
-  100% { opacity: 0; transform: scaleY(0.01); }
+  82% { opacity: 1; transform: scale(0.6, 0.01); }
+  100% { opacity: 0; transform: scale(0.6, 0.01); }
 }
 @keyframes line-out {
-  0%, 74% { opacity: 0; }
-  82%, 100% { opacity: 1; }
+  0%, 74% { opacity: 0; transform: scaleX(0.6); }
+  82%, 100% { opacity: 1; transform: scaleX(0.6); }
 }
 @keyframes blip-in {
   0% { opacity: 0; transform: scaleY(0.01); }
-  34% { opacity: 0; transform: scaleY(0.01); animation-timing-function: cubic-bezier(0.1, 0.7, 0.3, 1); }
-  37% { opacity: 1; }
-  70% { transform: none; }
-  78% { opacity: 0.5; } 88%, 100% { opacity: 1; transform: none; }
+  38% { opacity: 0; transform: scaleY(0.01); animation-timing-function: cubic-bezier(0.1, 0.7, 0.3, 1); }
+  41% { opacity: 1; }
+  72% { transform: none; }
+  80% { opacity: 0.5; } 90%, 100% { opacity: 1; transform: none; }
 }
 @keyframes line-in {
-  0%, 34% { opacity: 1; }
-  46%, 100% { opacity: 0; }
+  0% { opacity: 1; transform: scaleX(0.6); animation-timing-function: cubic-bezier(0.3, 0, 0.2, 1); }
+  32%, 38% { opacity: 1; transform: none; }
+  50%, 100% { opacity: 0; transform: none; }
 }
 .board {
   --box-line: color-mix(in srgb, var(--accent) 80%, var(--surface));
