@@ -679,7 +679,6 @@
       setTimeout(() => {
         swap(next);
         area.classList.replace("blip-out", "blip-in");
-        sfx("powerup");
         setTimeout(() => area.classList.remove("blip-in"), 640);
       }, Math.max(0, 340 - (performance.now() - t0)));
     }));
