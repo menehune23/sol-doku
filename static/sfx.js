@@ -39,11 +39,11 @@ window.SFX = (() => {
       {"wave":"sine","at":0.62,"dur":0.9,"f0":1300,"gain":0.2983,"am":[9,0.4],"attack":0.02}],
     // Reset/New game power cycle: winds down into the scanline, then powers up as the grid springs open.
     reset: [
-      {"wave":"sine","at":0.12,"dur":0.18,"f0":300,"f1":110,"curve":"in","hold":0.1,"gain":0.2313,"am":[20,0.4],"attack":0.02},
-      {"wave":"triangle","at":0.12,"dur":0.18,"f0":300,"f1":110,"curve":"in","hold":0.1,"gain":0.1388,"am":[20,0.4],"filter":["lowpass",1200,0.7],"attack":0.02},
+      {"wave":"sine","at":0.12,"dur":0.18,"f0":200,"f1":75,"curve":"in","hold":0.1,"gain":0.2313,"am":[20,0.4],"attack":0.02},
+      {"wave":"triangle","at":0.12,"dur":0.18,"f0":200,"f1":75,"curve":"in","hold":0.1,"gain":0.1388,"am":[20,0.4],"filter":["lowpass",1200,0.7],"attack":0.02},
       {"wave":"noise","at":0.47,"dur":0.006,"gain":0.0116,"filter":["bandpass",1600,1.5],"attack":0.0005},
-      {"wave":"sine","at":0.48,"dur":0.46,"f0":110,"f1":300,"gain":0.2082,"am":[24,0.45],"attack":0.12},
-      {"wave":"triangle","at":0.48,"dur":0.46,"f0":110,"f1":300,"gain":0.1249,"am":[24,0.45],"filter":["lowpass",1200,0.7],"attack":0.12}],
+      {"wave":"sine","at":0.48,"dur":0.46,"f0":75,"f1":200,"gain":0.2082,"am":[24,0.45],"attack":0.12},
+      {"wave":"triangle","at":0.48,"dur":0.46,"f0":75,"f1":200,"gain":0.1249,"am":[24,0.45],"filter":["lowpass",1200,0.7],"attack":0.12}],
   };
   // When several sounds fire from one action, only the most important plays.
   const RANK = { on: 1, off: 1, open: 1.2, dismiss: 1.2, write: 1.5, erase: 1.5, hint: 2, reset: 2.5, mistake: 3, solved: 4 };
