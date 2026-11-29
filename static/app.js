@@ -759,6 +759,36 @@
     showVolume();
   });
   $("#set-volume").addEventListener("change", () => sfx("on"));
+  // iOS only drags a range input from its small thumb, which is hard to catch at the ends,
+  // so the whole track takes the touch and jumps to the finger.
+  {
+    const r = $("#set-volume");
+    const at = (x) => {
+      const box = r.getBoundingClientRect();
+      const thumb = parseFloat(getComputedStyle(document.documentElement).fontSize) * 1.125;
+      const f = Math.min(1, Math.max(0, (x - box.left - thumb / 2) / (box.width - thumb)));
+      const v = Math.round((+r.min + f * (r.max - r.min)) / r.step) * r.step;
+      if (v !== +r.value) { r.value = v; r.dispatchEvent(new Event("input")); }
+    };
+    let id = null;
+    r.addEventListener("pointerdown", (e) => {
+      if (r.disabled || e.button > 0) return;
+      e.preventDefault();
+      r.focus();
+      id = e.pointerId;
+      r.setPointerCapture(id);
+      at(e.clientX);
+    });
+    r.addEventListener("pointermove", (e) => { if (e.pointerId === id) at(e.clientX); });
+    const end = (e) => {
+      if (e.pointerId !== id) return;
+      id = null;
+      r.dispatchEvent(new Event("change"));
+    };
+    r.addEventListener("pointerup", end);
+    r.addEventListener("pointercancel", end);
+    ["mousedown", "touchstart"].forEach((t) => r.addEventListener(t, (e) => e.preventDefault(), { passive: false }));
+  }
 
   // Tools
   $("#undo").addEventListener("click", undo);
