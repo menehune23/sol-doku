@@ -599,6 +599,7 @@ dialog.sheet.closing::backdrop { opacity: 0; }
 }
 .volume input:disabled {
   cursor: default;
+  opacity: 1;
   --vol-fill: color-mix(in srgb, var(--neutral) 35%, var(--surface));
   --vol-line: color-mix(in srgb, var(--neutral) 35%, var(--surface));
 }
