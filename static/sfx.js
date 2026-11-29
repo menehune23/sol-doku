@@ -90,7 +90,7 @@ window.SFX = (() => {
     } else {
       src = ctx.createOscillator();
       src.type = L.wave === "saw" ? "sawtooth" : L.wave;
-      src.frequency.setValueAtTime(L.f0, t);
+      if (L.curve !== "in") src.frequency.setValueAtTime(L.f0, t);
       // "in" eases the glide: the pitch holds, then plunges near the end.
       if (L.f1 && L.curve === "in") src.frequency.setValueCurveAtTime(Float32Array.from({ length: 32 }, (_, i) => L.f0 * (L.f1 / L.f0) ** ((i / 31) ** 3)), t, L.dur);
       else if (L.f1 && L.f1 !== L.f0) src.frequency.exponentialRampToValueAtTime(L.f1, end);
