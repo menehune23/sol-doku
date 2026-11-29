@@ -571,7 +571,7 @@ dialog.sheet.closing::backdrop { opacity: 0; }
   flex: 1; min-width: 0; margin: 0; height: 2.75rem; touch-action: none;
   appearance: none; -webkit-appearance: none; background: none; cursor: pointer;
   --fill: 50%;
-  --vol-fill: rgba(var(--accent-rgb), 0.3);
+  --vol-fill: var(--accent);
   --vol-line: var(--accent);
 }
 .volume input::-webkit-slider-runnable-track {
@@ -599,7 +599,7 @@ dialog.sheet.closing::backdrop { opacity: 0; }
 }
 .volume input:disabled {
   cursor: default;
-  --vol-fill: color-mix(in srgb, var(--neutral-dim) 25%, var(--surface-3));
+  --vol-fill: color-mix(in srgb, var(--neutral) 35%, var(--surface));
   --vol-line: color-mix(in srgb, var(--neutral) 35%, var(--surface));
 }
 .volume input:disabled::-webkit-slider-thumb { background: var(--neutral-dim); }
