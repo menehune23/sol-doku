@@ -437,14 +437,18 @@
 
   // The solved glow builds up over the solved sound, then stays at full.
   let revUp = false;
+  // The glow builds with the solved sound as it's heard, reaching full at its loudest moment.
   function glowUp(peak) {
     revUp = false;
-    const ms = SFX.shape("solved").end * 1000, start = performance.now(), top = flicker(peak, start + ms);
+    const { times, levels } = SFX.rise("solved"), ms = times.at(-1) * 1000;
+    const start = performance.now() + SFX.latency, top = flicker(peak, start + ms);
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const frames = [{ opacity: 0 }, { opacity: top }], o = { duration: ms, easing: "ease-in", fill: "backwards" };
+    const frames = levels.map((l, i) => ({ opacity: l * top, offset: times[i] * 1000 / ms }));
+    const o = { duration: ms, fill: "backwards" };
     peak.animate(frames, o).startTime = start;
     $("#solved-btn").animate(frames, { ...o, pseudoElement: "::after" }).startTime = start;
   }
+
 
 
 
@@ -491,7 +495,7 @@
     clearTimeout(winTimer);
     winTimer = setTimeout(() => {
       if (!S.done || document.querySelector("dialog[open]")) return;
-      sfx("open");
+      sfx("victory");
       $("#win-sheet").showModal();
       sparks($("#win-sheet"), !S.hints && !S.mistakes);
     }, 3000);

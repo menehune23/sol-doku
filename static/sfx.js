@@ -41,6 +41,12 @@ window.SFX = (() => {
       {"wave":"square","at":0.09,"dur":0.025,"f0":3100,"gain":0.13,"attack":0.001,"filter":["lowpass",5000,0.7]},
       {"wave":"square","at":0.12,"dur":0.025,"f0":2400,"gain":0.13,"attack":0.001,"filter":["lowpass",5000,0.7]},
       {"wave":"square","at":0.15,"dur":0.025,"f0":3400,"gain":0.13,"attack":0.001,"filter":["lowpass",5000,0.7]}],
+    // Results dialog opening by itself: a two-tone victory call in the solved sweep's tone, a fifth apart, under its top note.
+    victory: [
+      {"wave":"sine","at":0.00,"dur":0.22,"f0":650,"gain":0.5289,"am":[28,0.3],"attack":0.015},
+      {"wave":"triangle","at":0.00,"dur":0.22,"f0":650,"gain":0.2645,"am":[28,0.3],"attack":0.015,"filter":["lowpass",1625,0.7]},
+      {"wave":"sine","at":0.16,"dur":0.60,"f0":975,"gain":0.5289,"am":[28,0.3],"attack":0.015},
+      {"wave":"triangle","at":0.16,"dur":0.60,"f0":975,"gain":0.2645,"am":[28,0.3],"attack":0.015,"filter":["lowpass",2437,0.7]}],
     // Solved: one long rising sweep that fills the 3s wait and fades out as the results dialog opens.
     solved: [
       {"wave":"sine","dur":2.8,"f0":160,"f1":1300,"gain":1.5056,"am":[28,0.5],"attack":0.9}],
@@ -53,9 +59,9 @@ window.SFX = (() => {
       {"wave":"triangle","at":0.48,"dur":0.56,"hold":0.16,"f0":75,"f1":200,"gain":0.4996,"am":[24,0.45],"filter":["lowpass",1200,0.7],"attack":0.12}],
   };
   // When several sounds fire from one action, only the most important plays.
-  const RANK = { on: 1, off: 1, keyOn: 1, keyOff: 1, open: 1.2, dismiss: 1.2, write: 1.5, erase: 1.5, hint: 2, reset: 2.5, mistake: 3, solved: 4 };
-  const LANE = { open: "sheet", dismiss: "sheet" };
-  const PAIR_GAP = { open: 0, dismiss: 0.2 };
+  const RANK = { on: 1, off: 1, keyOn: 1, keyOff: 1, open: 1.2, dismiss: 1.2, victory: 1.2, write: 1.5, erase: 1.5, hint: 2, reset: 2.5, mistake: 3, solved: 4 };
+  const LANE = { open: "sheet", dismiss: "sheet", victory: "sheet" };
+  const PAIR_GAP = { open: 0, dismiss: 0.2, victory: 0 };
   let ctx = null, out = null, noise = null;
   const queued = {};
   // Volume is a 0–100 setting on a squared curve: 100 plays the sounds at their tuned level.
@@ -65,6 +71,35 @@ window.SFX = (() => {
     play,
     get enabled() { return on; },
     set enabled(v) { on = v; },
+    // How long a sound takes to reach the speaker, in ms, so visuals can wait for it.
+    get latency() { return ctx ? ((ctx.outputLatency || 0) + (ctx.baseLatency || 0)) * 1000 : 0; },
+    // How loud a sound seems as it builds, up to its loudest moment: levels 0–1 at times in seconds.
+    // Each layer's envelope is weighted by how well a phone speaker plays its pitch at that moment.
+    rise(name, steps = 64) {
+      const L = SOUNDS[name], end = api.shape(name).end;
+      const amp = (l, t) => {
+        const a = t - (l.at || 0), att = l.attack ?? 0.002, d = l.dur;
+        if (a < 0 || a > d) return 0;
+        if (l.rev) return a < d - att ? 0.001 ** (1 - a / (d - att)) : (d - a) / att;
+        if (a < att) return a / att;
+        const h = att + (l.hold || 0);
+        return a < h ? 1 : 0.001 ** ((a - h) / (d - h));
+      };
+      const pitch = (l, t) => {
+        if (l.wave === "noise") return l.filter ? l.filter[1] : 2000;
+        const a = Math.min(Math.max((t - (l.at || 0)) / l.dur, 0), 1);
+        return l.f1 ? l.f0 * (l.f1 / l.f0) ** a : l.f0;
+      };
+      const heard = (f) => (f / 600) ** 2 / (1 + (f / 600) ** 2);
+      const times = [], levels = [];
+      for (let i = 0; i <= steps; i++) {
+        const t = (i / steps) * end;
+        times.push(t);
+        levels.push(L.reduce((sum, l) => sum + l.gain * amp(l, t) * heard(pitch(l, t)), 0) ** 0.6);
+      }
+      const top = levels.indexOf(Math.max(...levels)), max = levels[top];
+      return { times: times.slice(0, top + 1), levels: levels.slice(0, top + 1).map((v) => v / max) };
+    },
     // When a sound ends, in seconds, so visuals can follow it.
     shape(name) { return { end: Math.max(...SOUNDS[name].map((l) => (l.at || 0) + l.dur)) }; },
     get volume() { return vol; },
