@@ -72,11 +72,8 @@ window.SFX = (() => {
   const level = (v) => (v / 100) ** 2;
   const api = {
     enabled: true, play,
-    // When a sound peaks and ends, in seconds, so visuals can follow its envelope.
-    shape(name) {
-      const L = SOUNDS[name], top = L.reduce((a, b) => (b.gain > a.gain ? b : a));
-      return { peak: (top.at || 0) + (top.attack ?? 0.002), end: Math.max(...L.map((l) => (l.at || 0) + l.dur)) };
-    },
+    // When a sound ends, in seconds, so visuals can follow it.
+    shape(name) { return { end: Math.max(...SOUNDS[name].map((l) => (l.at || 0) + l.dur)) }; },
     get volume() { return vol; },
     set volume(v) { vol = v; if (out) out.gain.value = level(v); },
   };

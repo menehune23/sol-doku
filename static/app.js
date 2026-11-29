@@ -408,16 +408,15 @@
     if (won) win();
     save();
     render();
-    if (won) pulseOnce();
+    if (won) glowUp();
   }
 
-  // One solved-grid pulse, timed from the solved sound's own envelope.
-  function pulseOnce() {
+  // The solved glow builds up over the solved sound, then stays at full.
+  function glowUp() {
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const { peak, end } = window.SFX.shape("solved");
-    const frames = [{ opacity: 0 }, { opacity: 1, offset: peak / end, easing: "cubic-bezier(0.3, 0.7, 0.5, 1)" }, { opacity: 0 }];
-    boardEl.nextElementSibling?.animate(frames, end * 1000);
-    $("#solved-btn").animate(frames, { duration: end * 1000, pseudoElement: "::after" });
+    const o = { duration: window.SFX.shape("solved").end * 1000, easing: "ease-in" };
+    boardEl.nextElementSibling?.animate([{ opacity: 0 }, { opacity: 1 }], o);
+    $("#solved-btn").animate([{ opacity: 0 }, { opacity: 1 }], { ...o, pseudoElement: "::after" });
   }
 
   const starSVG = (label) =>

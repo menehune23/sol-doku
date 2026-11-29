@@ -332,11 +332,11 @@ button:focus-visible, .cell:focus-visible { outline: 0.125rem solid var(--accent
 .solved .tools > .tool:not(#solved-btn) { visibility: hidden; }
 .solved #solved-btn { position: absolute; inset: 0; display: flex; flex-direction: row; justify-content: center; gap: 0.625rem; border-color: var(--accent); background: rgba(var(--accent-rgb), 0.16); }
 .solved #solved-btn { border-color: rgba(var(--accent-rgb), 0.55); }
-.solved #solved-btn::after { content: ""; position: absolute; inset: -1px; border: 1px solid var(--accent); border-radius: inherit; box-shadow: 0 0 0.625rem rgba(var(--accent-rgb), 0.55); pointer-events: none; opacity: 0; }
+.solved #solved-btn::after { content: ""; position: absolute; inset: -1px; border: 1px solid var(--accent); border-radius: inherit; box-shadow: 0 0 0.625rem rgba(var(--accent-rgb), 0.55); pointer-events: none; }
 .solved #solved-btn svg, .solved #solved-btn span { color: color-mix(in srgb, var(--neutral) 85%, var(--surface)); }
 .solved #solved-btn span { font-size: 0.6875rem; }
-/* The pulse itself is animated from app.js, timed from the solved sound. */
-.board.peak { --pulse: 1; pointer-events: none; opacity: 0; }
+/* Full solved glow; app.js builds it up over the solved sound. */
+.board.peak { --pulse: 1; pointer-events: none; }
 .solved .board { --box-line: color-mix(in srgb, var(--accent) calc(80% + 20% * var(--pulse)), var(--surface)); }
 .solved .cell.given { color: color-mix(in srgb, var(--letter) calc(100% * var(--pulse)), color-mix(in srgb, var(--text) 75%, var(--surface))); }
 .solved .board {
@@ -360,7 +360,6 @@ button:focus-visible, .cell:focus-visible { outline: 0.125rem solid var(--accent
     drop-shadow(0 0 0.3125rem rgba(var(--accent-rgb), 0.6))
     drop-shadow(0 0 0.625rem rgba(var(--accent-rgb), 0.5));
 }
-@media (prefers-reduced-motion: reduce) { .board.peak, .solved #solved-btn::after { display: none; } }
 
 .pad { display: grid; grid-template-columns: repeat(9, 1fr); gap: 0.3125rem; }
 .key {
