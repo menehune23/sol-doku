@@ -124,7 +124,7 @@
     if (paintedSym !== S.sym) paintSymbols();
     const { puzzle, solution, values, notes } = S;
     const selVal = selected >= 0 ? values[selected] : 0;
-    if (selected >= 0 && values[selected] && values[selected] !== previewKey) previewKey = 0;
+    if (selected >= 0 && values[selected]) previewKey = values[selected];
     const hiVal = selVal || previewKey;
     const peers = new Set(selected >= 0 ? Sudoku.PEERS[selected] : []);
     for (let i = 0; i < 81; i++) {
