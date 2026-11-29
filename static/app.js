@@ -565,7 +565,15 @@
       if (after) after();
     }, 220);
   }
+  // Top buttons and buttons inside dialogs share the on click; toggles play on or off.
+  document.querySelectorAll(".icon-btn, #solved-btn").forEach((b) => b.addEventListener("click", () => sfx("on")));
   document.querySelectorAll("dialog").forEach((dlg) => {
+    dlg.addEventListener("click", (e) => {
+      if (e.target.closest("button")) sfx("on");
+    });
+    dlg.addEventListener("change", (e) => {
+      if (e.target.type === "checkbox") sfx(e.target.checked ? "on" : "off");
+    });
     dlg.addEventListener("click", (e) => {
       if (e.target === dlg || e.target.closest("[data-close]")) closeSheet(dlg);
     });
