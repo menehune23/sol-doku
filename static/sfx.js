@@ -46,6 +46,7 @@ window.SFX = (() => {
   // When several sounds fire from one action, only the most important plays.
   const RANK = { on: 1, off: 1, open: 1.2, dismiss: 1.2, write: 1.5, erase: 1.5, hint: 2, reset: 2.5, mistake: 3, solved: 4 };
   const LANE = { open: "sheet", dismiss: "sheet" };
+  const PAIR_GAP = 0.1;
   let ctx = null, out = null, noise = null;
   const queued = {};
   const api = { enabled: true, play };
@@ -141,20 +142,24 @@ window.SFX = (() => {
     if (!api.enabled || !SOUNDS[name]) return;
     // Dialog sounds have their own lane, so they layer with button taps instead of replacing them.
     const lane = LANE[name] || "main";
-    if (queued[lane]) {
-      if (RANK[name] > RANK[queued[lane]]) queued[lane] = name;
+    if (queued.main || queued.sheet) {
+      if (!queued[lane] || RANK[name] > RANK[queued[lane]]) queued[lane] = name;
       return;
     }
     queued[lane] = name;
     queueMicrotask(() => {
-      const n = queued[lane];
-      queued[lane] = null;
+      const { main, sheet } = queued;
+      queued.main = queued.sheet = null;
       unlock();
       if (!ctx || document.hidden) return;
       const t0 = ctx.currentTime + 0.005;
-      SOUNDS[n].forEach((L) => layer(L, t0));
+      // A tap with a flutter is staggered as a mirror: the open swell leads the tap, the close tap leads the fall.
+      const lag = main && sheet ? PAIR_GAP : 0;
+      if (main) SOUNDS[main].forEach((L) => layer(L, t0 + (sheet === "open" ? lag : 0)));
+      if (sheet) SOUNDS[sheet].forEach((L) => layer(L, t0 + (sheet === "dismiss" ? lag : 0)));
     });
   }
+
 
   return api;
 })();
