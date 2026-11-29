@@ -6,11 +6,11 @@ window.SFX = (() => {
   const SOUNDS = {
     // Taps on buttons and the keypad: a tiny muted click with a faint low body, lower for off.
     on: [
-      {"wave":"noise","at":0,"dur":0.008,"gain":0.4696,"filter":["bandpass",2500,3],"attack":0.0005},
-      {"wave":"sine","at":0,"dur":0.02,"f0":600,"gain":0.1761,"attack":0.001}],
+      {"wave":"noise","at":0,"dur":0.008,"gain":0.4696,"filter":["bandpass",2500,3],"attack":0.0005,"dither":true},
+      {"wave":"sine","at":0,"dur":0.02,"f0":600,"gain":0.1761,"attack":0.001,"dither":true}],
     off: [
-      {"wave":"noise","at":0,"dur":0.008,"gain":0.5486,"filter":["bandpass",2000,3],"attack":0.0005},
-      {"wave":"sine","at":0,"dur":0.02,"f0":480,"gain":0.2057,"attack":0.001}],
+      {"wave":"noise","at":0,"dur":0.008,"gain":0.5486,"filter":["bandpass",1250,3],"attack":0.0005,"dither":true},
+      {"wave":"sine","at":0,"dur":0.02,"f0":300,"gain":0.2057,"attack":0.001,"dither":true}],
     // Dialog dismissal: a low, muffled falling tone with a gentle throb.
     // Dialog open is dismissal played backwards: a low, muffled tone that swells as it rises.
     open: [
@@ -248,7 +248,21 @@ window.SFX = (() => {
     src.stop(end + 0.01);
   }
 
+  // Each tap shifts pitch and level by a small random amount, so repeats don't sound identical; on stays above off.
+  const DITHER = { pitch: 0.1, level: 0.25 };
+  const jitter = (amount) => 1 + (Math.random() * 2 - 1) * amount;
+  function dithered(layers) {
+    const pitch = jitter(DITHER.pitch), gain = jitter(DITHER.level);
+    return layers.map((L) => !L.dither ? L : {
+      ...L,
+      gain: L.gain * gain,
+      f0: L.f0 && L.f0 * pitch,
+      filter: L.filter && [L.filter[0], L.filter[1] * pitch, ...L.filter.slice(2)],
+    });
+  }
+
   const STALE_AFTER_MS = 400;
+  const SPEAKER_READY_AT = 0.2;
   function play(name) {
     if (!on || !SOUNDS[name]) return;
     // Dialog sounds have their own lane, so they layer with button taps instead of replacing them.
@@ -265,10 +279,10 @@ window.SFX = (() => {
       const requested = performance.now();
       if (!(await ensureAudio()) || document.hidden) return;
       if (performance.now() - requested > STALE_AFTER_MS) return;
-      const t0 = ctx.currentTime + 0.005;
+      const t0 = Math.max(ctx.currentTime + 0.005, SPEAKER_READY_AT);
       // Taps play instantly; a flutter paired with a tap waits its gap.
       const lag = main && sheet ? PAIR_GAP[sheet] : 0;
-      if (main) SOUNDS[main].forEach((L) => layer(L, t0));
+      if (main) dithered(SOUNDS[main]).forEach((L) => layer(L, t0));
       if (sheet) SOUNDS[sheet].forEach((L) => layer(L, t0 + lag));
     }, 0);
   }

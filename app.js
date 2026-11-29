@@ -124,7 +124,7 @@
     if (paintedSym !== S.sym) paintSymbols();
     const { puzzle, solution, values, notes } = S;
     const selVal = selected >= 0 ? values[selected] : 0;
-    if (selected >= 0 && values[selected] && values[selected] !== previewKey) previewKey = 0;
+    if (selected >= 0 && values[selected]) previewKey = values[selected];
     const hiVal = selVal || previewKey;
     const peers = new Set(selected >= 0 ? Sudoku.PEERS[selected] : []);
     for (let i = 0; i < 81; i++) {
@@ -241,7 +241,7 @@
     commit();
     if (selected < 0 && !previewKey) return;
     sfx("off");
-    previewKey = selected >= 0 && S ? S.values[selected] || previewKey : 0;
+    previewKey = 0;
     selected = -1;
     render();
   }
@@ -274,8 +274,7 @@
       lastTap = { i: -1, t: 0 };
       return;
     }
-    // Tapping outside the grid deselects, so retapping a cell never does.
-    if (selected !== i) select(i);
+    if (selected === i) deselect(); else select(i);
   }
 
   function select(i) {
