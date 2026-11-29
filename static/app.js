@@ -582,8 +582,15 @@
     dlg.addEventListener("change", (e) => {
       if (e.target.type === "checkbox") sfx(e.target.checked ? "on" : "off");
     });
+    // Swiping down or tapping outside dismisses with the off click; dismiss buttons click on their own.
+    const dismiss = () => {
+      if (!dlg.open || dlg.classList.contains("closing")) return;
+      sfx("off");
+      closeSheet(dlg);
+    };
     dlg.addEventListener("click", (e) => {
-      if (e.target === dlg || e.target.closest("[data-close]")) closeSheet(dlg);
+      if (e.target === dlg) dismiss();
+      else if (e.target.closest("[data-close]")) closeSheet(dlg);
     });
     dlg.addEventListener("cancel", (e) => { e.preventDefault(); closeSheet(dlg); });
     const body = document.createElement("div");
@@ -627,7 +634,7 @@
       dlg.style.transform = "";
       dlg.style.removeProperty("--scrim");
       const flick = dy > 30 && dy / Math.max(e.timeStamp - t, 1) > 0.5;
-      if (dy > 90 || flick || (dy < 6 && e.target.closest(".grabber"))) closeSheet(dlg);
+      if (dy > 90 || flick || (dy < 6 && e.target.closest(".grabber"))) dismiss();
     };
     window.addEventListener("pointerup", endDrag);
     window.addEventListener("pointercancel", endDrag);
