@@ -6,6 +6,11 @@ window.SFX = (() => {
     off: [
       {"wave":"sine","at":0,"dur":0.07,"f0":330,"gain":0.1622,"attack":0.006,"fm":[45,70]}],
     // Dialog dismissal: the off blip over a low, muffled falling tone with a gentle throb.
+    // Dialog open mirrors dismissal: the on blip over a low, muffled rising tone with a gentle throb.
+    open: [
+      {"wave":"sine","at":0,"dur":0.06,"f0":440,"gain":0.1249,"attack":0.006,"fm":[60,90]},
+      {"wave":"sine","at":0,"dur":0.3,"f0":90,"f1":450,"gain":0.1146,"attack":0.05,"am":[30,0.5],"filter":["lowpass",600,0.7]},
+      {"wave":"triangle","at":0,"dur":0.3,"f0":50,"f1":225,"gain":0.0573,"attack":0.05,"am":[30,0.5],"filter":["lowpass",500,0.7]}],
     dismiss: [
       {"wave":"sine","at":0,"dur":0.07,"f0":330,"gain":0.1622,"attack":0.006,"fm":[45,70]},
       {"wave":"sine","at":0,"dur":0.3,"f0":450,"f1":90,"gain":0.1146,"attack":0.05,"am":[30,0.5],"filter":["lowpass",600,0.7]},
@@ -34,15 +39,15 @@ window.SFX = (() => {
       {"wave":"sine","at":0.62,"dur":0.9,"f0":1300,"gain":0.2983,"am":[9,0.4],"attack":0.02}],
     // Reset/New game power cycle: "reset" winds down with the collapse, "powerup" restarts as the grid returns.
     reset: [
-      {"wave":"sine","at":0.13,"dur":0.21,"f0":300,"f1":110,"gain":0.2313,"am":[20,0.4],"attack":0.02},
-      {"wave":"triangle","at":0.13,"dur":0.21,"f0":300,"f1":110,"gain":0.1388,"am":[20,0.4],"filter":["lowpass",1200,0.7],"attack":0.02}],
+      {"wave":"sine","at":0.12,"dur":0.18,"f0":300,"f1":110,"curve":"in","hold":0.1,"gain":0.2313,"am":[20,0.4],"attack":0.02},
+      {"wave":"triangle","at":0.12,"dur":0.18,"f0":300,"f1":110,"curve":"in","hold":0.1,"gain":0.1388,"am":[20,0.4],"filter":["lowpass",1200,0.7],"attack":0.02}],
     powerup: [
       {"wave":"noise","at":0,"dur":0.006,"gain":0.0116,"filter":["bandpass",1600,1.5],"attack":0.0005},
       {"wave":"sine","at":0.01,"dur":0.46,"f0":110,"f1":300,"gain":0.2082,"am":[24,0.45],"attack":0.12},
       {"wave":"triangle","at":0.01,"dur":0.46,"f0":110,"f1":300,"gain":0.1249,"am":[24,0.45],"filter":["lowpass",1200,0.7],"attack":0.12}],
   };
   // When several sounds fire from one action, only the most important plays.
-  const RANK = { on: 1, off: 1, dismiss: 1.2, write: 1.5, erase: 1.5, hint: 2, reset: 2.5, powerup: 2.5, mistake: 3, solved: 4 };
+  const RANK = { on: 1, off: 1, open: 1.2, dismiss: 1.2, write: 1.5, erase: 1.5, hint: 2, reset: 2.5, powerup: 2.5, mistake: 3, solved: 4 };
   let ctx = null, out = null, noise = null, queued = null;
   const api = { enabled: true, play };
 
@@ -86,7 +91,9 @@ window.SFX = (() => {
       src = ctx.createOscillator();
       src.type = L.wave === "saw" ? "sawtooth" : L.wave;
       src.frequency.setValueAtTime(L.f0, t);
-      if (L.f1 && L.f1 !== L.f0) src.frequency.exponentialRampToValueAtTime(L.f1, end);
+      // "in" eases the glide: the pitch holds, then plunges near the end.
+      if (L.f1 && L.curve === "in") src.frequency.setValueCurveAtTime(Float32Array.from({ length: 32 }, (_, i) => L.f0 * (L.f1 / L.f0) ** ((i / 31) ** 3)), t, L.dur);
+      else if (L.f1 && L.f1 !== L.f0) src.frequency.exponentialRampToValueAtTime(L.f1, end);
       if (L.fm) {
         const m = ctx.createOscillator(), mg = ctx.createGain();
         m.frequency.value = L.fm[0];
@@ -117,6 +124,7 @@ window.SFX = (() => {
     const env = ctx.createGain();
     env.gain.setValueAtTime(0, t);
     env.gain.linearRampToValueAtTime(L.gain, t + att);
+    if (L.hold) env.gain.setValueAtTime(L.gain, t + att + L.hold);
     env.gain.exponentialRampToValueAtTime(L.gain * 0.001, end);
     node.connect(env).connect(out);
     src.start(t);
