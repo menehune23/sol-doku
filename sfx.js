@@ -1,20 +1,16 @@
 // Synthesized console sounds ("on" for select/add, "write" for entering a value, "off" and "erase" for their reverses): each is a few short layers built with Web Audio, so there are no audio files.
 window.SFX = (() => {
-  // Key clacks that start write/erase and keypad taps: short, resonant noise bursts like a hard plastic key.
+  // Key clacks that start key presses and write/erase: short, resonant noise bursts like a hard plastic key.
   const CLACK_ON = {"wave":"noise","at":0,"dur":0.014,"gain":0.8,"filter":["bandpass",2000,4],"attack":0.0005};
   const CLACK_OFF = {"wave":"noise","at":0,"dur":0.016,"gain":1.8,"filter":["bandpass",1300,4],"attack":0.0005};
   const SOUNDS = {
+    // Taps on buttons and the keypad: a tiny muted click with a faint low body, lower for off.
     on: [
-      {"wave":"sine","at":0,"dur":0.06,"f0":440,"gain":0.4996,"attack":0.006,"fm":[60,90]}],
+      {"wave":"noise","at":0,"dur":0.008,"gain":0.4696,"filter":["bandpass",2500,3],"attack":0.0005},
+      {"wave":"sine","at":0,"dur":0.02,"f0":600,"gain":0.1761,"attack":0.001}],
     off: [
-      {"wave":"sine","at":0,"dur":0.07,"f0":330,"gain":0.6488,"attack":0.006,"fm":[45,70]}],
-    // Keypad taps: the on/off blip after the same click that starts write/erase, like a keyboard key.
-    keyOn: [
-      CLACK_ON,
-      {"wave":"sine","at":0.004,"dur":0.06,"f0":440,"gain":0.4996,"attack":0.006,"fm":[60,90]}],
-    keyOff: [
-      CLACK_OFF,
-      {"wave":"sine","at":0.004,"dur":0.07,"f0":330,"gain":0.6488,"attack":0.006,"fm":[45,70]}],
+      {"wave":"noise","at":0,"dur":0.008,"gain":0.5486,"filter":["bandpass",2000,3],"attack":0.0005},
+      {"wave":"sine","at":0,"dur":0.02,"f0":480,"gain":0.2057,"attack":0.001}],
     // Dialog dismissal: a low, muffled falling tone with a gentle throb.
     // Dialog open is dismissal played backwards: a low, muffled tone that swells as it rises.
     open: [
@@ -48,6 +44,9 @@ window.SFX = (() => {
   // A hint writes a letter without a key press, so it plays Write's tone without the clack.
   SOUNDS.hint = SOUNDS.write.filter((l) => l !== CLACK_ON);
   // When several sounds fire from one action, only the most important plays.
+  // Key presses clack, then play the tap.
+  SOUNDS.keyOn = [CLACK_ON, ...SOUNDS.on.map((l) => ({ ...l, at: l.at + 0.004 }))];
+  SOUNDS.keyOff = [CLACK_OFF, ...SOUNDS.off.map((l) => ({ ...l, at: l.at + 0.004 }))];
   const RANK = { on: 1, off: 1, keyOn: 1, keyOff: 1, open: 1.2, dismiss: 1.2, write: 1.5, hint: 1.5, erase: 1.5, reset: 2.5, mistake: 3, solved: 4 };
   const LANE = { open: "sheet", dismiss: "sheet" };
   const PAIR_GAP = { open: 0, dismiss: 0.2 };
