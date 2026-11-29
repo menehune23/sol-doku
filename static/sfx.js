@@ -59,8 +59,8 @@ window.SFX = (() => {
   const PAIR_GAP = { open: 0, dismiss: 0.2 };
   let ctx = null, out = null, noise = null;
   const queued = {};
-  // Volume is a 0–100 setting; 50 plays the sounds at their tuned level.
-  const level = (v) => v / 50;
+  // Volume is a 0–100 setting on a squared curve: 50 plays the sounds at their tuned level, 100 at 4×.
+  const level = (v) => (v / 50) ** 2;
   const api = {
     enabled: true, play,
     get volume() { return vol; },
@@ -85,7 +85,17 @@ window.SFX = (() => {
       lim.ratio.value = 20;
       lim.attack.value = 0.002;
       lim.release.value = 0.1;
-      out.connect(lim).connect(ctx.destination);
+      // The limiter takes ~2 ms to react, so a soft clipper rounds off any peak above 90% that slips past it.
+      const pre = ctx.createGain();
+      pre.gain.value = 0.5;
+      const clip = ctx.createWaveShaper();
+      const curve = new Float32Array(2049);
+      for (let i = 0; i < curve.length; i++) {
+        const x = 4 * i / (curve.length - 1) - 2, a = Math.abs(x);
+        curve[i] = Math.sign(x) * (a <= 0.9 ? a : 0.9 + 0.1 * Math.tanh((a - 0.9) / 0.1));
+      }
+      clip.curve = curve;
+      out.connect(lim).connect(pre).connect(clip).connect(ctx.destination);
       noise = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
       const d = noise.getChannelData(0);
       for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
