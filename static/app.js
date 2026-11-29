@@ -542,7 +542,7 @@
         ps.push({
           x: r.left - box.left + Math.random() * r.width, y: r.top - box.top,
           vx: Math.cos(a) * v, vy: Math.sin(a) * v,
-          life: 0, max: 45 + Math.random() * 35, w: 0.035 + Math.random() * 0.035,
+          life: 0, max: 70 + Math.random() * 50, w: 0.035 + Math.random() * 0.035,
         });
       }
     };
@@ -565,11 +565,12 @@
       last = now;
       ctx.clearRect(0, 0, W, H);
       // Rising sparks show only above the sheet's top edge, so they come out of it exactly.
-      // Falling ones may drop in front of it a little, fading out within 3rem.
+      // Falling ones drop in front of it, fading out within 8rem and before the buttons.
       const edge = sheet.getBoundingClientRect().top - box.top;
+      const btns = sheet.querySelector(".sheet-actions")?.getBoundingClientRect().top - box.top;
       const above = new Path2D();
       above.rect(0, 0, W, edge);
-      const fadeBelow = 3 * rem;
+      const fadeBelow = Math.max(rem, Math.min(8 * rem, (btns || Infinity) - edge - rem));
       ctx.globalCompositeOperation = "lighter";
       ctx.lineCap = "round";
       for (const q of ps) {
