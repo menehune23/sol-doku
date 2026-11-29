@@ -210,10 +210,10 @@
       input(d);
       return;
     }
-    if (selected >= 0) sfx("off");
     commit();
     selected = -1;
     previewKey = previewKey === d ? 0 : d;
+    sfx(previewKey ? "on" : "off");
     render();
   }
 
@@ -230,7 +230,7 @@
   function deselect() {
     commit();
     if (selected < 0 && !previewKey) return;
-    if (selected >= 0) sfx("off");
+    sfx("off");
     previewKey = selected >= 0 && S ? S.values[selected] || previewKey : 0;
     selected = -1;
     render();
