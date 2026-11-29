@@ -15,6 +15,14 @@ window.SFX = (() => {
     keyOff: [
       CLACK_OFF,
       {"wave":"sine","at":0.004,"dur":0.07,"f0":330,"gain":0.6488,"attack":0.006,"fm":[45,70]}],
+    // Dialog dismissal: a low, muffled falling tone with a gentle throb.
+    // Dialog open is dismissal played backwards: a low, muffled tone that swells as it rises.
+    open: [
+      {"wave":"sine","at":0,"dur":0.3,"f0":90,"f1":450,"gain":0.4584,"attack":0.05,"rev":true,"am":[30,0.5],"filter":["lowpass",600,0.7]},
+      {"wave":"triangle","at":0,"dur":0.3,"f0":50,"f1":225,"gain":0.2292,"attack":0.05,"rev":true,"am":[30,0.5],"filter":["lowpass",500,0.7]}],
+    dismiss: [
+      {"wave":"sine","at":0,"dur":0.3,"f0":450,"f1":90,"gain":0.4584,"attack":0.05,"am":[30,0.5],"filter":["lowpass",600,0.7]},
+      {"wave":"triangle","at":0,"dur":0.3,"f0":225,"f1":50,"gain":0.2292,"attack":0.05,"am":[30,0.5],"filter":["lowpass",500,0.7]}],
     write: [
       CLACK_ON,
       {"wave":"sine","at":0.004,"dur":0.22,"f0":230,"f1":380,"gain":1.1916,"am":[36,0.55],"attack":0.018},
@@ -46,9 +54,9 @@ window.SFX = (() => {
   // A hint writes a letter without a key press, so it plays Write's tone without the clack.
   SOUNDS.hint = SOUNDS.write.filter((l) => l !== CLACK_ON);
   // When several sounds fire from one action, only the most important plays.
-  const RANK = { on: 1, off: 1, keyOn: 1, keyOff: 1, victory: 1.2, write: 1.5, hint: 1.5, erase: 1.5, reset: 2.5, mistake: 3, solved: 4 };
-  const LANE = { victory: "sheet" };
-  const PAIR_GAP = { victory: 0 };
+  const RANK = { on: 1, off: 1, keyOn: 1, keyOff: 1, open: 1.2, dismiss: 1.2, victory: 1.2, write: 1.5, hint: 1.5, erase: 1.5, reset: 2.5, mistake: 3, solved: 4 };
+  const LANE = { open: "sheet", dismiss: "sheet", victory: "sheet" };
+  const PAIR_GAP = { open: 0, dismiss: 0.2, victory: 0 };
   let ctx = null, out = null, noise = null;
   const queued = {};
   // Volume is a 0–100 setting on a squared curve: 100 plays the sounds at their tuned level.
