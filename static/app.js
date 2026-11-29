@@ -711,6 +711,7 @@
     if ($("#notes").disabled) return;
     commit();
     notesMode = !notesMode;
+    sfx(notesMode ? "on" : "off");
     const filled = selected >= 0 ? S.values[selected] || S.puzzle[selected] : 0;
     if (notesMode && filled) {
       previewKey = filled;
