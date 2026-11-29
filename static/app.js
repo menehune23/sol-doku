@@ -593,7 +593,8 @@
         if (rising) ctx.restore();
       }
       for (let k = ps.length - 1; k >= 0; k--) if (ps[k].life >= ps[k].max) ps.splice(k, 1);
-      SFX.crackle(emitting && sheet.open);
+      // The crackle stays short even while flawless sparks keep flying: long nonstop web audio makes iOS pause music.
+      SFX.crackle(now - t0 < burstMs && sheet.open);
       if ((ps.length || emitting) && sheet.open) requestAnimationFrame(tick);
       else { ctx.clearRect(0, 0, W, H); cv.hidePopover(); }
     };
