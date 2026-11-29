@@ -46,7 +46,7 @@
   let previewKey = 0;
   const DEFAULT_LEVEL = "easy";
   let pendingLevel = DEFAULT_LEVEL;
-  const settings = { timer: true, errors: true, hints: true, sol: true, autoNotes: true, sound: true };
+  const settings = { timer: true, errors: true, hints: true, sol: true, autoNotes: true, sound: true, volume: 50 };
   const SOLAT = {
     h: "[h]ot", a: "[a]pple", e: "p[e]t", i: "s[i]t", ah: "h[o]t", u: "h[u]t", uu: "p[u]t",
     w: "[w]et", o: "n[o]", oo: "f[oo]d", y: "[y]es", ee: "m[ee]t", ey: "n[a]me", ahy: "l[i]ke", yoo: "h[u]ge",
@@ -61,7 +61,10 @@
   };
   const save = () => store.set(KEY, S);
   Object.assign(settings, store.get("sudoku.settings", {}));
-  const sfx = (name) => { SFX.enabled = settings.sound; SFX.play(name); };
+  // Volume never reaches zero; the Sound switch is the off control.
+  const MIN_VOLUME = 5;
+  settings.volume = Math.min(100, Math.max(MIN_VOLUME, +settings.volume || 50));
+  const sfx = (name) => { SFX.enabled = settings.sound; SFX.volume = settings.volume; SFX.play(name); };
   const fmt = (sec) => {
     sec = Math.min(Math.floor(sec), 359999);
     const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), s = sec % 60;
@@ -733,6 +736,7 @@
     $("#set-sol").checked = settings.sol;
     $("#set-autonotes").checked = settings.autoNotes;
     $("#set-sound").checked = settings.sound;
+    showVolume();
     sfx("open");
     $("#hue-sheet").showModal();
   });
@@ -740,9 +744,53 @@
     $(sel).addEventListener("change", (e) => {
       settings[key] = e.target.checked;
       store.set("sudoku.settings", settings);
+      showVolume();
       render();
     })
   );
+  function showVolume() {
+    const r = $("#set-volume");
+    r.value = settings.volume;
+    r.disabled = !settings.sound;
+    r.style.setProperty("--fill", `${settings.volume}%`);
+    $("#vol-val").textContent = `${settings.volume}%`;
+  }
+  $("#set-volume").addEventListener("input", (e) => {
+    settings.volume = Math.max(MIN_VOLUME, +e.target.value);
+    store.set("sudoku.settings", settings);
+    showVolume();
+  });
+  $("#set-volume").addEventListener("change", () => sfx("on"));
+  // iOS only drags a range input from its small thumb, which is hard to catch at the ends,
+  // so the whole Volume row takes the touch and the thumb jumps to the finger.
+  {
+    const r = $("#set-volume");
+    const row = r.closest(".volume");
+    const at = (x) => {
+      const box = r.getBoundingClientRect();
+      const thumb = parseFloat(getComputedStyle(document.documentElement).fontSize) * 1.125;
+      const f = Math.min(1, Math.max(0, (x - box.left - thumb / 2) / (box.width - thumb)));
+      const v = Math.max(MIN_VOLUME, Math.round(f * r.max / r.step) * r.step);
+      if (v !== +r.value) { r.value = v; r.dispatchEvent(new Event("input")); }
+    };
+    let id = null;
+    row.addEventListener("pointerdown", (e) => {
+      if (r.disabled || e.button > 0 || e.clientX < r.getBoundingClientRect().left - 16) return;
+      e.preventDefault();
+      id = e.pointerId;
+      row.setPointerCapture(id);
+      at(e.clientX);
+    });
+    row.addEventListener("pointermove", (e) => { if (e.pointerId === id) at(e.clientX); });
+    const end = (e) => {
+      if (e.pointerId !== id) return;
+      id = null;
+      r.dispatchEvent(new Event("change"));
+    };
+    row.addEventListener("pointerup", end);
+    row.addEventListener("pointercancel", end);
+    ["mousedown", "touchstart", "click"].forEach((t) => row.addEventListener(t, (e) => { if (e.target === r || id !== null || t === "click") e.preventDefault(); }, { passive: false }));
+  }
 
   // Tools
   $("#undo").addEventListener("click", undo);
