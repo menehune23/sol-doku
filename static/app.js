@@ -787,15 +787,23 @@
     afterMove();
   });
   // Staging-only: plays 16 taps on their own and reports their in-page peaks, to tell iOS output changes from app changes.
-  $("#debug-sound")?.addEventListener("click", async () => {
-    const btn = $("#debug-sound");
+  // The warm run keeps the output awake with an inaudible tone first, to test whether iOS eases the speaker in after silence.
+  async function soundTest(btn, warm) {
     if (btn.disabled) return;
+    const label = btn.textContent;
     btn.disabled = true;
     sfx("on");
     await new Promise((r) => setTimeout(r, 300));
     const c = SFX.context, out = SFX.output;
     if (!c) { btn.disabled = false; alert("Sound is off or audio didn't start"); return; }
     const an = c.createAnalyser(); an.fftSize = 2048; out.connect(an);
+    let hum = null;
+    if (warm) {
+      hum = c.createOscillator(); const g = c.createGain();
+      hum.frequency.value = 1000; g.gain.value = 0.0001;
+      hum.connect(g).connect(c.destination); hum.start();
+      for (let s = 4; s > 0; s--) { btn.textContent = `Warming ${s}`; await new Promise((r) => setTimeout(r, 1000)); }
+    }
     const buf = new Float32Array(an.fftSize), peaks = [], states = [];
     for (let i = 0; i < 16; i++) {
       btn.textContent = `Tap ${i + 1}/16`;
@@ -810,9 +818,12 @@
       peaks.push(pk.toFixed(3));
     }
     out.disconnect(an);
-    btn.textContent = "Sound test"; btn.disabled = false;
-    alert([`Peaks (on, off, …): ${peaks.join(" ")}`, `States: ${[...new Set(states)].join(", ")}`, `Rate ${c.sampleRate} Hz · base ${((c.baseLatency || 0) * 1000).toFixed(1)} ms · output ${((c.outputLatency || 0) * 1000).toFixed(1)} ms`, `Session: ${navigator.audioSession?.type ?? "n/a"} · volume ${settings.volume}`].join("\n"));
-  });
+    hum?.stop();
+    btn.textContent = label; btn.disabled = false;
+    alert([`${warm ? "Warm" : "Cold"} peaks (on, off, …): ${peaks.join(" ")}`, `States: ${[...new Set(states)].join(", ")}`, `Rate ${c.sampleRate} Hz · base ${((c.baseLatency || 0) * 1000).toFixed(1)} ms · output ${((c.outputLatency || 0) * 1000).toFixed(1)} ms`, `Session: ${navigator.audioSession?.type ?? "n/a"} · volume ${settings.volume}`].join("\n"));
+  }
+  $("#debug-sound")?.addEventListener("click", (e) => soundTest(e.currentTarget, false));
+  $("#debug-warm")?.addEventListener("click", (e) => soundTest(e.currentTarget, true));
   $("#win-new").addEventListener("click", () => closeSheet($("#win-sheet"), openNew));
 
   function resetGame() {
@@ -976,7 +987,7 @@
   }
 })();
 
-if (!/\.devinapps\.com$|^localhost$|^127\./.test(location.hostname)) { document.getElementById("request-link")?.remove(); document.getElementById("debug-solve")?.remove(); document.getElementById("debug-sound")?.remove(); }
+if (!/\.devinapps\.com$|^localhost$|^127\./.test(location.hostname)) { document.getElementById("request-link")?.remove(); document.getElementById("debug-solve")?.remove(); document.getElementById("debug-sound")?.remove(); document.getElementById("debug-warm")?.remove(); }
 
 document.addEventListener("touchmove", (e) => {
   const dlg = document.querySelector("dialog[open]");
