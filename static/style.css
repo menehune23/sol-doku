@@ -192,9 +192,6 @@ button:focus-visible, .cell:focus-visible { outline: 0.125rem solid var(--accent
   18% { opacity: 1; transform: none; }
   30%, 100% { opacity: 0; transform: none; }
 }
-  30% { opacity: 1; transform: none; }
-  45%, 100% { opacity: 0; transform: none; }
-}
 .board {
   --box-line: color-mix(in srgb, var(--accent) 80%, var(--surface));
   --letter: color-mix(in srgb, var(--accent) 80%, white);
