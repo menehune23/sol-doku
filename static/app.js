@@ -525,11 +525,13 @@
     const ps = [];
     const emit = (n) => {
       const r = sheet.getBoundingClientRect();
+      // Start at the sheet's resting top edge, even while its opening slide still has it lower.
+      const top = r.top - new DOMMatrix(getComputedStyle(sheet).transform).f;
       for (let k = 0; k < n; k++) {
         const a = -Math.PI / 2 + (Math.random() - 0.5) * 1.4;
         const v = (0.35 + Math.random() * 0.55) * rem;
         ps.push({
-          x: r.left + Math.random() * r.width, y: r.top,
+          x: r.left + Math.random() * r.width, y: top,
           vx: Math.cos(a) * v, vy: Math.sin(a) * v,
           life: 0, max: 45 + Math.random() * 35, w: 0.035 + Math.random() * 0.035,
         });
