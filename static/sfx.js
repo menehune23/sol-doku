@@ -9,8 +9,8 @@ window.SFX = (() => {
       {"wave":"noise","at":0,"dur":0.008,"gain":0.4696,"filter":["bandpass",2500,3],"attack":0.0005,"dither":true},
       {"wave":"sine","at":0,"dur":0.02,"f0":600,"gain":0.1761,"attack":0.001,"dither":true}],
     off: [
-      {"wave":"noise","at":0,"dur":0.008,"gain":0.5486,"filter":["bandpass",1600,3],"attack":0.0005,"dither":true},
-      {"wave":"sine","at":0,"dur":0.02,"f0":384,"gain":0.2057,"attack":0.001,"dither":true}],
+      {"wave":"noise","at":0,"dur":0.008,"gain":0.5486,"filter":["bandpass",1250,3],"attack":0.0005,"dither":true},
+      {"wave":"sine","at":0,"dur":0.02,"f0":300,"gain":0.2057,"attack":0.001,"dither":true}],
     // Dialog dismissal: a low, muffled falling tone with a gentle throb.
     // Dialog open is dismissal played backwards: a low, muffled tone that swells as it rises.
     open: [
