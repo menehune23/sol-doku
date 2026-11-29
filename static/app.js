@@ -338,6 +338,7 @@
     S.pending = -1;
     S.values = h.v;
     S.notes = h.n;
+    sfx("erase");
     afterMove();
   }
 
