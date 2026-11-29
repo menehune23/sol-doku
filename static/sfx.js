@@ -6,10 +6,10 @@ window.SFX = (() => {
     off: [
       {"wave":"sine","at":0,"dur":0.07,"f0":330,"gain":0.1622,"attack":0.006,"fm":[45,70]}],
     // Dialog dismissal: a low, muffled falling tone with a gentle throb.
-    // Dialog open mirrors dismissal: a low, muffled rising tone with a gentle throb.
+    // Dialog open is dismissal played backwards: a low, muffled tone that swells as it rises.
     open: [
-      {"wave":"sine","at":0,"dur":0.3,"f0":90,"f1":450,"gain":0.1146,"attack":0.05,"am":[30,0.5],"filter":["lowpass",600,0.7]},
-      {"wave":"triangle","at":0,"dur":0.3,"f0":50,"f1":225,"gain":0.0573,"attack":0.05,"am":[30,0.5],"filter":["lowpass",500,0.7]}],
+      {"wave":"sine","at":0,"dur":0.3,"f0":90,"f1":450,"gain":0.1146,"attack":0.05,"rev":true,"am":[30,0.5],"filter":["lowpass",600,0.7]},
+      {"wave":"triangle","at":0,"dur":0.3,"f0":50,"f1":225,"gain":0.0573,"attack":0.05,"rev":true,"am":[30,0.5],"filter":["lowpass",500,0.7]}],
     dismiss: [
       {"wave":"sine","at":0,"dur":0.3,"f0":450,"f1":90,"gain":0.1146,"attack":0.05,"am":[30,0.5],"filter":["lowpass",600,0.7]},
       {"wave":"triangle","at":0,"dur":0.3,"f0":225,"f1":50,"gain":0.0573,"attack":0.05,"am":[30,0.5],"filter":["lowpass",500,0.7]}],
@@ -119,10 +119,17 @@ window.SFX = (() => {
       node = node.connect(f);
     }
     const env = ctx.createGain();
-    env.gain.setValueAtTime(0, t);
-    env.gain.linearRampToValueAtTime(L.gain, t + att);
-    if (L.hold) env.gain.setValueAtTime(L.gain, t + att + L.hold);
-    env.gain.exponentialRampToValueAtTime(L.gain * 0.001, end);
+    // "rev" plays the envelope backwards: it swells and stops sharply, mirroring a normal fade.
+    if (L.rev) {
+      env.gain.setValueAtTime(L.gain * 0.001, t);
+      env.gain.exponentialRampToValueAtTime(L.gain, end - att);
+      env.gain.linearRampToValueAtTime(0, end);
+    } else {
+      env.gain.setValueAtTime(0, t);
+      env.gain.linearRampToValueAtTime(L.gain, t + att);
+      if (L.hold) env.gain.setValueAtTime(L.gain, t + att + L.hold);
+      env.gain.exponentialRampToValueAtTime(L.gain * 0.001, end);
+    }
     node.connect(env).connect(out);
     src.start(t);
     src.stop(end + 0.01);
