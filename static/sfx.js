@@ -102,7 +102,7 @@ window.SFX = (() => {
         if (!crkBuf || crkBuf.sampleRate !== ctx.sampleRate) crkBuf = crackleBuffer(ctx);
         const src = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
         src.buffer = crkBuf; src.loop = true;
-        f.type = "bandpass"; f.frequency.value = 1500; f.Q.value = 0.7;
+        f.type = "bandpass"; f.frequency.value = 1100; f.Q.value = 0.7;
         g.gain.setValueAtTime(0, ctx.currentTime);
         g.gain.linearRampToValueAtTime(CRACKLE_GAIN, ctx.currentTime + 0.05);
         src.connect(f).connect(g).connect(out);
@@ -124,19 +124,19 @@ window.SFX = (() => {
     set volume(v) { vol = v; if (out) out.gain.value = level(v); },
   };
   let vol = 100;
-  const CRACKLE_GAIN = 1.28;
+  const CRACKLE_GAIN = 0.91;
   let crk = null, crkBuf = null;
-  // Two seconds of soft, rounded ticks, about 25 a second, looped.
+  // Two seconds of soft, rounded ticks, about 20 a second, looped.
   function crackleBuffer(c) {
     const sr = c.sampleRate, n = 2 * sr, b = c.createBuffer(1, n, sr), d = b.getChannelData(0);
-    const rise = Math.round(0.001 * sr);
+    const rise = Math.round(0.002 * sr);
     for (let t = 0; ; ) {
-      t += Math.round(-Math.log(1 - Math.random()) / 25 * sr);
+      t += Math.round(-Math.log(1 - Math.random()) / 20 * sr);
       if (t >= n - 0.03 * sr) break;
       const a = (0.3 + 0.7 * Math.random() ** 2) * (Math.random() < 0.5 ? -1 : 1);
-      const len = Math.round((0.004 + 0.006 * Math.random()) * sr);
+      const len = Math.round((0.006 + 0.008 * Math.random()) * sr);
       for (let k = 0; k < len; k++) {
-        const e = Math.exp(-5 * k / len) * (k < rise ? Math.sin(Math.PI / 2 * k / rise) ** 2 : 1);
+        const e = Math.exp(-4 * k / len) * (k < rise ? Math.sin(Math.PI / 2 * k / rise) ** 2 : 1);
         d[t + k] += a * (Math.random() * 2 - 1) * e;
       }
     }
