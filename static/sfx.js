@@ -114,9 +114,9 @@ window.SFX = (() => {
     }
     startHum();
   }
-  // The solved hum: a quiet mains buzz whose level loops through `levels` (0–1, spread over HUM_LOOP seconds),
-  // so it can flicker in step with the solved glow. Five nodes in all; it stops whenever sound or the page goes away.
-  const HUM_LOOP = 6, HUM_GAIN = 0.06;
+  // The solved hum: a quiet idling-engine rumble whose level loops through `levels` (0–1, spread over HUM_LOOP seconds),
+  // so it can flicker in step with the solved glow. Seven nodes in all; it stops whenever sound or the page goes away.
+  const HUM_LOOP = 6, HUM_GAIN = 0.12, HUM_THROB = 5.5;
   let humWant = null, humNodes = null;
   function hum(levels, delay = 0) {
     stopHum();
@@ -125,40 +125,51 @@ window.SFX = (() => {
   }
   function startHum() {
     if (!humWant || humNodes || !on || !ctx || document.hidden) return;
+    // The level loop also carries the engine's idle throb (a whole number of pulses per loop, so it repeats seamlessly).
     const rate = 8000, n = rate * HUM_LOOP, L = humWant.levels, buf = ctx.createBuffer(1, n, rate), d = buf.getChannelData(0);
     for (let i = 0; i < n; i++) {
       const x = (i / n) * L.length, k = Math.floor(x), f = x - k;
-      d[i] = HUM_GAIN * (L[k] + (L[(k + 1) % L.length] - L[k]) * f);
+      const throb = 0.55 + 0.45 * Math.cos(2 * Math.PI * HUM_THROB * i / rate) ** 2;
+      d[i] = HUM_GAIN * throb * (L[k] + (L[(k + 1) % L.length] - L[k]) * f);
     }
-    const osc = ctx.createOscillator(), lp = ctx.createBiquadFilter(), g = ctx.createGain(), mod = ctx.createBufferSource(), fade = ctx.createGain();
-    osc.type = "sawtooth";
-    osc.frequency.value = 60;
+    const osc = ctx.createOscillator(), rumble = ctx.createBufferSource(), rg = ctx.createGain(), lp = ctx.createBiquadFilter();
+    const g = ctx.createGain(), mod = ctx.createBufferSource(), fade = ctx.createGain();
+    osc.type = "triangle";
+    osc.frequency.value = 46;
+    rumble.buffer = noise;
+    rumble.loop = true;
+    rg.gain.value = 4;
     lp.type = "lowpass";
-    lp.frequency.value = 400;
+    lp.frequency.value = 160;
     g.gain.value = 0;
     mod.buffer = buf;
     mod.loop = true;
     mod.connect(g.gain);
-    osc.connect(lp).connect(g).connect(fade).connect(out);
+    osc.connect(lp);
+    rumble.connect(rg).connect(lp);
+    lp.connect(g).connect(fade).connect(out);
     const wait = Math.max(0, (humWant.at - performance.now()) / 1000), t = ctx.currentTime + wait;
     const offset = wait ? 0 : ((performance.now() - humWant.at) / 1000) % HUM_LOOP;
     fade.gain.setValueAtTime(0, t);
     fade.gain.linearRampToValueAtTime(1, t + 0.3);
     osc.start(t);
+    rumble.start(t, Math.random());
     mod.start(t, offset);
-    humNodes = { osc, mod, fade };
+    humNodes = { srcs: [osc, rumble, mod], fade };
   }
+
   function stopHum() {
     if (!humNodes) return;
-    const { osc, mod, fade } = humNodes, t = ctx ? ctx.currentTime : 0;
+    const { srcs, fade } = humNodes;
     humNodes = null;
     if (!ctx) return;
+    const t = ctx.currentTime;
     fade.gain.cancelScheduledValues(t);
     fade.gain.setValueAtTime(fade.gain.value, t);
     fade.gain.linearRampToValueAtTime(0, t + 0.15);
-    osc.stop(t + 0.16);
-    mod.stop(t + 0.16);
+    srcs.forEach((x) => x.stop(t + 0.16));
   }
+
 
   ["pointerdown", "touchend", "click", "keydown"].forEach((t) => document.addEventListener(t, unlock, { capture: true, passive: true }));
   // iOS can leave a context silent after backgrounding, so rebuild it on the next tap.
