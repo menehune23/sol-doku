@@ -248,16 +248,16 @@ window.SFX = (() => {
     src.stop(end + 0.01);
   }
 
-  // Each tap shifts pitch, brightness, and level by a small random amount, so repeats don't sound identical.
-  const DITHER = { pitch: 0.25, bright: 0.15, level: 0.25 };
+  // Each tap shifts pitch and level by a small random amount, so repeats don't sound identical; on stays above off.
+  const DITHER = { pitch: 0.1, level: 0.25 };
   const jitter = (amount) => 1 + (Math.random() * 2 - 1) * amount;
   function dithered(layers) {
-    const pitch = jitter(DITHER.pitch), bright = jitter(DITHER.bright), gain = jitter(DITHER.level);
+    const pitch = jitter(DITHER.pitch), gain = jitter(DITHER.level);
     return layers.map((L) => !L.dither ? L : {
       ...L,
       gain: L.gain * gain,
       f0: L.f0 && L.f0 * pitch,
-      filter: L.filter && [L.filter[0], L.filter[1] * pitch * bright, ...L.filter.slice(2)],
+      filter: L.filter && [L.filter[0], L.filter[1] * pitch, ...L.filter.slice(2)],
     });
   }
 
