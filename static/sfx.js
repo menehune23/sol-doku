@@ -68,7 +68,10 @@ window.SFX = (() => {
     // When a sound ends, in seconds, so visuals can follow it.
     shape(name) { return { end: Math.max(...SOUNDS[name].map((l) => (l.at || 0) + l.dur)) }; },
     // When a sound started now will reach the speaker, on the performance.now() clock, so visuals can land with it.
-    audibleNow() { return ctx ? perfAt(ctx.currentTime + 0.005) : performance.now(); },
+    audibleNow() {
+      const now = performance.now();
+      return ctx && ctx.state === "running" ? Math.min(Math.max(perfAt(ctx.currentTime + 0.005), now), now + 500) : now;
+    },
     get volume() { return vol; },
     set volume(v) { vol = v; if (out) out.gain.value = level(v); },
   };
@@ -130,7 +133,7 @@ window.SFX = (() => {
   // Maps between the audio clock and performance.now() at the speaker, including output latency.
   function clock() {
     const ts = ctx.getOutputTimestamp?.();
-    if (ts && ts.performanceTime) return ts;
+    if (ts && Math.abs(ts.performanceTime - performance.now()) < 1000) return ts;
     return { contextTime: ctx.currentTime, performanceTime: performance.now() + ((ctx.outputLatency || 0) + (ctx.baseLatency || 0)) * 1000 };
   }
   function perfAt(t) { const c = clock(); return c.performanceTime + (t - c.contextTime) * 1000; }
