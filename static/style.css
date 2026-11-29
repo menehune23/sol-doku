@@ -593,7 +593,12 @@ dialog.sheet.closing::backdrop { opacity: 0; }
   background: var(--accent);
   clip-path: polygon(0.3125rem 0, 100% 0, 100% calc(100% - 0.3125rem), calc(100% - 0.3125rem) 100%, 0 100%, 0 0.3125rem);
 }
-.volume input:disabled { opacity: 0.4; cursor: default; }
+.volume input:disabled { cursor: default; }
+.volume input:disabled::-webkit-slider-runnable-track { background: linear-gradient(to right, var(--neutral-dim) var(--fill), var(--surface-3) var(--fill)); }
+.volume input:disabled::-moz-range-track { background: linear-gradient(to right, var(--neutral-dim) var(--fill), var(--surface-3) var(--fill)); }
+.volume input:disabled::-webkit-slider-thumb { background: var(--neutral-dim); }
+.volume input:disabled::-moz-range-thumb { background: var(--neutral-dim); }
+.sound-box .volume:has(input:disabled) { cursor: default; }
 .volume:has(input:disabled) small { color: var(--text-muted); }
 .sound-box { border: 1px solid var(--border); background: var(--surface-2); }
 .sound-box .toggle, .sound-box .volume { border: 0; background: none; }
