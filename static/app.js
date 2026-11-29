@@ -216,7 +216,7 @@
     commit();
     selected = -1;
     previewKey = previewKey === d ? 0 : d;
-    sfx(previewKey ? "on" : "off");
+    sfx(previewKey ? "keyOn" : "keyOff");
     render();
   }
 
@@ -298,7 +298,7 @@
       if (S.values[i]) return;
       pushHistory();
       S.notes[i] ^= 1 << (d - 1);
-      sfx(S.notes[i] & (1 << (d - 1)) ? "on" : "off");
+      sfx(S.notes[i] & (1 << (d - 1)) ? "keyOn" : "keyOff");
     } else {
       if (S.values[i] === d) return;
       if (S.pending === i) S.notes = S.history[S.history.length - 1].n.slice();
@@ -317,7 +317,7 @@
     if (!S || S.done || selected < 0 || fixed(selected)) return;
     if (!S.values[selected] && !S.notes[selected]) return;
     if (notesMode && S.values[selected]) return;
-    sfx(S.values[selected] ? "erase" : "off");
+    sfx(S.values[selected] ? "erase" : "keyOff");
     // Deleting a pending letter clears the cell and brings back the notes it removed.
     if (S.pending === selected) {
       S.notes = S.history[S.history.length - 1].n.slice();
