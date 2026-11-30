@@ -316,6 +316,9 @@ button:focus-visible, .cell:focus-visible { outline: 0.125rem solid var(--accent
 .notes .sym { width: 72%; height: 72%; }
 .notes span:not(.on) .sym, .board:not(.notes-shown) .notes .sym { visibility: hidden; }
 .notes span.match { color: var(--accent); }
+@keyframes fade-out { to { opacity: 0; } }
+.cell .v.fade-out, .notes span.fade-out .sym { animation: fade-out 0.3s ease-out forwards; }
+.board.notes-shown .notes span.fade-out .sym { visibility: visible; }
 .notes span:not(.match) { opacity: 0.7; }
 
 .tools { position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 0.5rem; }

@@ -146,11 +146,13 @@
       if (el.firstChild.dataset.v !== String(v)) {
         el.firstChild.dataset.v = v;
         el.firstChild.innerHTML = v ? symSVG(v) : "";
+        el.firstChild.classList.remove("fade-out");
       }
       const noteEls = el.lastChild.children;
       for (let d = 1; d <= 9; d++) {
         const on = !v && (notes[i] & (1 << (d - 1)));
         noteEls[d - 1].classList.toggle("on", Boolean(on));
+        if (on) noteEls[d - 1].classList.remove("fade-out");
         noteEls[d - 1].classList.toggle("match", Boolean(on) && d === hiVal);
       }
       const r = Math.floor(i / 9) + 1, c = (i % 9) + 1;
@@ -246,7 +248,27 @@
     if (d && d !== S.solution[i]) { S.mistakes++; breakStreak(); }
   }
 
+  // Erased letters and notes fade out like a key letting go, then clear.
+  function fadeOut(el) {
+    el.classList.add("fade-out");
+    clearTimeout(el.fadeTimer);
+    el.fadeTimer = setTimeout(() => {
+      el.classList.remove("fade-out");
+      if (el.dataset.v === "0") el.innerHTML = "";
+    }, 300);
+  }
+  function fadeNotes(i, mask) {
+    const spans = cells[i].lastChild.children;
+    for (let d = 1; d <= 9; d++) if (mask & (1 << (d - 1))) fadeOut(spans[d - 1]);
+  }
+
   function clearCell(i) {
+    if (S.values[i]) {
+      const v = cells[i].firstChild;
+      v.dataset.v = "0";
+      fadeOut(v);
+    }
+    fadeNotes(i, S.notes[i]);
     pushHistory();
     S.values[i] = 0;
     S.notes[i] = 0;
@@ -275,7 +297,9 @@
     pushHistory();
     if (notesMode) {
       S.notes[i] ^= 1 << (brush - 1);
-      sfx(S.notes[i] & (1 << (brush - 1)) ? "keyOn" : "erase");
+      const on = S.notes[i] & (1 << (brush - 1));
+      if (!on) fadeNotes(i, 1 << (brush - 1));
+      sfx(on ? "keyOn" : "erase");
     } else {
       S.values[i] = brush;
       S.notes[i] = 0;
