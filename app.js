@@ -94,11 +94,14 @@
   }
 
   // Keys and Notes act on press, so they never drop their solid look between release and click.
-  // A click still acts when no press came first (iOS can skip pointerdown, and keyboards never send one).
+  // A click only acts when no press started it, however long the press was held (iOS can skip pointerdown, and keyboards never send one).
   function onPress(el, fn) {
-    let pressedAt = -Infinity;
-    el.addEventListener("pointerdown", (e) => { if (e.button === 0) { pressedAt = performance.now(); fn(); } });
-    el.addEventListener("click", () => { if (performance.now() - pressedAt > 1000) fn(); });
+    let pressed = false;
+    el.addEventListener("pointerdown", (e) => { if (e.button === 0) { pressed = true; fn(); } });
+    el.addEventListener("click", (e) => {
+      if (e.detail === 0 || !pressed) fn();
+      pressed = false;
+    });
   }
 
   // Pad
@@ -118,8 +121,8 @@
   eraseKey.className = "key";
   eraseKey.type = "button";
   eraseKey.id = "erase";
-  // A backspace arrow, cropped so it matches the letters' width.
-  eraseKey.innerHTML = `<b><svg viewBox="0.65 0.65 22.7 22.7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"><path d="M3 5V19"/><path d="M21 12H7M12 7L7 12L12 17"/></svg></b>`;
+  // An X in cell corners, cropped to fill the key's symbol box.
+  eraseKey.innerHTML = `<b><svg viewBox="3 3 18 18" fill="none" stroke="currentColor" stroke-width="1.56" stroke-linecap="square"><path d="M4 8V4H8M16 4H20V8M20 16V20H16M8 20H4V16M9 9L15 15M15 9L9 15"/></svg></b>`;
   eraseKey.setAttribute("aria-label", "Delete");
   onPress(eraseKey, toggleEraser);
   padEl.appendChild(eraseKey);
