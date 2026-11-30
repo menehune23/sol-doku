@@ -93,6 +93,14 @@
     cells.push(el);
   }
 
+  // Keys and Notes act on press, so they never drop their solid look between release and click.
+  // A click still acts when no press came first (iOS can skip pointerdown, and keyboards never send one).
+  function onPress(el, fn) {
+    let pressedAt = -Infinity;
+    el.addEventListener("pointerdown", (e) => { if (e.button === 0) { pressedAt = performance.now(); fn(); } });
+    el.addEventListener("click", () => { if (performance.now() - pressedAt > 1000) fn(); });
+  }
+
   // Pad
   const padEl = $("#pad");
   const keys = [];
@@ -102,9 +110,7 @@
     k.type = "button";
     k.innerHTML = `<b>${symSVG(d)}</b>`;
     k.setAttribute("aria-label", `Enter ${SYM[d]}`);
-    // Keys act on press, so the brush key never drops its solid look between release and click.
-    k.addEventListener("pointerdown", (e) => { if (e.button === 0) keyTap(d); });
-    k.addEventListener("click", (e) => { if (e.detail === 0) keyTap(d); });
+    onPress(k, () => keyTap(d));
     padEl.appendChild(k);
     keys.push(k);
   }
@@ -112,10 +118,10 @@
   eraseKey.className = "key";
   eraseKey.type = "button";
   eraseKey.id = "erase";
-  eraseKey.innerHTML = `<b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"><path d="M8 21L3 16L13 6L20 13L12 21Z"/><path d="M7 12L14 19M12 21H21"/></svg></b>`;
+  // A backspace arrow, cropped so it matches the letters' width.
+  eraseKey.innerHTML = `<b><svg viewBox="0.65 0.65 22.7 22.7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"><path d="M3 5V19"/><path d="M21 12H7M12 7L7 12L12 17"/></svg></b>`;
   eraseKey.setAttribute("aria-label", "Delete");
-  eraseKey.addEventListener("pointerdown", (e) => { if (e.button === 0) toggleEraser(); });
-  eraseKey.addEventListener("click", (e) => { if (e.detail === 0) toggleEraser(); });
+  onPress(eraseKey, toggleEraser);
   padEl.appendChild(eraseKey);
 
   let paintedSym = null;
@@ -250,6 +256,7 @@
   // Erased letters collapse like the grid on reset, then clear; written letters open the same way in reverse.
   function writeIn(i) {
     const el = cells[i].firstChild;
+    cells[i].classList.remove("was-wrong");
     el.classList.remove("fade-out", "write-in");
     clearTimeout(el.fadeTimer);
     void el.offsetWidth;
@@ -257,11 +264,14 @@
     el.fadeTimer = setTimeout(() => el.classList.remove("write-in"), 300);
   }
   function fadeOut(el) {
+    const cell = el.parentElement;
+    cell.classList.toggle("was-wrong", cell.classList.contains("wrong"));
     el.classList.remove("write-in");
     el.classList.add("fade-out");
     clearTimeout(el.fadeTimer);
     el.fadeTimer = setTimeout(() => {
       el.classList.remove("fade-out");
+      cell.classList.remove("was-wrong");
       if (el.dataset.v === "0") el.innerHTML = "";
     }, 325);
   }
@@ -860,9 +870,7 @@
     $("#notes").setAttribute("aria-pressed", String(notesMode));
     render();
   };
-  // Toggling on press, like the keys, avoids a gap between the pressed look and the on state.
-  $("#notes").addEventListener("pointerdown", (e) => { if (e.button === 0) toggleNotes(); });
-  $("#notes").addEventListener("click", (e) => { if (e.detail === 0) toggleNotes(); });
+  onPress($("#notes"), toggleNotes);
 
   document.addEventListener("keydown", (e) => {
     if (document.querySelector("dialog[open]") || !S) return;
