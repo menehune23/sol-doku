@@ -103,7 +103,13 @@
     k.innerHTML = `<b>${symSVG(d)}</b>`;
     k.setAttribute("aria-label", `Enter ${SYM[d]}`);
     // Keys act on press, so a held key never drops its pressed look between release and click.
-    k.addEventListener("pointerdown", (e) => { if (e.button === 0) keyTap(d); });
+    k.addEventListener("pointerdown", (e) => {
+      if (e.button !== 0) return;
+      keyTap(d);
+      clearTimeout(longPress);
+      longPress = setTimeout(() => holdKey(d), LONG_PRESS_MS);
+    });
+    ["pointerup", "pointercancel", "pointerleave"].forEach((t) => k.addEventListener(t, () => clearTimeout(longPress)));
     k.addEventListener("click", (e) => { if (e.detail === 0) keyTap(d); });
     padEl.appendChild(k);
     keys.push(k);
@@ -216,6 +222,17 @@
   // A held letter keeps its matches lit; in values mode it also paints empty cells.
   // Hinted cells count as starting cells while they keep the hinted letter.
   const fixed = (i) => Boolean(S.puzzle[i]) || (S.hinted.includes(i) && S.values[i] === S.solution[i]);
+
+  const LONG_PRESS_MS = 450;
+  let longPress = 0;
+  // A long press holds its letter whatever the tap did; a selected cell with another letter would override the hold, so it lets go.
+  function holdKey(d) {
+    if (!S || S.done || previewKey === d) return;
+    if (selected >= 0 && S.values[selected] && S.values[selected] !== d) { commit(); selected = -1; }
+    previewKey = d;
+    sfx("keyOn");
+    render();
+  }
 
   function keyTap(d) {
     if (S && !S.done && selected >= 0 && fixed(selected)) return;

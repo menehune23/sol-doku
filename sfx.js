@@ -184,8 +184,15 @@ window.SFX = (() => {
     }
     return ctx === live && live.state === "running";
   }
+  // After a quiet spell iOS eases the speaker back in, so the next touch starts a fresh engine, which holds its first sound until the speaker is ready.
+  const QUIET_RESTART_MS = 5000;
+  let lastHeard = 0;
   const GESTURES = ["pointerdown", "touchend", "click", "keydown"];
-  GESTURES.forEach((t) => document.addEventListener(t, () => ensureAudio({ fromGesture: true }), { capture: true, passive: true }));
+  GESTURES.forEach((t) => document.addEventListener(t, () => {
+    if (ctx && !crk && performance.now() - lastHeard > QUIET_RESTART_MS) drop();
+    if (!ctx) lastHeard = performance.now();
+    ensureAudio({ fromGesture: true });
+  }, { capture: true, passive: true }));
   // iOS can leave a context silent after backgrounding, so rebuild it on the next tap.
   const drop = () => { if (ctx) { ctx.close().catch(() => {}); ctx = null; } };
   document.addEventListener("visibilitychange", () => { if (document.hidden) drop(); });
@@ -280,6 +287,7 @@ window.SFX = (() => {
       if (!(await ensureAudio()) || document.hidden) return;
       if (performance.now() - requested > STALE_AFTER_MS) return;
       const t0 = Math.max(ctx.currentTime + 0.005, SPEAKER_READY_AT);
+      lastHeard = performance.now();
       // Taps play instantly; a flutter paired with a tap waits its gap.
       const lag = main && sheet ? PAIR_GAP[sheet] : 0;
       if (main) dithered(SOUNDS[main]).forEach((L) => layer(L, t0));
