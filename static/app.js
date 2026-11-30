@@ -246,23 +246,29 @@
     if (d && d !== S.solution[i]) { S.mistakes++; breakStreak(); }
   }
 
+  function clearCell(i) {
+    pushHistory();
+    S.values[i] = 0;
+    S.notes[i] = 0;
+    sfx("erase");
+    afterMove();
+  }
+
   function tapCell(i) {
     if (!S || S.done) return;
     const v = S.values[i];
-    if (v) {
-      if (eraser && !fixed(i)) { pushHistory(); S.values[i] = 0; sfx("erase"); afterMove(); return; }
-      if (eraser || brush === v) { sfx("off"); return; }
+    const own = v && !fixed(i);
+    if (eraser) {
+      if (own || (!v && S.notes[i])) clearCell(i);
+      else sfx("off");
+      return;
+    }
+    if (own && brush === v && !notesMode) { clearCell(i); return; }
+    if (v && (!brush || notesMode || !own)) {
+      if (brush === v) { sfx("off"); return; }
       brush = v;
       sfx("keyOn");
       render();
-      return;
-    }
-    if (eraser) {
-      if (!S.notes[i]) { sfx("off"); return; }
-      pushHistory();
-      S.notes[i] = 0;
-      sfx("erase");
-      afterMove();
       return;
     }
     if (!brush) { sfx("off"); return; }
