@@ -248,14 +248,14 @@
     if (d && d !== S.solution[i]) { S.mistakes++; breakStreak(); }
   }
 
-  // Erased letters and notes fade out like a key letting go, then clear.
+  // Erased letters and notes collapse like the grid on reset, then clear.
   function fadeOut(el) {
     el.classList.add("fade-out");
     clearTimeout(el.fadeTimer);
     el.fadeTimer = setTimeout(() => {
       el.classList.remove("fade-out");
       if (el.dataset.v === "0") el.innerHTML = "";
-    }, 300);
+    }, 520);
   }
   function fadeNotes(i, mask) {
     const spans = cells[i].lastChild.children;
