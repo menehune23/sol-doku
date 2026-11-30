@@ -986,11 +986,14 @@
     const r = el.getBoundingClientRect();
     if (e.clientX < r.left - SLOP || e.clientX > r.right + SLOP || e.clientY < r.top - SLOP || e.clientY > r.bottom + SLOP) return;
     acted = { el, until: performance.now() + 700 };
-    el.click();
+    // A held control switches and drops its held look in the same step, once the held look has shown for its minimum time, so no in-between frame is painted.
+    const fire = () => { if (!el.disabled && el.isConnected) el.click(); unhold(); };
+    const wait = el.classList.contains("held") ? HOLD_MIN_MS - (performance.now() - heldAt) : 0;
+    if (wait > 0) { clearTimeout(unholdTimer); settle(wait + 120); setTimeout(fire, wait); } else fire();
   }, true);
   window.addEventListener("pointercancel", () => { pressed = null; unholdSoon(0); settle(120); }, true);
   window.addEventListener("click", () => settle(0), true);
-  window.addEventListener("click", () => unholdSoon(0));
+  window.addEventListener("click", unhold);
 
   // Boot
   const saved = store.get(KEY, null);

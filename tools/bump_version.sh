@@ -1,5 +1,6 @@
 #!/bin/sh
 # Stamp the next semver release into index.html and version.json.
+# Run once per prod release, not per staging build (staging serves no-cache).
 # Usage: bump_version.sh [patch|minor|major]   (default: patch)
 set -e
 cd "$(dirname "$0")/../static"
