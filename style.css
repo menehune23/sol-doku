@@ -335,7 +335,7 @@ button:focus-visible, .cell:focus-visible { outline: 0.125rem solid var(--accent
 /* Matches the notes-mode key fill exactly; pressing looks the same. */
 .tool[aria-pressed="true"], .tool:active:not(:disabled) {
   background-color: var(--surface-2);
-  background-image: repeating-linear-gradient(-45deg, rgba(0, 0, 0, 0.2) 0 0.125rem, transparent 0.125rem 0.375rem), linear-gradient(rgba(var(--accent-rgb), 0.1), rgba(var(--accent-rgb), 0.1));
+  background-image: repeating-linear-gradient(-45deg, rgba(0, 0, 0, 0.35) 0 0.125rem, transparent 0.125rem 0.375rem), linear-gradient(rgba(var(--accent-rgb), 0.1), rgba(var(--accent-rgb), 0.1));
   border-color: color-mix(in srgb, var(--accent) 80%, var(--surface));
 }
 .tool[aria-pressed="true"] span, .tool:active:not(:disabled) span { color: var(--accent); }
@@ -376,13 +376,13 @@ button:focus-visible, .cell:focus-visible { outline: 0.125rem solid var(--accent
 .pad { display: grid; grid-template-columns: repeat(10, 1fr); gap: 0.3125rem; }
 .key {
   display: flex; flex-direction: column; align-items: center; justify-content: center;
-  height: 3.625rem;
+  height: 3.125rem;
   padding: 0;
   --key-border: color-mix(in srgb, var(--accent) 60%, var(--surface-2));
   border: 1px solid var(--key-border);
   border-radius: 0;
   background-color: var(--surface-2);
-  background-image: repeating-linear-gradient(-45deg, rgba(0, 0, 0, 0.2) 0 0.125rem, transparent 0.125rem 0.375rem);
+  background-image: repeating-linear-gradient(-45deg, rgba(0, 0, 0, 0.35) 0 0.125rem, transparent 0.125rem 0.375rem);
   --chamfer: 0.625rem;
   clip-path: polygon(var(--chamfer) 0, 100% 0, 100% calc(100% - var(--chamfer)), calc(100% - var(--chamfer)) 100%, 0 100%, 0 var(--chamfer));
   color: var(--text);
@@ -399,7 +399,7 @@ button:focus-visible, .cell:focus-visible { outline: 0.125rem solid var(--accent
 }
 .key.preview.complete::after, .key.complete:active::after { background: var(--accent-fg); }
 .notes-on .key {
-  background-image: repeating-linear-gradient(-45deg, rgba(0, 0, 0, 0.2) 0 0.125rem, transparent 0.125rem 0.375rem), linear-gradient(rgba(var(--accent-rgb), 0.1), rgba(var(--accent-rgb), 0.1));
+  background-image: repeating-linear-gradient(-45deg, rgba(0, 0, 0, 0.35) 0 0.125rem, transparent 0.125rem 0.375rem), linear-gradient(rgba(var(--accent-rgb), 0.1), rgba(var(--accent-rgb), 0.1));
   --key-border: color-mix(in srgb, var(--accent) 80%, var(--surface));
   border: 1px solid var(--key-border);
 }
@@ -655,7 +655,7 @@ dialog.sheet.closing::backdrop { opacity: 0; }
 
 @media (max-width: 370px) {
   html { --app-pad: 0.625; }
-  .key { height: 3.125rem; }
+  .key { height: 2.75rem; }
   .key b { width: min(50%, 1.125rem); }
   .pad { gap: 0.25rem; }
 }
