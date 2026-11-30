@@ -949,7 +949,10 @@
     const t = e.target, open = document.querySelector("dialog[open]");
     // Tapping away only deselects, so it acts at once.
     if (!open && !t.closest("button, a, input, label, dialog, #board, #pad")) return void drop();
-    t.closest(".key, #notes:not(:disabled)")?.classList.add("held");
+    pressed = t.closest("button:not(:disabled)");
+    pressId = e.pointerId;
+    const hold = t.closest(".key, #notes:not(:disabled)");
+    if (hold) { hold.classList.toggle("was-on", hold.getAttribute("aria-pressed") === "true"); hold.classList.add("held"); heldAt = performance.now(); }
     const body = e.pointerType === "touch" && t.closest(".sheet-body");
     if (body && body.scrollHeight > body.clientHeight + 1) return;
     const names = pressSounds(t, open);
@@ -958,12 +961,33 @@
   }, true);
   // The click follows the release; if none comes (the finger slid off), the paid-for sounds lapse.
   // The held look stays until the click has switched the control, so the old state never shows for a frame in between.
-  let unholdTimer = 0;
-  const unhold = () => { clearTimeout(unholdTimer); document.querySelectorAll(".held").forEach((el) => el.classList.remove("held")); };
-  window.addEventListener("pointerup", () => { clearTimeout(unholdTimer); unholdTimer = setTimeout(unhold, 120); settle(120); }, true);
-  window.addEventListener("pointercancel", () => { unhold(); settle(120); }, true);
+  // It also stays for a minimum time and remembers whether the control was on when pressed, so a quick tap still shows it.
+  const HOLD_MIN_MS = 110;
+  let unholdTimer = 0, heldAt = 0;
+  const unhold = () => { clearTimeout(unholdTimer); document.querySelectorAll(".held").forEach((el) => el.classList.remove("held", "was-on")); };
+  const unholdSoon = (ms) => { clearTimeout(unholdTimer); unholdTimer = setTimeout(unhold, Math.max(ms, HOLD_MIN_MS - (performance.now() - heldAt))); };
+  // A release on the pressed button acts right there, instead of waiting for the browser's click, which a slightly shifted or long touch never sends. The browser's own click, if it does come, is dropped.
+  const SLOP = 10;
+  let pressed = null, pressId = -1, acted = null;
+  window.addEventListener("click", (e) => {
+    if (!e.isTrusted || !e.detail || !acted) return;
+    const mine = acted.el.contains(e.target) && performance.now() < acted.until;
+    acted = null;
+    if (mine) { e.stopImmediatePropagation(); e.preventDefault(); }
+  }, true);
+  window.addEventListener("pointerup", (e) => {
+    unholdSoon(120); settle(120);
+    const el = pressed;
+    pressed = null;
+    if (!el || e.pointerId !== pressId || el.disabled || !el.isConnected) return;
+    const r = el.getBoundingClientRect();
+    if (e.clientX < r.left - SLOP || e.clientX > r.right + SLOP || e.clientY < r.top - SLOP || e.clientY > r.bottom + SLOP) return;
+    acted = { el, until: performance.now() + 700 };
+    el.click();
+  }, true);
+  window.addEventListener("pointercancel", () => { pressed = null; unholdSoon(0); settle(120); }, true);
   window.addEventListener("click", () => settle(0), true);
-  window.addEventListener("click", unhold);
+  window.addEventListener("click", () => unholdSoon(0));
 
   // Boot
   const saved = store.get(KEY, null);
