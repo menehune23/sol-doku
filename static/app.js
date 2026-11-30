@@ -852,7 +852,7 @@
   $("#undo").addEventListener("click", undo);
   $("#hint").addEventListener("click", hint);
   // Drop the hint flash once it plays, so a later copy of the board (the solved glow) doesn't replay it.
-  boardEl.addEventListener("animationend", (e) => { if (e.animationName === "flash") e.target.classList.remove("flash"); });
+  boardEl.addEventListener("animationend", (e) => { if (e.animationName === "hint-glow") e.target.classList.remove("flash"); });
   const toggleNotes = () => {
     if ($("#notes").disabled) return;
     notesMode = !notesMode;
