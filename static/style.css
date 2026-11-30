@@ -265,8 +265,11 @@ button:focus-visible, .cell:focus-visible { outline: 0.125rem solid var(--accent
   top: calc(-1 * var(--ot)); right: calc(-1 * var(--or)); bottom: calc(-1 * var(--ob)); left: calc(-1 * var(--ol));
   border: 1px solid var(--line-c, transparent);
 }
-.cell.peer { background: rgba(255, 255, 255, 0.0525); }
 .cell.same { background: rgba(var(--accent-rgb), 0.18); }
+/* While a letter is lit, other letters dim to the starting letters' color so its matches stand out; errors stay red. */
+.board.matching .cell:not(.same) .v { opacity: 0.35; }
+.board.matching .cell:not(.same, .given, .wrong) .v { color: color-mix(in srgb, var(--text) var(--given-dim, 75%), var(--surface)); }
+.board.matching .cell:not(.same, .wrong) .v .sym { filter: none; }
 .cell.same::before { content: ""; position: absolute; z-index: 3; pointer-events: none; --line-c: var(--box-line); }
 .cell.sel { --sel-line: color-mix(in srgb, var(--accent) 70%, white); }
 .cell.sel::before { content: ""; position: absolute; z-index: 3; pointer-events: none; --line-c: var(--sel-line); box-shadow: inset 0 0 0.375rem rgba(var(--accent-rgb), 0.6), 0 0 0.25rem rgba(var(--accent-rgb), 0.9), 0 0 0.625rem rgba(var(--accent-rgb), 0.5); }
@@ -282,6 +285,10 @@ button:focus-visible, .cell:focus-visible { outline: 0.125rem solid var(--accent
 }
 .cell.flash { animation: flash 0.6s ease-out; }
 @keyframes flash { from { background: rgba(var(--accent-rgb), 0.55); } }
+/* A pending letter pulses until its cell loses selection. */
+.cell.pending .v { animation: pending-pulse 1.2s ease-in-out infinite; }
+@keyframes pending-pulse { 50% { opacity: 0.35; } }
+@media (prefers-reduced-motion: reduce) { .cell.pending .v { animation: none; opacity: 0.6; } }
 
 .sym { display: block; width: 100%; height: 100%; fill: currentColor; overflow: visible; }
 .cell .v { display: block; width: 40%; aspect-ratio: 1; }
@@ -299,7 +306,7 @@ button:focus-visible, .cell:focus-visible { outline: 0.125rem solid var(--accent
 }
 .notes span { display: grid; place-items: center; }
 .notes .sym { width: 72%; height: 72%; }
-.notes span:not(.on) .sym { visibility: hidden; }
+.notes span:not(.on) .sym, .board:not(.notes-shown) .notes .sym { visibility: hidden; }
 .notes span.match { color: var(--accent); }
 .notes span:not(.match) { opacity: 0.55; }
 
@@ -407,7 +414,7 @@ button:focus-visible, .cell:focus-visible { outline: 0.125rem solid var(--accent
   content: "";
   position: absolute; bottom: 0; left: 0;
   /* Inset by the border, so its edge sits where the cut corners' edges do. */
-  width: calc(var(--chamfer) - 1px); height: calc(var(--chamfer) - 1px);
+  width: calc(1.6 * var(--chamfer) - 1px); height: calc(1.6 * var(--chamfer) - 1px);
   background: var(--key-border);
   clip-path: polygon(0 0, 100% 100%, 0 100%);
 }
