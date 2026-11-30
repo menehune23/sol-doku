@@ -2,7 +2,7 @@
 window.SFX = (() => {
   // Key clacks that start key presses and write/erase: short, resonant noise bursts like a hard plastic key.
   const CLACK_ON = {"wave":"noise","at":0,"dur":0.014,"gain":0.8,"filter":["bandpass",2000,4],"attack":0.0005};
-  const CLACK_OFF = {"wave":"noise","at":0,"dur":0.016,"gain":1.8,"filter":["bandpass",1300,4],"attack":0.0005};
+  const CLACK_OFF = {"wave":"noise","at":0,"dur":0.016,"gain":1.8,"filter":["bandpass",1000,4],"attack":0.0005};
   const SOUNDS = {
     // Taps on buttons and the keypad: a tiny muted click with a faint low body, lower for off.
     on: [
