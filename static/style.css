@@ -317,19 +317,19 @@ button:focus-visible, .cell:focus-visible { outline: 0.125rem solid var(--accent
 .notes .sym { width: 72%; height: 72%; }
 .notes span:not(.on) .sym, .board:not(.notes-shown) .notes .sym { visibility: hidden; }
 .notes span.match { color: var(--accent); }
-/* Erased letters collapse to a glowing line like the grid does on reset. */
+/* Erased letters collapse to a glowing line like the grid does on reset. The line spans 80% of the cell and starts at the collapsed letter's width. */
 .cell .v.fade-out .sym { animation: blip-out 212ms linear forwards; }
 .cell .v.fade-out { position: relative; }
 .cell .v.fade-out::after {
-  content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 1px; margin-top: -0.5px;
+  content: ""; position: absolute; left: -50%; right: -50%; top: 50%; height: 1px; margin-top: -0.5px;
   background: currentColor; box-shadow: 0 0 0.1875rem 0.03125rem currentColor;
   opacity: 0; pointer-events: none;
   animation: erase-line 325ms linear forwards;
 }
 /* Appears as the letter snaps shut at 175ms, widens like the reset line, then cuts out. */
 @keyframes erase-line {
-  0%, 53% { opacity: 0; transform: scaleX(0.5); }
-  54% { opacity: 1; transform: scaleX(0.5); animation-timing-function: cubic-bezier(0.3, 0, 0.2, 1); }
+  0%, 53% { opacity: 0; transform: scaleX(0.25); }
+  54% { opacity: 1; transform: scaleX(0.25); animation-timing-function: cubic-bezier(0.3, 0, 0.2, 1); }
   92% { opacity: 1; transform: none; }
   92.01%, 100% { opacity: 0; transform: none; }
 }
@@ -337,15 +337,15 @@ button:focus-visible, .cell:focus-visible { outline: 0.125rem solid var(--accent
 .cell .v.write-in .sym { animation: write-in 300ms linear both; }
 .cell .v.write-in { position: relative; }
 .cell .v.write-in::after {
-  content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 1px; margin-top: -0.5px;
+  content: ""; position: absolute; left: -50%; right: -50%; top: 50%; height: 1px; margin-top: -0.5px;
   background: currentColor; box-shadow: 0 0 0.1875rem 0.03125rem currentColor;
   pointer-events: none;
   animation: write-line 300ms linear forwards;
 }
 @keyframes write-line {
   0% { opacity: 1; transform: none; animation-timing-function: cubic-bezier(0.8, 0, 0.7, 1); }
-  40% { opacity: 1; transform: scaleX(0.5); }
-  40.01%, 100% { opacity: 0; transform: scaleX(0.5); }
+  40% { opacity: 1; transform: scaleX(0.25); }
+  40.01%, 100% { opacity: 0; transform: scaleX(0.25); }
 }
 @keyframes write-in {
   0%, 40% { opacity: 0; transform: scale(0.5, 0.01); }
