@@ -456,6 +456,7 @@ button:focus-visible, .cell:focus-visible { outline: 0.125rem solid var(--accent
   color: var(--text);
 }
 .key b { display: block; width: min(50%, 1.375rem); aspect-ratio: 1; }
+#erase svg { display: block; width: 100%; height: 100%; }
 .key { position: relative; -webkit-touch-callout: none; }
 .key.complete::after {
   content: "";
