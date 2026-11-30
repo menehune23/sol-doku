@@ -332,14 +332,13 @@ button:focus-visible, .cell:focus-visible { outline: 0.125rem solid var(--accent
 .tool span { text-box: trim-both cap alphabetic; font-size: 0.625rem; letter-spacing: 0.14em; color: var(--neutral-dim-text); }
 .tool svg { color: var(--neutral-dim); }
 .tool[aria-pressed="true"] svg { color: var(--accent); }
-.tool:active:not(:disabled) { background: var(--surface-2); }
-/* Matches the notes-mode key fill exactly. */
-.tool[aria-pressed="true"] {
+/* Matches the notes-mode key fill exactly; pressing looks the same. */
+.tool[aria-pressed="true"], .tool:active:not(:disabled) {
   background-color: var(--surface-2);
   background-image: repeating-linear-gradient(-45deg, rgba(0, 0, 0, 0.2) 0 0.125rem, transparent 0.125rem 0.375rem), linear-gradient(rgba(var(--accent-rgb), 0.1), rgba(var(--accent-rgb), 0.1));
   border-color: color-mix(in srgb, var(--accent) 80%, var(--surface));
 }
-.tool[aria-pressed="true"] span { color: var(--accent); }
+.tool[aria-pressed="true"] span, .tool:active:not(:disabled) span { color: var(--accent); }
 .tool:disabled { opacity: 0.4; cursor: default; }
 #solved-btn { display: none; }
 .solved .tools > .tool:not(#solved-btn) { visibility: hidden; }
@@ -389,7 +388,6 @@ button:focus-visible, .cell:focus-visible { outline: 0.125rem solid var(--accent
   color: var(--text);
 }
 .key b { display: block; width: min(50%, 1.375rem); aspect-ratio: 1; }
-.key:active:not(.preview) { background-color: rgba(var(--accent-rgb), 0.3); }
 .key { position: relative; -webkit-touch-callout: none; }
 .key.complete::after {
   content: "";
@@ -399,18 +397,17 @@ button:focus-visible, .cell:focus-visible { outline: 0.125rem solid var(--accent
   -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M1.5 5.2 4 7.6 8.6 2.4' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='square'/%3E%3C/svg%3E") center / contain no-repeat;
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M1.5 5.2 4 7.6 8.6 2.4' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='square'/%3E%3C/svg%3E") center / contain no-repeat;
 }
-.key.preview.complete::after { background: var(--accent-fg); }
+.key.preview.complete::after, .key.complete:active::after { background: var(--accent-fg); }
 .notes-on .key {
   background-image: repeating-linear-gradient(-45deg, rgba(0, 0, 0, 0.2) 0 0.125rem, transparent 0.125rem 0.375rem), linear-gradient(rgba(var(--accent-rgb), 0.1), rgba(var(--accent-rgb), 0.1));
   --key-border: color-mix(in srgb, var(--accent) 80%, var(--surface));
   border: 1px solid var(--key-border);
 }
-.notes-on .key:active:not(.preview) { background-color: rgba(var(--accent-rgb), 0.3); }
 /* The eraser key shares the tool buttons' fill, in Notes mode too. */
 #erase:not(.preview) { background-color: var(--surface); background-image: none; }
-#erase:active:not(.preview) { background-color: var(--surface-2); }
-.key.preview { background-color: var(--accent); background-image: none; border-color: var(--accent); }
-.key.preview b { color: var(--accent-fg); }
+/* Pressing a key looks the same as the brush. */
+.key.preview, .key:active, #erase:active { background-color: var(--accent); background-image: none; border-color: var(--accent); }
+.key.preview b, .key:active b { color: var(--accent-fg); }
 
 .footer { display: flex; justify-content: space-between; gap: 0.75rem; color: var(--text-muted); font-size: 0.625rem; padding-top: 0.25rem; }
 .footer { align-items: center; }
