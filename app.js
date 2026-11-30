@@ -264,7 +264,7 @@
       return;
     }
     if (own && brush === v && !notesMode) { clearCell(i); return; }
-    if (v && (!brush || notesMode || !own)) {
+    if (v) {
       if (brush === v) { sfx("off"); return; }
       brush = v;
       sfx("keyOn");
