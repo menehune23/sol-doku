@@ -694,9 +694,17 @@
     };
     // Only a press that also began outside the sheet closes it; sliding off a button does not.
     let downOutside = false;
-    dlg.addEventListener("pointerdown", (e) => { downOutside = e.target === dlg; });
+    // The release closes it directly, without waiting for the browser's click, which touch handling may withhold.
+    const outside = (e) => { const r = dlg.getBoundingClientRect(); return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom; };
+    dlg.addEventListener("pointerdown", (e) => { downOutside = e.isPrimary && e.button === 0 && outside(e); });
+    window.addEventListener("pointerup", (e) => {
+      const was = downOutside;
+      downOutside = false;
+      if (was && dlg.open && outside(e)) dismiss();
+    });
+    window.addEventListener("pointercancel", () => { downOutside = false; });
     dlg.addEventListener("click", (e) => {
-      if (e.target === dlg) { if (downOutside || !e.detail) dismiss(); }
+      if (e.target === dlg) { if (!e.detail) dismiss(); }
       else if (e.target.closest("[data-close]")) closeSheet(dlg);
     });
     dlg.addEventListener("cancel", (e) => { e.preventDefault(); closeSheet(dlg); });
@@ -1026,9 +1034,9 @@
 
 
 // Behave like an app, not a page: no double-tap magnifier or zoom, text selection, callout menu, or dragging.
-// Ending a touch without its default stops iOS treating two taps as a double tap; buttons act on release themselves, so only links, toggles, the slider, and a dialog's backdrop still need the browser's tap.
+// Ending a touch without its default stops iOS treating two taps as a double tap; buttons act on release themselves, so only links, toggles, and the slider still need the browser's tap.
 document.addEventListener("touchend", (e) => {
-  if (e.cancelable && !e.target.matches?.("dialog") && !e.target.closest?.("a, input, label")) e.preventDefault();
+  if (e.cancelable && !e.target.closest?.("a, input, label")) e.preventDefault();
 }, { passive: false });
 ["dblclick", "contextmenu", "selectstart", "dragstart"].forEach((t) => document.addEventListener(t, (e) => e.preventDefault()));
 
