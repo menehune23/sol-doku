@@ -250,6 +250,7 @@
   // Erased letters collapse like the grid on reset, then clear; written letters open the same way in reverse.
   function writeIn(i) {
     const el = cells[i].firstChild;
+    cells[i].classList.remove("was-wrong");
     el.classList.remove("fade-out", "write-in");
     clearTimeout(el.fadeTimer);
     void el.offsetWidth;
@@ -257,11 +258,14 @@
     el.fadeTimer = setTimeout(() => el.classList.remove("write-in"), 300);
   }
   function fadeOut(el) {
+    const cell = el.parentElement;
+    cell.classList.toggle("was-wrong", cell.classList.contains("wrong"));
     el.classList.remove("write-in");
     el.classList.add("fade-out");
     clearTimeout(el.fadeTimer);
     el.fadeTimer = setTimeout(() => {
       el.classList.remove("fade-out");
+      cell.classList.remove("was-wrong");
       if (el.dataset.v === "0") el.innerHTML = "";
     }, 325);
   }
