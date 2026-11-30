@@ -126,7 +126,6 @@
     const selVal = selected >= 0 ? values[selected] : 0;
     if (selected >= 0 && values[selected]) previewKey = values[selected];
     const hiVal = selVal || previewKey;
-    const peers = new Set(selected >= 0 ? Sudoku.PEERS[selected] : []);
     for (let i = 0; i < 81; i++) {
       const el = cells[i], v = values[i];
       const given = fixed(i);
@@ -134,7 +133,7 @@
       el.classList.toggle("wrong", settings.errors && !given && v !== 0 && v !== solution[i] && i !== S.pending);
       el.classList.toggle("hint", given && !puzzle[i]);
       el.classList.toggle("sel", i === selected);
-      el.classList.toggle("peer", i === selected || peers.has(i));
+      el.classList.toggle("pending", i === S.pending);
       el.classList.toggle("same", hiVal !== 0 && v === hiVal);
       if (el.firstChild.dataset.v !== String(v)) {
         el.firstChild.dataset.v = v;
@@ -182,6 +181,8 @@
     }
     $("#hint").hidden = !settings.hints;
     padEl.classList.toggle("notes-on", notesMode);
+    boardEl.classList.toggle("notes-shown", notesMode);
+    boardEl.classList.toggle("matching", hiVal !== 0);
     const sel = selected >= 0 ? selected : null;
     const givenSel = sel !== null && fixed(sel);
     const filledSel = sel !== null && values[sel] !== 0;
@@ -259,10 +260,15 @@
       render();
       return;
     }
+    // Notes mode keeps filled cells out of reach.
+    if (S && !S.done && notesMode && !empty) {
+      sfx("off");
+      return;
+    }
     lastTap = { i, t: now };
-    // Filled cells pick values mode; with no held letter, empty cells pick notes if they have any.
+    // Filled cells pick values mode; with no held letter, empty cells with notes turn Notes on.
     if (S && !S.done && (!previewKey || !empty)) {
-      notesMode = Boolean(empty && S.notes[i]);
+      notesMode = Boolean(empty && (notesMode || S.notes[i]));
       $("#notes").setAttribute("aria-pressed", String(notesMode));
     }
     if (S && !S.done && !empty) previewKey = S.values[i] || S.puzzle[i];
@@ -284,7 +290,7 @@
     render();
   }
 
-  const snapshot = () => ({ v: S.values.slice(), n: S.notes.slice() });
+  const snapshot = () => ({ v: S.values.slice(), n: S.notes.slice(), p: S.pending, b: S.pending >= 0 ? S.pendingBase : null });
   function pushHistory() {
     S.history.push(snapshot());
     if (S.history.length > 300) S.history.shift();
@@ -304,11 +310,13 @@
       if (S.values[i]) return;
       pushHistory();
       S.notes[i] ^= 1 << (d - 1);
-      sfx(S.notes[i] & (1 << (d - 1)) ? "keyOn" : "keyOff");
+      sfx(S.notes[i] & (1 << (d - 1)) ? "keyOn" : "erase");
     } else {
       if (S.values[i] === d) return;
-      if (S.pending === i) S.notes = S.history[S.history.length - 1].n.slice();
-      else pushHistory();
+      // Each change to a pending letter is its own undo step; notes are recomputed from before the cell went pending.
+      pushHistory();
+      if (S.pending === i) S.notes = S.pendingBase.slice();
+      else S.pendingBase = S.notes.slice();
       S.values[i] = d;
       S.notes[i] = 0;
       clearPeerNotes(i, d);
@@ -323,10 +331,11 @@
     if (!S || S.done || selected < 0 || fixed(selected)) return;
     if (!S.values[selected] && !S.notes[selected]) return;
     if (notesMode && S.values[selected]) return;
-    sfx(S.values[selected] ? "erase" : "keyOff");
+    sfx("erase");
     // Deleting a pending letter clears the cell and brings back the notes it removed.
     if (S.pending === selected) {
-      S.notes = S.history[S.history.length - 1].n.slice();
+      pushHistory();
+      S.notes = S.pendingBase.slice();
       S.values[selected] = 0;
       S.pending = -1;
       afterMove();
@@ -341,7 +350,8 @@
   function undo() {
     if (!S || S.done || !S.history.length) return;
     const h = S.history.pop();
-    S.pending = -1;
+    S.pending = h.p ?? -1;
+    if (h.b) S.pendingBase = h.b;
     // Select the undone cell: the one whose value changed, else the one whose notes changed.
     let c = h.v.findIndex((v, i) => v !== S.values[i]);
     const notesOnly = c < 0;
@@ -966,6 +976,7 @@
   const saved = store.get(KEY, null);
   if (saved && Array.isArray(saved.puzzle) && saved.puzzle.length === 81) {
     S = { hinted: [], history: [], hints: 0, mistakes: 0, ...saved };
+    if (!S.pendingBase) S.pendingBase = S.notes.slice();
     if (S.done && S.prevBest === undefined) {
       const best = store.get(BEST_KEY, {})[S.level];
       S.prevBest = !S.hints && S.record !== false && best === Math.floor(S.elapsed) ? null : best ?? null;
