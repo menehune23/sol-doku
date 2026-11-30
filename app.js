@@ -831,7 +831,9 @@
     $("#notes").setAttribute("aria-pressed", String(notesMode));
     render();
   };
-  $("#notes").addEventListener("click", toggleNotes);
+  // Toggling on press, like the keys, avoids a gap between the pressed look and the on state.
+  $("#notes").addEventListener("pointerdown", (e) => { if (e.button === 0) toggleNotes(); });
+  $("#notes").addEventListener("click", (e) => { if (e.detail === 0) toggleNotes(); });
 
   document.addEventListener("keydown", (e) => {
     if (document.querySelector("dialog[open]") || !S) return;
