@@ -146,7 +146,7 @@
       if (el.firstChild.dataset.v !== String(v)) {
         el.firstChild.dataset.v = v;
         el.firstChild.innerHTML = v ? symSVG(v) : "";
-        el.firstChild.classList.remove("fade-out");
+        el.firstChild.classList.remove("fade-out", "write-in");
       }
       const noteEls = el.lastChild.children;
       for (let d = 1; d <= 9; d++) {
@@ -248,8 +248,17 @@
     if (d && d !== S.solution[i]) { S.mistakes++; breakStreak(); }
   }
 
-  // Erased letters collapse like the grid on reset and erased notes fade, then clear.
+  // Erased letters collapse like the grid on reset and erased notes fade, then clear; written letters open the same way in reverse.
+  function writeIn(i) {
+    const el = cells[i].firstChild;
+    el.classList.remove("fade-out", "write-in");
+    clearTimeout(el.fadeTimer);
+    void el.offsetWidth;
+    el.classList.add("write-in");
+    el.fadeTimer = setTimeout(() => el.classList.remove("write-in"), 300);
+  }
   function fadeOut(el) {
+    el.classList.remove("write-in");
     el.classList.add("fade-out");
     clearTimeout(el.fadeTimer);
     el.fadeTimer = setTimeout(() => {
@@ -309,6 +318,7 @@
       if (brush !== S.solution[i]) { S.mistakes++; breakStreak(); if (settings.errors) sfx("mistake"); }
     }
     afterMove();
+    if (!notesMode) writeIn(i);
   }
 
   const snapshot = () => ({ v: S.values.slice(), n: S.notes.slice() });
@@ -358,6 +368,7 @@
     void cells[i].offsetWidth;
     cells[i].classList.add("flash");
     afterMove();
+    writeIn(i);
   }
 
   // The solved pulse crossfades a static peak-state copy of the board, so only compositor opacity animates.

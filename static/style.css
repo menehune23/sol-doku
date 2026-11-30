@@ -333,6 +333,27 @@ button:focus-visible, .cell:focus-visible { outline: 0.125rem solid var(--accent
   92% { opacity: 1; transform: none; }
   92.01%, 100% { opacity: 0; transform: none; }
 }
+/* Written letters play the erase in reverse: a full-width line narrows, then the letter springs open from it and flickers in. */
+.cell .v.write-in .sym { animation: write-in 300ms linear both; }
+.cell .v.write-in { position: relative; }
+.cell .v.write-in::after {
+  content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 1px; margin-top: -0.5px;
+  background: currentColor; box-shadow: 0 0 0.1875rem 0.03125rem currentColor;
+  pointer-events: none;
+  animation: write-line 300ms linear forwards;
+}
+@keyframes write-line {
+  0% { opacity: 1; transform: none; animation-timing-function: cubic-bezier(0.8, 0, 0.7, 1); }
+  40% { opacity: 1; transform: scaleX(0.5); }
+  40.01%, 100% { opacity: 0; transform: scaleX(0.5); }
+}
+@keyframes write-in {
+  0%, 40% { opacity: 0; transform: scale(0.5, 0.01); }
+  40.01% { opacity: 1; transform: scale(0.5, 0.01); animation-timing-function: cubic-bezier(0.1, 0.7, 0.3, 1); }
+  68% { opacity: 1; transform: none; }
+  76% { opacity: 0.6; } 84% { opacity: 1; } 92% { opacity: 0.4; }
+  100% { opacity: 1; transform: none; }
+}
 @keyframes fade-out { to { opacity: 0; } }
 .notes span.fade-out .sym { animation: fade-out 0.3s ease-out forwards; }
 .board.notes-shown .notes span.fade-out .sym { visibility: visible; }
