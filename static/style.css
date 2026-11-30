@@ -469,7 +469,7 @@ button:focus-visible, .cell:focus-visible { outline: 0.125rem solid var(--accent
   -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0.2 1.1 9.7 7.8'%3E%3Cpath d='M1.5 5.2 4 7.6 8.6 2.4' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='square'/%3E%3C/svg%3E") center / contain no-repeat;
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0.2 1.1 9.7 7.8'%3E%3Cpath d='M1.5 5.2 4 7.6 8.6 2.4' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='square'/%3E%3C/svg%3E") center / contain no-repeat;
 }
-.key.preview.complete::after, .key.complete:active::after { background: var(--accent-fg); }
+.key.preview.complete::after { background: var(--accent-fg); }
 .notes-on .key {
   background-image: repeating-linear-gradient(-45deg, rgba(0, 0, 0, 0.35) 0 0.125rem, transparent 0.125rem 0.375rem), linear-gradient(rgba(var(--accent-rgb), 0.1), rgba(var(--accent-rgb), 0.1));
   --key-border: color-mix(in srgb, var(--accent) 80%, var(--surface));
@@ -477,12 +477,10 @@ button:focus-visible, .cell:focus-visible { outline: 0.125rem solid var(--accent
 }
 /* The eraser key shares the tool buttons' fill, in Notes mode too. */
 #erase:not(.preview) { background-color: var(--surface); background-image: none; }
-/* Pressing a key looks the same as the brush. */
-/* A key turns solid at once and fades out when it lets go. */
-.key, .key b { transition: background-color 0.3s ease-out, color 0.3s ease-out; }
-.key.preview, .key:active, .key.preview b, .key:active b { transition: none; }
-.key.preview, .key:active, #erase:active { background-color: var(--accent); background-image: none; border-color: var(--accent); }
-.key.preview b, .key:active b { color: var(--accent-fg); }
+/* A key turns solid at once. Its fade-out starts with the deselect click, at the press rather than the release, and drops fastest up front like the sound. */
+/* Only the key itself transitions; its symbol inherits the color, since a second transition on the symbol would chase the first and flicker at the end. */
+.key { transition: background-color 0.3s cubic-bezier(0.16, 1, 0.3, 1), color 0.3s cubic-bezier(0.16, 1, 0.3, 1); }
+.key.preview { transition: none; background-color: var(--accent); background-image: none; border-color: var(--accent); color: var(--accent-fg); }
 
 .footer { display: flex; justify-content: space-between; gap: 0.75rem; color: var(--text-muted); font-size: 0.625rem; padding-top: 0.25rem; }
 .footer { align-items: center; }
