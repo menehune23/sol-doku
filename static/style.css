@@ -292,10 +292,6 @@ button:focus-visible, .cell:focus-visible { outline: 0.125rem solid var(--accent
 .board.matching .cell:not(.same, .given, .wrong, .was-wrong) .v { color: color-mix(in srgb, var(--text) var(--given-dim, 83%), var(--surface)); }
 .board.matching .cell:not(.same, .wrong, .was-wrong) .v .sym { filter: none; }
 .cell.same::before { content: ""; position: absolute; z-index: 3; pointer-events: none; --line-c: var(--box-line); }
-/* Matches of the lit letter look like its key: solid accent with dark letters. Wrong matches keep their red. */
-.cell.same:not(.wrong) { background: var(--accent); }
-.cell.same:not(.wrong) .v { color: var(--accent-fg); }
-.cell.same:not(.wrong) .v .sym { filter: none; }
 .cell.wrong { color: var(--negative); background-image: repeating-linear-gradient(-45deg, rgba(var(--negative-rgb), var(--wrong-fill, 0.24)) 0 0.125rem, transparent 0.125rem 0.375rem); }
 /* Notes are hidden outside Notes mode, so a filled corner marks cells that have them. */
 .board:not(.notes-shown) .cell.noted::after {
