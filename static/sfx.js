@@ -34,8 +34,8 @@ window.SFX = (() => {
       {"wave":"triangle","at":0.004,"dur":0.295,"f0":230,"f1":140,"hold":0.1,"gain":1.2416,"am":[36,0.55],"filter":["lowpass",1200,0.7],"attack":0.018},
       {"wave":"noise","at":0.295,"dur":0.006,"gain":0.0464,"filter":["bandpass",1600,1.5],"attack":0.0005}],
     mistake: [
-      {"wave":"square","at":0,"dur":0.09,"f0":185,"gain":0.5036,"attack":0.001,"filter":["lowpass",1400,0.7],"am":[60,0.5]},
-      {"wave":"square","at":0.11,"dur":0.13,"f0":185,"gain":0.5036,"attack":0.001,"filter":["lowpass",1400,0.7],"am":[60,0.5]}],
+      {"wave":"square","at":0,"dur":0.09,"f0":185,"gain":0.3917,"attack":0.001,"filter":["lowpass",1400,0.7],"am":[60,0.5]},
+      {"wave":"square","at":0.11,"dur":0.13,"f0":185,"gain":0.3917,"attack":0.001,"filter":["lowpass",1400,0.7],"am":[60,0.5]}],
     // Solved: one long rising sweep that fills the 3s wait and fades out as the results dialog opens.
     solved: [
       {"wave":"sine","dur":2.8,"f0":160,"f1":1300,"gain":1.5056,"am":[28,0.5],"attack":0.9}],
