@@ -281,7 +281,7 @@
     const v = S.values[i];
     const own = v && !fixed(i);
     if (eraser) {
-      if (own || (!v && S.notes[i])) clearCell(i);
+      if (own || (!v && S.notes[i] && notesMode)) clearCell(i);
       else sfx("off");
       return;
     }
