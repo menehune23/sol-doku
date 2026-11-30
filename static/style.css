@@ -297,7 +297,7 @@ button:focus-visible, .cell:focus-visible { outline: 0.125rem solid var(--accent
   border-left: 0.5859375rem solid transparent;
 }
 /* A hinted cell flashes its fill, and its border glows in fast and eases out over 1s. */
-.cell.flash { animation: flash 1s ease-out; }
+.cell.flash { animation: flash 0.6s ease-out; }
 @keyframes flash { from { background: rgba(var(--accent-rgb), 0.55); } }
 .cell.flash::before { content: ""; position: absolute; z-index: 4; pointer-events: none; animation: hint-glow 1s linear forwards; }
 @keyframes hint-glow {
