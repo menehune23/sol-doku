@@ -49,15 +49,18 @@ html {
   --app-pad: 0.875;
   --app-h: 51.875;
   --scale-max: 1.625;
+  --fit-h: 100svh;
+  --fill-h: 100dvh;
+  background-color: var(--bg);
   touch-action: manipulation;
-  font-size: clamp(16px, min(100vw / (var(--app-w) + 2 * var(--app-pad)), 100svh / var(--app-h)), 16px * var(--scale-max));
+  font-size: clamp(16px, min(100vw / (var(--app-w) + 2 * var(--app-pad)), var(--fit-h) / var(--app-h)), 16px * var(--scale-max));
 }
 /* Nothing in the app is meant to be copied, and long presses on keys would otherwise select nearby text. */
 body {
   user-select: none;
   -webkit-user-select: none;
   -webkit-touch-callout: none;
-  min-height: 100dvh;
+  min-height: var(--fill-h);
   font-family: var(--font);
   color: var(--text);
   background-color: var(--bg);
@@ -69,12 +72,18 @@ body {
   -webkit-tap-highlight-color: transparent;
   -webkit-font-smoothing: antialiased;
 }
+/* iOS 26 Home Screen apps report a viewport short by the status bar, which left a black strip along the bottom; the large viewport is the full screen. */
+@media (display-mode: standalone) {
+  @supports (-webkit-touch-callout: none) {
+    html { --fit-h: 100lvh; --fill-h: 100lvh; }
+  }
+}
 button { font: inherit; color: inherit; cursor: pointer; }
 button:focus-visible, .cell:focus-visible { outline: 0.125rem solid var(--accent); outline-offset: 0.125rem; }
 
 .app {
   max-width: calc(var(--app-w) * 1rem);
-  height: 100dvh;
+  height: var(--fill-h);
   min-height: min-content;
   margin: 0 auto;
   padding: calc(var(--safe-top) + 1.375rem) calc(var(--app-pad) * 1rem) calc(var(--safe-bottom) + 1.375rem);
