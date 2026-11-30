@@ -15,14 +15,17 @@
     button small { display: block; opacity: 0.55; font-size: 0.6875rem; }
     button.playing { background: #DE8A33; color: #141414; }
     button.wide { grid-column: 1 / -1; text-align: center; }
+    #version { margin-top: 1.25rem; text-align: right; font-size: 0.6875rem; letter-spacing: 0.08em; opacity: 0.5; pointer-events: none; }
   </style>
 </head>
 <body>
   <h1>Sol-doku sounds</h1>
   <p>Each button plays on press, through the game's own sound code at your saved Volume setting.</p>
   <div id="list"></div>
-  <script src="sfx.js"></script>
+  <div id="version"></div>
+  <script>document.write('<script src="sfx.js?t=' + Date.now() + '"><\/script>');</script>
   <script>
+    fetch("version.json", { cache: "no-store" }).then((r) => r.json()).then((j) => { document.getElementById("version").textContent = "v" + j.v; }).catch(() => {});
     const GROUPS = [
       ["Clicks", [["on", "Click up", "Buttons, Notes on, toggles on"], ["off", "Click down", "Cancel, Notes off, toggles off"]]],
       ["Clacks", [["keyOn", "Clack up", "Key or eraser selected"], ["keyOff", "Clack down", "Key deselected, tap away"]]],
