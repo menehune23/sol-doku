@@ -255,7 +255,7 @@
     el.fadeTimer = setTimeout(() => {
       el.classList.remove("fade-out");
       if (el.dataset.v === "0") el.innerHTML = "";
-    }, 340);
+    }, 520);
   }
   function fadeNotes(i, mask) {
     const spans = cells[i].lastChild.children;

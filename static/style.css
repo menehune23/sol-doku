@@ -324,7 +324,14 @@ button:focus-visible, .cell:focus-visible { outline: 0.125rem solid var(--accent
   content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 2px; margin-top: -1px;
   background: currentColor; box-shadow: 0 0 0.25rem 0.0625rem currentColor;
   opacity: 0; pointer-events: none;
-  animation: line-out 340ms linear forwards;
+  animation: erase-line 520ms linear forwards;
+}
+/* Appears as the letter snaps shut at 280ms, widens like the reset line, then cuts out. */
+@keyframes erase-line {
+  0%, 53% { opacity: 0; transform: scaleX(0.5); }
+  54% { opacity: 1; transform: scaleX(0.5); animation-timing-function: cubic-bezier(0.3, 0, 0.2, 1); }
+  92% { opacity: 1; transform: none; }
+  92.01%, 100% { opacity: 0; transform: none; }
 }
 .notes span.fade-out::after { left: 14%; right: 14%; height: 1.5px; margin-top: -0.75px; }
 .board:not(.notes-shown) .notes span.fade-out::after { display: none; }
