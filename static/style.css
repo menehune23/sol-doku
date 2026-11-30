@@ -406,6 +406,9 @@ button:focus-visible, .cell:focus-visible { outline: 0.125rem solid var(--accent
 /* The eraser key shares the tool buttons' fill, in Notes mode too. */
 #erase:not(.preview) { background-color: var(--surface); background-image: none; }
 /* Pressing a key looks the same as the brush. */
+/* A key turns solid at once and fades out when it lets go. */
+.key, .key b { transition: background-color 0.3s ease-out, border-color 0.3s ease-out, color 0.3s ease-out; }
+.key.preview, .key:active, .key.preview b, .key:active b { transition: none; }
 .key.preview, .key:active, #erase:active { background-color: var(--accent); background-image: none; border-color: var(--accent); }
 .key.preview b, .key:active b { color: var(--accent-fg); }
 
