@@ -11,11 +11,16 @@
   <title>Sol-doku</title>
   <script>
     (() => {
-      const V = "20261130200339";
+      const V = "20261130200807";
+      // The ?v= that forces a fresh page is dropped from the address once it has loaded.
+      if (new URLSearchParams(location.search).has("v")) history.replaceState(null, "", location.pathname + location.hash);
       const check = () => fetch("version.json?t=" + Date.now(), { cache: "no-store" })
         .then((r) => r.json())
         .then(({ v }) => {
-          if (v && v !== V && new URLSearchParams(location.search).get("v") !== v) location.replace(location.pathname + "?v=" + v);
+          if (!v || v === V) return;
+          // One reload per version, so a stale cache can't loop.
+          try { if (sessionStorage.getItem("sudoku.reload") === v) return; sessionStorage.setItem("sudoku.reload", v); } catch { return; }
+          location.replace(location.pathname + "?v=" + v);
         })
         .catch(() => {});
       check();
@@ -46,7 +51,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&family=Share+Tech+Mono&display=swap">
-  <link rel="stylesheet" href="style.css?v=20261130200339ija">
+  <link rel="stylesheet" href="style.css?v=20261130200807ija">
 </head>
 <body>
   <main class="app" id="app">
@@ -180,9 +185,9 @@
     <div class="scan"><div class="bars"><i></i><i></i><i></i><i></i><i></i></div><span>Generating grid</span></div>
   </div>
 
-  <script src="sudoku.js?v=20261130200339"></script>
-  <script src="sol.js?v=20261130200339"></script>
-  <script src="sfx.js?v=20261130200339defgh"></script>
-  <script src="app.js?v=20261130200339dhklmnopqrs"></script>
+  <script src="sudoku.js?v=20261130200807"></script>
+  <script src="sol.js?v=20261130200807"></script>
+  <script src="sfx.js?v=20261130200807defgh"></script>
+  <script src="app.js?v=20261130200807dhklmnopqrs"></script>
 </body>
 </html>
