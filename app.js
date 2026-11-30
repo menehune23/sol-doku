@@ -342,10 +342,21 @@
   function undo() {
     if (!S || S.done || !S.history.length) return;
     const h = S.history.pop();
+    // Undo glows like a hint on the cells whose letter it changed, or on the cells whose notes it changed when no letter did.
+    const range = [...Array(81).keys()];
+    let changed = range.filter((k) => S.values[k] !== h.v[k]);
+    if (!changed.length) changed = range.filter((k) => S.notes[k] !== h.n[k]);
     S.values = h.v;
     S.notes = h.n;
     sfx("erase");
+    flash(changed);
     afterMove();
+  }
+
+  function flash(list) {
+    for (const k of list) cells[k].classList.remove("flash");
+    void boardEl.offsetWidth;
+    for (const k of list) cells[k].classList.add("flash");
   }
 
   function hint() {
@@ -370,9 +381,7 @@
     if (!S.hinted.includes(i)) S.hinted.push(i);
     brush = S.solution[i];
     eraser = false;
-    cells[i].classList.remove("flash");
-    void cells[i].offsetWidth;
-    cells[i].classList.add("flash");
+    flash([i]);
     afterMove();
     writeIn(i);
   }
