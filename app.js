@@ -910,6 +910,32 @@
     drop();
   });
 
+  // Everything acts on press rather than release, so its sound is never late: the press sends the click itself, and the click that follows the release is dropped.
+  // Left to the release: keys and Notes (they handle their own press), links, the Volume slider, and touches inside a sheet that scrolls, where a press may be the start of a scroll.
+  let swallow = false;
+  document.addEventListener("pointerdown", (e) => {
+    swallow = false;
+    if (e.button !== 0 || !e.isPrimary) return;
+    const t = e.target, open = document.querySelector("dialog[open]");
+    let el = t.closest("button, label.toggle");
+    if (el && (el.matches(".key, #notes") || el.disabled)) return;
+    if (el && e.pointerType === "touch") {
+      const body = el.closest(".sheet-body");
+      if (body && body.scrollHeight > body.clientHeight + 1) return;
+    }
+    if (!el && t === open) el = t;
+    if (!el && !open && !t.closest("a, input, label, dialog, #board, #pad")) { swallow = true; drop(); return; }
+    if (!el) return;
+    swallow = true;
+    el.click();
+  }, true);
+  window.addEventListener("click", (e) => {
+    if (!swallow || !e.isTrusted || e.detail === 0) return;
+    swallow = false;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+  }, true);
+
   // Boot
   const saved = store.get(KEY, null);
   if (saved && Array.isArray(saved.puzzle) && saved.puzzle.length === 81) {
