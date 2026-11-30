@@ -118,8 +118,8 @@
   eraseKey.className = "key";
   eraseKey.type = "button";
   eraseKey.id = "erase";
-  // A backspace arrow, cropped so it matches the letters' width.
-  eraseKey.innerHTML = `<b><svg viewBox="0.65 0.65 22.7 22.7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"><path d="M3 5V19"/><path d="M21 12H7M12 7L7 12L12 17"/></svg></b>`;
+  // An X in cell corners, cropped to fill the key's symbol box.
+  eraseKey.innerHTML = `<b><svg viewBox="3 3 18 18" fill="none" stroke="currentColor" stroke-width="1.56" stroke-linecap="square"><path d="M4 8V4H8M16 4H20V8M20 16V20H16M8 20H4V16M9 9L15 15M15 9L9 15"/></svg></b>`;
   eraseKey.setAttribute("aria-label", "Delete");
   onPress(eraseKey, toggleEraser);
   padEl.appendChild(eraseKey);
