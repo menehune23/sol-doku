@@ -944,6 +944,7 @@
   document.addEventListener("pointerdown", (e) => {
     clearTimeout(clearPaid);
     prepaid.length = 0;
+    unhold();
     if (e.button !== 0 || !e.isPrimary) return;
     const t = e.target, open = document.querySelector("dialog[open]");
     // Tapping away only deselects, so it acts at once.
@@ -956,11 +957,13 @@
     prepaid.push(...names);
   }, true);
   // The click follows the release; if none comes (the finger slid off), the paid-for sounds lapse.
-  ["pointerup", "pointercancel"].forEach((n) => window.addEventListener(n, () => {
-    document.querySelectorAll(".held").forEach((el) => el.classList.remove("held"));
-    settle(120);
-  }, true));
+  // The held look stays until the click has switched the control, so the old state never shows for a frame in between.
+  let unholdTimer = 0;
+  const unhold = () => { clearTimeout(unholdTimer); document.querySelectorAll(".held").forEach((el) => el.classList.remove("held")); };
+  window.addEventListener("pointerup", () => { clearTimeout(unholdTimer); unholdTimer = setTimeout(unhold, 120); settle(120); }, true);
+  window.addEventListener("pointercancel", () => { unhold(); settle(120); }, true);
   window.addEventListener("click", () => settle(0), true);
+  window.addEventListener("click", unhold);
 
   // Boot
   const saved = store.get(KEY, null);
