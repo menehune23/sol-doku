@@ -692,8 +692,11 @@
     const dismiss = () => {
       closeSheet(dlg);
     };
+    // Only a press that also began outside the sheet closes it; sliding off a button does not.
+    let downOutside = false;
+    dlg.addEventListener("pointerdown", (e) => { downOutside = e.target === dlg; });
     dlg.addEventListener("click", (e) => {
-      if (e.target === dlg) dismiss();
+      if (e.target === dlg) { if (downOutside || !e.detail) dismiss(); }
       else if (e.target.closest("[data-close]")) closeSheet(dlg);
     });
     dlg.addEventListener("cancel", (e) => { e.preventDefault(); closeSheet(dlg); });
