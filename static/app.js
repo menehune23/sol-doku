@@ -431,7 +431,7 @@
     peak.getAnimations().forEach((a) => a.cancel());
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return 1;
     const frames = (low) => [1, low, 1].map((opacity) => ({ opacity, easing: "ease-in-out" }));
-    const o = { duration: 5000, iterations: Infinity };
+    const o = { duration: 4000, iterations: Infinity };
     const loop = (anim) => { anim.startTime = at; return anim; };
     loop(peak.animate(frames(0), o));
     btnFlicker = loop($("#solved-btn").animate(frames(0.4), { ...o, pseudoElement: "::after" }));
