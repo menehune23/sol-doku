@@ -93,6 +93,14 @@
     cells.push(el);
   }
 
+  // Keys and Notes act on press, so they never drop their solid look between release and click.
+  // A click still acts when no press came first (iOS can skip pointerdown, and keyboards never send one).
+  function onPress(el, fn) {
+    let pressedAt = -Infinity;
+    el.addEventListener("pointerdown", (e) => { if (e.button === 0) { pressedAt = performance.now(); fn(); } });
+    el.addEventListener("click", () => { if (performance.now() - pressedAt > 1000) fn(); });
+  }
+
   // Pad
   const padEl = $("#pad");
   const keys = [];
@@ -102,9 +110,7 @@
     k.type = "button";
     k.innerHTML = `<b>${symSVG(d)}</b>`;
     k.setAttribute("aria-label", `Enter ${SYM[d]}`);
-    // Keys act on press, so the brush key never drops its solid look between release and click.
-    k.addEventListener("pointerdown", (e) => { if (e.button === 0) keyTap(d); });
-    k.addEventListener("click", (e) => { if (e.detail === 0) keyTap(d); });
+    onPress(k, () => keyTap(d));
     padEl.appendChild(k);
     keys.push(k);
   }
@@ -114,8 +120,7 @@
   eraseKey.id = "erase";
   eraseKey.innerHTML = `<b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"><path d="M8 21L3 16L13 6L20 13L12 21Z"/><path d="M7 12L14 19M12 21H21"/></svg></b>`;
   eraseKey.setAttribute("aria-label", "Delete");
-  eraseKey.addEventListener("pointerdown", (e) => { if (e.button === 0) toggleEraser(); });
-  eraseKey.addEventListener("click", (e) => { if (e.detail === 0) toggleEraser(); });
+  onPress(eraseKey, toggleEraser);
   padEl.appendChild(eraseKey);
 
   let paintedSym = null;
@@ -864,9 +869,7 @@
     $("#notes").setAttribute("aria-pressed", String(notesMode));
     render();
   };
-  // Toggling on press, like the keys, avoids a gap between the pressed look and the on state.
-  $("#notes").addEventListener("pointerdown", (e) => { if (e.button === 0) toggleNotes(); });
-  $("#notes").addEventListener("click", (e) => { if (e.detail === 0) toggleNotes(); });
+  onPress($("#notes"), toggleNotes);
 
   document.addEventListener("keydown", (e) => {
     if (document.querySelector("dialog[open]") || !S) return;
