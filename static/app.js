@@ -949,7 +949,8 @@
     const t = e.target, open = document.querySelector("dialog[open]");
     // Tapping away only deselects, so it acts at once.
     if (!open && !t.closest("button, a, input, label, dialog, #board, #pad")) return void drop();
-    t.closest(".key, #notes:not(:disabled)")?.classList.add("held");
+    const hold = t.closest(".key, #notes:not(:disabled)");
+    if (hold) { hold.classList.toggle("was-on", hold.getAttribute("aria-pressed") === "true"); hold.classList.add("held"); heldAt = performance.now(); }
     const body = e.pointerType === "touch" && t.closest(".sheet-body");
     if (body && body.scrollHeight > body.clientHeight + 1) return;
     const names = pressSounds(t, open);
@@ -958,12 +959,15 @@
   }, true);
   // The click follows the release; if none comes (the finger slid off), the paid-for sounds lapse.
   // The held look stays until the click has switched the control, so the old state never shows for a frame in between.
-  let unholdTimer = 0;
-  const unhold = () => { clearTimeout(unholdTimer); document.querySelectorAll(".held").forEach((el) => el.classList.remove("held")); };
-  window.addEventListener("pointerup", () => { clearTimeout(unholdTimer); unholdTimer = setTimeout(unhold, 120); settle(120); }, true);
-  window.addEventListener("pointercancel", () => { unhold(); settle(120); }, true);
+  // It also stays for a minimum time and remembers whether the control was on when pressed, so a quick tap still shows it.
+  const HOLD_MIN_MS = 110;
+  let unholdTimer = 0, heldAt = 0;
+  const unhold = () => { clearTimeout(unholdTimer); document.querySelectorAll(".held").forEach((el) => el.classList.remove("held", "was-on")); };
+  const unholdSoon = (ms) => { clearTimeout(unholdTimer); unholdTimer = setTimeout(unhold, Math.max(ms, HOLD_MIN_MS - (performance.now() - heldAt))); };
+  window.addEventListener("pointerup", () => { unholdSoon(120); settle(120); }, true);
+  window.addEventListener("pointercancel", () => { unholdSoon(0); settle(120); }, true);
   window.addEventListener("click", () => settle(0), true);
-  window.addEventListener("click", unhold);
+  window.addEventListener("click", () => unholdSoon(0));
 
   // Boot
   const saved = store.get(KEY, null);
