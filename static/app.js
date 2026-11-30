@@ -94,11 +94,14 @@
   }
 
   // Keys and Notes act on press, so they never drop their solid look between release and click.
-  // A click still acts when no press came first (iOS can skip pointerdown, and keyboards never send one).
+  // A click only acts when no press started it, however long the press was held (iOS can skip pointerdown, and keyboards never send one).
   function onPress(el, fn) {
-    let pressedAt = -Infinity;
-    el.addEventListener("pointerdown", (e) => { if (e.button === 0) { pressedAt = performance.now(); fn(); } });
-    el.addEventListener("click", () => { if (performance.now() - pressedAt > 1000) fn(); });
+    let pressed = false;
+    el.addEventListener("pointerdown", (e) => { if (e.button === 0) { pressed = true; fn(); } });
+    el.addEventListener("click", (e) => {
+      if (e.detail === 0 || !pressed) fn();
+      pressed = false;
+    });
   }
 
   // Pad
