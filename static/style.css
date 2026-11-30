@@ -495,11 +495,8 @@ button:focus-visible, .cell:focus-visible { outline: 0.125rem solid var(--accent
 /* While held, a key or Notes shows an in-between look; it only switches on release. */
 .key.held, #erase.held { transition: none; background-color: color-mix(in srgb, var(--accent) 40%, var(--surface-2)); background-image: none; border-color: var(--accent); color: var(--text); }
 .key.held.complete::after { background: var(--text); }
-#notes.held { background-color: var(--surface-2); border-color: color-mix(in srgb, var(--accent) 80%, var(--surface)); }
-#notes.held:not([aria-pressed="true"]) { background-image: none; }
-/* Held while on, Notes drops its stripes for the held key's fill. */
-#notes[aria-pressed="true"].held { background-color: color-mix(in srgb, var(--accent) 40%, var(--surface-2)); background-image: none; border-color: var(--accent); }
-#notes[aria-pressed="true"].held span, #notes[aria-pressed="true"].held svg { color: var(--text); }
+/* Held, Notes looks the same whether it is on or off: plain, with the brighter border. */
+#notes.held { background-color: var(--surface-2); background-image: none; border-color: color-mix(in srgb, var(--accent) 80%, var(--surface)); }
 #notes.held span { color: var(--neutral-dim-text); }
 #notes.held svg { color: var(--neutral-dim); }
 
