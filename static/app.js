@@ -248,7 +248,7 @@
     if (d && d !== S.solution[i]) { S.mistakes++; breakStreak(); }
   }
 
-  // Erased letters and notes collapse like the grid on reset, then clear.
+  // Erased letters collapse like the grid on reset and erased notes fade, then clear.
   function fadeOut(el) {
     el.classList.add("fade-out");
     clearTimeout(el.fadeTimer);
