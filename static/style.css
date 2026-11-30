@@ -317,7 +317,7 @@ button:focus-visible, .cell:focus-visible { outline: 0.125rem solid var(--accent
 .notes .sym { width: 72%; height: 72%; }
 .notes span:not(.on) .sym, .board:not(.notes-shown) .notes .sym { visibility: hidden; }
 .notes span.match { color: var(--accent); }
-/* Erased letters collapse to a glowing line like the grid does on reset; erased notes fade. */
+/* Erased letters collapse to a glowing line like the grid does on reset. */
 .cell .v.fade-out .sym { animation: blip-out 212ms linear forwards; }
 .cell .v.fade-out { position: relative; }
 .cell .v.fade-out::after {
@@ -354,9 +354,6 @@ button:focus-visible, .cell:focus-visible { outline: 0.125rem solid var(--accent
   76% { opacity: 0.6; } 84% { opacity: 1; } 92% { opacity: 0.4; }
   100% { opacity: 1; transform: none; }
 }
-@keyframes fade-out { to { opacity: 0; } }
-.notes span.fade-out .sym { animation: fade-out 0.3s ease-out forwards; }
-.board.notes-shown .notes span.fade-out .sym { visibility: visible; }
 .notes span:not(.match) { opacity: 0.7; }
 
 .tools { position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 0.5rem; }

@@ -152,7 +152,6 @@
       for (let d = 1; d <= 9; d++) {
         const on = !v && (notes[i] & (1 << (d - 1)));
         noteEls[d - 1].classList.toggle("on", Boolean(on));
-        if (on) noteEls[d - 1].classList.remove("fade-out");
         noteEls[d - 1].classList.toggle("match", Boolean(on) && d === hiVal);
       }
       const r = Math.floor(i / 9) + 1, c = (i % 9) + 1;
@@ -248,7 +247,7 @@
     if (d && d !== S.solution[i]) { S.mistakes++; breakStreak(); }
   }
 
-  // Erased letters collapse like the grid on reset and erased notes fade, then clear; written letters open the same way in reverse.
+  // Erased letters collapse like the grid on reset, then clear; written letters open the same way in reverse.
   function writeIn(i) {
     const el = cells[i].firstChild;
     el.classList.remove("fade-out", "write-in");
@@ -266,10 +265,6 @@
       if (el.dataset.v === "0") el.innerHTML = "";
     }, 325);
   }
-  function fadeNotes(i, mask) {
-    const spans = cells[i].lastChild.children;
-    for (let d = 1; d <= 9; d++) if (mask & (1 << (d - 1))) fadeOut(spans[d - 1]);
-  }
 
   function clearCell(i) {
     const hadValue = Boolean(S.values[i]);
@@ -278,11 +273,10 @@
       v.dataset.v = "0";
       fadeOut(v);
     }
-    fadeNotes(i, S.notes[i]);
     pushHistory();
     S.values[i] = 0;
     S.notes[i] = 0;
-    sfx(hadValue ? "eraseVal" : "erase");
+    sfx(hadValue ? "eraseVal" : "keyOff");
     afterMove();
   }
 
@@ -308,8 +302,7 @@
     if (notesMode) {
       S.notes[i] ^= 1 << (brush - 1);
       const on = S.notes[i] & (1 << (brush - 1));
-      if (!on) fadeNotes(i, 1 << (brush - 1));
-      sfx(on ? "keyOn" : "erase");
+      sfx(on ? "keyOn" : "keyOff");
     } else {
       S.values[i] = brush;
       S.notes[i] = 0;
