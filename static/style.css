@@ -454,7 +454,6 @@ button:focus-visible, .cell:focus-visible { outline: 0.125rem solid var(--accent
   border: 1px solid var(--key-border);
   border-radius: 0;
   background-color: var(--surface-2);
-  background-image: repeating-linear-gradient(-45deg, rgba(0, 0, 0, 0.35) 0 0.125rem, transparent 0.125rem 0.375rem);
   --chamfer: 0.625rem;
   clip-path: polygon(var(--chamfer) 0, 100% 0, 100% calc(100% - var(--chamfer)), calc(100% - var(--chamfer)) 100%, 0 100%, 0 var(--chamfer));
   color: var(--neutral-dim);
@@ -472,15 +471,20 @@ button:focus-visible, .cell:focus-visible { outline: 0.125rem solid var(--accent
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0.2 1.1 9.7 7.8'%3E%3Cpath d='M1.5 5.2 4 7.6 8.6 2.4' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='square'/%3E%3C/svg%3E") center / contain no-repeat;
 }
 .key.preview.complete::after { background: var(--accent-fg); }
+.notes-on .key::before { background-image: repeating-linear-gradient(-45deg, rgba(0, 0, 0, 0.35) 0 0.125rem, transparent 0.125rem 0.375rem), linear-gradient(rgba(var(--accent-rgb), 0.1), rgba(var(--accent-rgb), 0.1)); }
 .notes-on .key {
-  background-image: repeating-linear-gradient(-45deg, rgba(0, 0, 0, 0.35) 0 0.125rem, transparent 0.125rem 0.375rem), linear-gradient(rgba(var(--accent-rgb), 0.1), rgba(var(--accent-rgb), 0.1));
   --key-border: color-mix(in srgb, var(--accent) 80%, var(--surface));
   border: 1px solid var(--key-border);
 }
 /* The eraser key shares the tool buttons' fill, in Notes mode too. */
-#erase:not(.preview) { background-color: var(--surface); background-image: none; }
+#erase:not(.preview) { background-color: var(--surface); }
+#erase::before { display: none; }
 /* A key turns solid at once, and fades out when released. Only the fill fades: the symbol takes its resting color at once, since fading both made them cross and the symbol vanish mid-fade. */
 .key { transition: background-color 0.4s ease-out; }
+/* The stripes sit on their own layer so they fade back in with the fill instead of snapping over it. */
+.key::before { content: ""; position: absolute; inset: 0; background-image: repeating-linear-gradient(-45deg, rgba(0, 0, 0, 0.35) 0 0.125rem, transparent 0.125rem 0.375rem); transition: opacity 0.4s ease-out; pointer-events: none; }
+.key.preview::before, .key.held::before { opacity: 0; transition: none; }
+.key b { position: relative; }
 .key.preview { transition: none; background-color: var(--accent); background-image: none; border-color: var(--accent); color: var(--accent-fg); }
 /* While held, a key or Notes shows an in-between look; it only switches on release. */
 .key.held, #erase.held { transition: none; background-color: color-mix(in srgb, var(--accent) 40%, var(--surface-2)); background-image: none; border-color: var(--accent); color: var(--text); }
