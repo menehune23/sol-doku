@@ -240,13 +240,12 @@ button:focus-visible, .cell:focus-visible { outline: 0.125rem solid var(--accent
   border-top: 0.125rem solid var(--box-line);
   border-bottom: 0.125rem solid var(--box-line);
 }
-/* Corner brackets sit on their own layer over the grid, so on reset they slide with its edges instead of scaling with it. */
+/* Corner brackets sit on their own layer over the grid, so they stay still while the grid collapses and powers on during reset. */
 .board-wrap, .frame { grid-area: 1 / 1; }
 .frame {
   position: relative;
   width: min(100cqw, 100cqh);
   aspect-ratio: 1;
-  container-type: inline-size;
   pointer-events: none;
 }
 .frame i {
@@ -256,32 +255,6 @@ button:focus-visible, .cell:focus-visible { outline: 0.125rem solid var(--accent
 }
 .frame i:first-child { top: -0.4375rem; left: -0.4375rem; border-right: 0; border-bottom: 0; }
 .frame i:last-child { bottom: -0.4375rem; right: -0.4375rem; border-left: 0; border-top: 0; }
-.blip-out .frame i:first-child { animation: corner-out-tl 340ms linear forwards; }
-.blip-out .frame i:last-child { animation: corner-out-br 340ms linear forwards; }
-.blip-in .frame i:first-child { animation: corner-in-tl 640ms linear both; }
-.blip-in .frame i:last-child { animation: corner-in-br 640ms linear both; }
-/* Each corner tracks the collapsing grid's bounds: scale(0.5, 0.01) about the center moves it 25% across and 49.5% down. */
-@keyframes corner-out-tl {
-  0%, 40% { transform: none; animation-timing-function: cubic-bezier(0.7, 0, 0.9, 0.3); }
-  82%, 100% { transform: translate(25cqw, 49.5cqw); }
-}
-@keyframes corner-out-br {
-  0%, 40% { transform: none; animation-timing-function: cubic-bezier(0.7, 0, 0.9, 0.3); }
-  82%, 100% { transform: translate(-25cqw, -49.5cqw); }
-}
-/* On power-on the corners widen with the line, then open with the grid. */
-@keyframes corner-in-tl {
-  0% { transform: translate(25cqw, 49.5cqw); animation-timing-function: cubic-bezier(0.3, 0, 0.2, 1); }
-  32% { transform: translate(0, 49.5cqw); }
-  38% { transform: translate(0, 49.5cqw); animation-timing-function: cubic-bezier(0.1, 0.7, 0.3, 1); }
-  72%, 100% { transform: none; }
-}
-@keyframes corner-in-br {
-  0% { transform: translate(-25cqw, -49.5cqw); animation-timing-function: cubic-bezier(0.3, 0, 0.2, 1); }
-  32% { transform: translate(0, -49.5cqw); }
-  38% { transform: translate(0, -49.5cqw); animation-timing-function: cubic-bezier(0.1, 0.7, 0.3, 1); }
-  72%, 100% { transform: none; }
-}
 
 .cell {
   position: relative;
