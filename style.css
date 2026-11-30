@@ -52,7 +52,11 @@ html {
   touch-action: manipulation;
   font-size: clamp(16px, min(100vw / (var(--app-w) + 2 * var(--app-pad)), 100svh / var(--app-h)), 16px * var(--scale-max));
 }
+/* Nothing in the app is meant to be copied, and long presses on keys would otherwise select nearby text. */
 body {
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
   min-height: 100dvh;
   font-family: var(--font);
   color: var(--text);
