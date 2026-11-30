@@ -59,7 +59,8 @@
     get: (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } },
     set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
   };
-  const save = () => store.set(KEY, S);
+  // The lit key, the eraser, and Notes mode are saved with the grid, so a refresh keeps them.
+  const save = () => { if (S) S.ui = { brush, eraser, notes: notesMode }; store.set(KEY, S); };
   const savedSettings = store.get("sudoku.settings", {});
   // 50% used to be the tuned level; it's now 100%, so older saved volumes move to 100%.
   if (savedSettings.volumeTuned !== 100) Object.assign(savedSettings, { volume: 100, volumeTuned: 100 });
@@ -228,6 +229,7 @@
     eraser = false;
     brush = brush === d ? 0 : d;
     sfx(brush ? "keyOn" : "keyOff");
+    save();
     render();
   }
 
@@ -236,6 +238,7 @@
     eraser = !eraser;
     brush = 0;
     sfx(eraser ? "keyOn" : "keyOff");
+    save();
     render();
   }
 
@@ -245,6 +248,7 @@
     eraser = false;
     // Same sound as turning the key off by hand.
     sfx("keyOff");
+    save();
     render();
   }
 
@@ -300,7 +304,7 @@
     const v = S.values[i];
     // A solved grid only lets a tap pick up a cell's letter.
     if (S.done) {
-      if (v && brush !== v) { eraser = false; brush = v; sfx("keyOn"); render(); }
+      if (v && brush !== v) { eraser = false; brush = v; sfx("keyOn"); save(); render(); }
       return;
     }
     const own = v && !fixed(i);
@@ -314,6 +318,7 @@
       if (brush === v) { sfx("off"); return; }
       brush = v;
       sfx("keyOn");
+      save();
       render();
       return;
     }
@@ -889,6 +894,7 @@
     notesMode = !notesMode;
     sfx(notesMode ? "on" : "off");
     $("#notes").setAttribute("aria-pressed", String(notesMode));
+    save();
     render();
   };
   onPress($("#notes"), toggleNotes);
@@ -920,6 +926,11 @@
       S.prevBest = !S.hints && S.record !== false && best === Math.floor(S.elapsed) ? null : best ?? null;
     }
     delete S.record;
+    const ui = S.ui || {};
+    eraser = ui.eraser === true;
+    brush = !eraser && ui.brush >= 1 && ui.brush <= 9 ? Math.floor(ui.brush) : 0;
+    notesMode = ui.notes === true && !S.done;
+    $("#notes").setAttribute("aria-pressed", String(notesMode));
     commit();
     render();
   } else {
