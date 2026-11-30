@@ -118,8 +118,8 @@
   eraseKey.className = "key";
   eraseKey.type = "button";
   eraseKey.id = "erase";
-  // Cropped to the icon so it matches the letters' width.
-  eraseKey.innerHTML = `<b><svg viewBox="0.65 2.15 22.7 22.7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"><path d="M8 21L3 16L13 6L20 13L12 21Z"/><path d="M7 12L14 19M12 21H21"/></svg></b>`;
+  // A backspace symbol, cropped so it matches the letters' width.
+  eraseKey.innerHTML = `<b><svg viewBox="-0.45 0.05 23.9 23.9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"><path d="M21 5H8L2 12L8 19H21Z"/><path d="M11 9L17 15M17 9L11 15"/></svg></b>`;
   eraseKey.setAttribute("aria-label", "Delete");
   onPress(eraseKey, toggleEraser);
   padEl.appendChild(eraseKey);
