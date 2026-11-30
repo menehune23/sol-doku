@@ -17,6 +17,12 @@
   --text: color-mix(in srgb, var(--accent) 30%, var(--base-text));
   --text-muted: color-mix(in srgb, var(--text) 81%, transparent);
   --border: rgba(var(--accent-rgb), 0.6);
+  /* Shared pieces of the button looks: the stripe pattern, the faint on tint, the on border, and the held fills. */
+  --stripes: repeating-linear-gradient(-45deg, rgba(0, 0, 0, 0.35) 0 0.125rem, transparent 0.125rem 0.375rem);
+  --tint: linear-gradient(rgba(var(--accent-rgb), 0.1), rgba(var(--accent-rgb), 0.1));
+  --border-on: color-mix(in srgb, var(--accent) 80%, var(--surface));
+  --held-mix: 35%;
+  --held-solid: color-mix(in srgb, var(--accent) 72%, black);
   --grid-line: color-mix(in srgb, var(--neutral) 53%, var(--surface));
   --grid-major: rgba(var(--accent-rgb), 0.6);
   --negative: #FF5C4D;
@@ -206,7 +212,7 @@ button:focus-visible, .cell:focus-visible { outline: 0.125rem solid var(--accent
   50%, 100% { opacity: 0; transform: none; }
 }
 .board {
-  --box-line: color-mix(in srgb, var(--accent) 80%, var(--surface));
+  --box-line: var(--border-on);
   --letter: color-mix(in srgb, var(--accent) 80%, white);
   position: relative;
   display: grid;
@@ -389,6 +395,8 @@ button:focus-visible, .cell:focus-visible { outline: 0.125rem solid var(--accent
 
 .tools { position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 0.5rem; }
 .tool[hidden] { display: none; }
+/* A finger that shifts on a key or tool must not start a pan, which would cancel the press. Pinch zoom still works. */
+.tool, .key { touch-action: pinch-zoom; }
 .tool {
   position: relative;
   display: flex; flex-direction: column; align-items: center; gap: 0.25rem;
@@ -401,19 +409,15 @@ button:focus-visible, .cell:focus-visible { outline: 0.125rem solid var(--accent
 .tool span { text-box: trim-both cap alphabetic; font-size: 0.625rem; letter-spacing: 0.14em; color: var(--neutral-dim-text); }
 .tool svg { color: var(--neutral-dim); }
 .tool[aria-pressed="true"] svg { color: var(--accent); }
-/* A pressed tool takes the tint and border without the stripes, since it has none at rest. */
-.tool:active:not(:disabled):not([aria-pressed="true"]) {
-  background-color: var(--surface-2);
-  background-image: linear-gradient(rgba(var(--accent-rgb), 0.1), rgba(var(--accent-rgb), 0.1));
-  border-color: color-mix(in srgb, var(--accent) 80%, var(--surface));
-}
-/* Matches the notes-mode key fill exactly. */
-.tool[aria-pressed="true"] {
-  background-color: var(--surface-2);
-  background-image: repeating-linear-gradient(-45deg, rgba(0, 0, 0, 0.35) 0 0.125rem, transparent 0.125rem 0.375rem), linear-gradient(rgba(var(--accent-rgb), 0.1), rgba(var(--accent-rgb), 0.1));
-  border-color: color-mix(in srgb, var(--accent) 80%, var(--surface));
-}
+/* On, a tool matches the notes-mode key fill: stripes over the tint. Pressed, a tool that isn't on takes the tint and border without the stripes, since it has none at rest. */
+.tool[aria-pressed="true"], .tool:active:not(:disabled), .tool.held { background-color: var(--surface-2); background-image: var(--tint); border-color: var(--border-on); }
+.tool[aria-pressed="true"] { background-image: var(--stripes), var(--tint); }
 .tool[aria-pressed="true"] span, .tool:active:not(:disabled) span { color: var(--accent); }
+/* Held, a toggle tool goes plain with the resting label; held while on, it keeps its stripes but not its tint. */
+.tool.held { background-image: none; }
+.tool.held.was-on { background-image: var(--stripes); }
+.tool.held span { color: var(--neutral-dim-text); }
+.tool.held svg { color: var(--neutral-dim); }
 .tool:disabled { opacity: 0.4; cursor: default; }
 #solved-btn { display: none; }
 .solved .tools > .tool:not(#solved-btn) { visibility: hidden; }
@@ -459,7 +463,6 @@ button:focus-visible, .cell:focus-visible { outline: 0.125rem solid var(--accent
   --key-border: color-mix(in srgb, var(--accent) 60%, var(--surface-2));
   border: 1px solid var(--key-border);
   border-radius: 0;
-  background-color: var(--surface-2);
   --chamfer: 0.625rem;
   clip-path: polygon(var(--chamfer) 0, 100% 0, 100% calc(100% - var(--chamfer)), calc(100% - var(--chamfer)) 100%, 0 100%, 0 var(--chamfer));
   color: var(--neutral-dim);
@@ -472,44 +475,39 @@ button:focus-visible, .cell:focus-visible { outline: 0.125rem solid var(--accent
   /* The mask is cropped to the checkmark's ink, so equal offsets put it the same distance from the top and right edges. */
   position: absolute; top: 0.1875rem; right: 0.1875rem;
   width: 0.5rem; aspect-ratio: 9.7 / 7.8;
-  background: var(--accent);
+  background: var(--key-mark, var(--accent));
   -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0.2 1.1 9.7 7.8'%3E%3Cpath d='M1.5 5.2 4 7.6 8.6 2.4' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='square'/%3E%3C/svg%3E") center / contain no-repeat;
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0.2 1.1 9.7 7.8'%3E%3Cpath d='M1.5 5.2 4 7.6 8.6 2.4' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='square'/%3E%3C/svg%3E") center / contain no-repeat;
 }
-.key.preview.complete::after { background: var(--accent-fg); }
-.notes-on .key::before { background-image: repeating-linear-gradient(-45deg, rgba(0, 0, 0, 0.35) 0 0.125rem, transparent 0.125rem 0.375rem), linear-gradient(rgba(var(--accent-rgb), 0.1), rgba(var(--accent-rgb), 0.1)); }
-.notes-on .key {
-  --key-border: color-mix(in srgb, var(--accent) 80%, var(--surface));
-  border: 1px solid var(--key-border);
+/* Key looks, each defined once. --key-fill is the resting fill, which the held look tints. */
+.key {
+  --key-fill: var(--surface-2);
+  background-color: var(--key-fill);
+  /* Only the fill fades out on release: the symbol takes its resting color at once, since fading both made them cross and the symbol vanish mid-fade. */
+  transition: background-color 0.4s ease-out;
 }
-/* The eraser key shares the tool buttons' fill, in Notes mode too. */
-#erase:not(.preview) { background-color: var(--surface); }
-#erase::before { display: none; }
-/* A key turns solid at once, and fades out when released. Only the fill fades: the symbol takes its resting color at once, since fading both made them cross and the symbol vanish mid-fade. */
-.key { transition: background-color 0.4s ease-out; }
-/* The stripes sit on their own layer so they fade back in with the fill instead of snapping over it. */
-.key::before { content: ""; position: absolute; inset: 0; background-image: repeating-linear-gradient(-45deg, rgba(0, 0, 0, 0.35) 0 0.125rem, transparent 0.125rem 0.375rem); transition: opacity 0.4s ease-out; pointer-events: none; }
-.key.preview::before { opacity: 0; transition: none; }
 .key b { position: relative; }
-.key.preview { transition: none; background-color: var(--accent); background-image: none; border-color: var(--accent); color: var(--accent-fg); }
-/* While held, a key or Notes shows an in-between look; it only switches on release. A held key keeps the unlit striped fill under a see-through layer of the lit color. */
-.key.held, #erase.held { transition: none; background-color: color-mix(in srgb, var(--accent) 35%, var(--surface-2)); background-image: none; border-color: var(--accent); color: var(--text); }
-#erase.held { background-color: color-mix(in srgb, var(--accent) 35%, var(--surface)); }
+/* The stripes sit on their own layer so they fade back in with the fill instead of snapping over it. */
+.key::before { content: ""; position: absolute; inset: 0; background-image: var(--stripes); transition: opacity 0.4s ease-out; pointer-events: none; }
+.notes-on .key::before { background-image: var(--stripes), var(--tint); }
+.notes-on .key { --key-border: var(--border-on); }
+/* The eraser key shares the tool buttons' plain fill, in Notes mode too. */
+#erase { --key-fill: var(--surface); }
+#erase::before { display: none; }
+/* Lit: solid, at once. */
+.key.preview { background-color: var(--accent); --key-border: var(--accent); --key-mark: var(--accent-fg); color: var(--accent-fg); transition: none; }
+.key.preview::before { opacity: 0; transition: none; }
+/* Held: an in-between look until release switches the key. An unlit key keeps its fill and stripes under a see-through layer of the lit color; a lit key stays solid, a shade darker. */
+.key.held { background-color: color-mix(in srgb, var(--accent) var(--held-mix), var(--key-fill)); --key-border: var(--accent); --key-mark: var(--text); color: var(--text); transition: none; }
 .key.held::before { opacity: 1; transition: none; }
-.key.held.complete::after { background: var(--text); }
-/* A lit key held down stays solid, a shade darker. */
-.key.held.was-on, #erase.held.was-on { background-color: color-mix(in srgb, var(--accent) 72%, black); border-color: color-mix(in srgb, var(--accent) 72%, black); color: var(--accent-fg); }
+.key.held.was-on { background-color: var(--held-solid); --key-border: var(--held-solid); --key-mark: var(--accent-fg); color: var(--accent-fg); }
 .key.held.was-on::before { opacity: 0; }
-.key.held.was-on.complete::after { background: var(--accent-fg); }
-/* Held, Notes goes plain with the brighter border and resting label; held while on, it keeps its stripes but not its tint. */
-#notes.held { background-color: var(--surface-2); background-image: none; border-color: color-mix(in srgb, var(--accent) 80%, var(--surface)); }
-#notes.held.was-on { background-image: repeating-linear-gradient(-45deg, rgba(0, 0, 0, 0.35) 0 0.125rem, transparent 0.125rem 0.375rem); }
-#notes.held span { color: var(--neutral-dim-text); }
-#notes.held svg { color: var(--neutral-dim); }
 
 .footer { display: flex; justify-content: space-between; gap: 0.75rem; color: var(--text-muted); font-size: 0.625rem; padding-top: 0.25rem; }
 .footer { align-items: center; }
 .footer a { color: inherit; }
+/* The version is only a label: it takes no taps, so a tap on it is a tap away. */
+.footer .version { margin-left: auto; letter-spacing: 0.08em; opacity: 0.7; white-space: nowrap; text-transform: none; pointer-events: none; }
 .footer-left { display: flex; align-items: center; gap: 0.625rem; min-width: 0; }
 .sol-guide { display: flex; align-items: baseline; gap: 0.5rem; white-space: nowrap; }
 .sol-guide[hidden] { display: none; }
