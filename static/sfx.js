@@ -60,10 +60,6 @@ window.SFX = (() => {
     get enabled() { return on; },
     set enabled(v) { on = v; },
     // How long a sound takes to reach the speaker, in ms, so visuals can wait for it.
-    // Staging-only diagnostics: the live context and the output gain the sounds pass through.
-    get context() { return ctx; },
-    get output() { return out; },
-    get sounds() { return SOUNDS; },
     get latency() { return ctx ? ((ctx.outputLatency || 0) + (ctx.baseLatency || 0)) * 1000 : 0; },
     // How loud a sound seems as it builds, up to its loudest moment: levels 0–1 at times in seconds.
     // Each layer's envelope is weighted by how well a phone speaker plays its pitch at that moment.

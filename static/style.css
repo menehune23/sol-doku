@@ -452,8 +452,6 @@ button:focus-visible, .cell:focus-visible { outline: 0.125rem solid var(--accent
 .footer .info svg { width: 1.125rem; height: 1.125rem; flex: none; }
 .footer .info span { text-decoration: underline; }
 .footer .info span[hidden] { display: none; }
-.footer .debug { white-space: nowrap; margin-left: auto; padding: 0; border: 0; background: none; color: inherit; font: inherit; letter-spacing: inherit; text-transform: inherit; text-decoration: underline; cursor: pointer; }
-.footer .debug + .debug { margin-left: 0; }
 
 /* Sheets */
 dialog.sheet {
