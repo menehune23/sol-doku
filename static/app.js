@@ -980,6 +980,7 @@
   if (saved && Array.isArray(saved.puzzle) && saved.puzzle.length === 81) {
     S = { hinted: [], history: [], hints: 0, mistakes: 0, ...saved };
     if (!S.pendingBase) S.pendingBase = S.notes.slice();
+    S.values.forEach((v, i) => { if (v || S.puzzle[i]) S.notes[i] = 0; });
     if (S.done && S.prevBest === undefined) {
       const best = store.get(BEST_KEY, {})[S.level];
       S.prevBest = !S.hints && S.record !== false && best === Math.floor(S.elapsed) ? null : best ?? null;
