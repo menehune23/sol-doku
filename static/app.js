@@ -136,6 +136,7 @@
       el.classList.toggle("hint", given && !puzzle[i]);
       el.classList.toggle("sel", i === selected);
       el.classList.toggle("pending", i === S.pending);
+      el.classList.toggle("noted", !v && Boolean(notes[i]));
       el.classList.toggle("same", hiVal !== 0 && v === hiVal);
       if (el.firstChild.dataset.v !== String(v)) {
         el.firstChild.dataset.v = v;
