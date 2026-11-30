@@ -489,11 +489,13 @@ button:focus-visible, .cell:focus-visible { outline: 0.125rem solid var(--accent
 .key { transition: background-color 0.4s ease-out; }
 /* The stripes sit on their own layer so they fade back in with the fill instead of snapping over it. */
 .key::before { content: ""; position: absolute; inset: 0; background-image: repeating-linear-gradient(-45deg, rgba(0, 0, 0, 0.35) 0 0.125rem, transparent 0.125rem 0.375rem); transition: opacity 0.4s ease-out; pointer-events: none; }
-.key.preview::before, .key.held::before { opacity: 0; transition: none; }
+.key.preview::before { opacity: 0; transition: none; }
 .key b { position: relative; }
 .key.preview { transition: none; background-color: var(--accent); background-image: none; border-color: var(--accent); color: var(--accent-fg); }
-/* While held, a key or Notes shows an in-between look; it only switches on release. */
-.key.held, #erase.held { transition: none; background-color: color-mix(in srgb, var(--accent) 40%, var(--surface-2)); background-image: none; border-color: var(--accent); color: var(--text); }
+/* While held, a key or Notes shows an in-between look; it only switches on release. A held key keeps the unlit striped fill under a see-through layer of the lit color. */
+.key.held, #erase.held { transition: none; background-color: color-mix(in srgb, var(--accent) 35%, var(--surface-2)); background-image: none; border-color: var(--accent); color: var(--text); }
+#erase.held { background-color: color-mix(in srgb, var(--accent) 35%, var(--surface)); }
+.key.held::before { opacity: 1; transition: none; }
 .key.held.complete::after { background: var(--text); }
 /* Held, Notes goes plain with the brighter border and resting label; held while on, it keeps its stripes but not its tint. */
 #notes.held { background-color: var(--surface-2); background-image: none; border-color: color-mix(in srgb, var(--accent) 80%, var(--surface)); }
