@@ -413,9 +413,9 @@ button:focus-visible, .cell:focus-visible { outline: 0.125rem solid var(--accent
 .tool svg { color: var(--neutral-dim); }
 .tool[aria-pressed="true"] svg { color: var(--accent); }
 /* On, a tool matches the notes-mode key fill: stripes over the tint. Pressed, a tool that isn't on takes the tint and border without the stripes, since it has none at rest. */
-.tool[aria-pressed="true"], .tool:active:not(:disabled), .tool.held { background-color: var(--surface-2); background-image: var(--tint); border-color: var(--border-on); }
+.tool[aria-pressed="true"], .tool:active:not(:disabled, .held), .tool.held { background-color: var(--surface-2); background-image: var(--tint); border-color: var(--border-on); }
 .tool[aria-pressed="true"] { background-image: var(--stripes), var(--tint); }
-.tool[aria-pressed="true"] span, .tool:active:not(:disabled) span { color: var(--accent); }
+.tool[aria-pressed="true"] span, .tool:active:not(:disabled, .held) span { color: var(--accent); }
 /* Held, a toggle tool goes plain with the resting label; held while on, it keeps its stripes but not its tint. */
 .tool.held { background-image: none; }
 .tool.held.was-on { background-image: var(--stripes); }

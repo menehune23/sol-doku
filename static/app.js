@@ -945,6 +945,7 @@
   let clearPaid = 0;
   const settle = (ms) => { clearTimeout(clearPaid); clearPaid = setTimeout(() => { prepaid.length = 0; }, ms); };
   document.addEventListener("pointerdown", (e) => {
+    flush();
     clearTimeout(clearPaid);
     prepaid.length = 0;
     unhold();
@@ -954,6 +955,8 @@
     if (!open && !t.closest("button, a, input, label, dialog, #board, #pad")) return void drop();
     pressed = t.closest("button:not(:disabled)");
     pressId = e.pointerId;
+    // Debounce: a second press on the same control right after its release is contact bounce, not a tap.
+    if (pressed && lastAct.el === pressed && performance.now() - lastAct.at < BOUNCE_MS) { acted = { el: pressed, until: performance.now() + 700 }; pressed = null; return; }
     const hold = t.closest(".key, #notes:not(:disabled)");
     if (hold) { hold.classList.toggle("was-on", hold.getAttribute("aria-pressed") === "true"); hold.classList.add("held"); heldAt = performance.now(); }
     const body = e.pointerType === "touch" && t.closest(".sheet-body");
@@ -971,9 +974,12 @@
   const unholdSoon = (ms) => { clearTimeout(unholdTimer); unholdTimer = setTimeout(unhold, Math.max(ms, HOLD_MIN_MS - (performance.now() - heldAt))); };
   // A release on the pressed button acts right there, instead of waiting for the browser's click, which a slightly shifted or long touch never sends. The browser's own click, if it does come, is dropped.
   const SLOP = 10;
-  let pressed = null, pressId = -1, acted = null;
+  const BOUNCE_MS = 120;
+  let pressed = null, pressId = -1, acted = null, pending = null, lastAct = { el: null, at: 0 };
+  // A release still waiting out the held look's minimum time acts at once when the next press lands.
+  function flush() { if (pending) { clearTimeout(pending.timer); pending.fire(); } }
   window.addEventListener("click", (e) => {
-    if (!e.isTrusted || !e.detail || !acted) return;
+    if (!e.isTrusted || !acted) return;
     const mine = acted.el.contains(e.target) && performance.now() < acted.until;
     acted = null;
     if (mine) { e.stopImmediatePropagation(); e.preventDefault(); }
@@ -987,9 +993,10 @@
     if (e.clientX < r.left - SLOP || e.clientX > r.right + SLOP || e.clientY < r.top - SLOP || e.clientY > r.bottom + SLOP) return;
     acted = { el, until: performance.now() + 700 };
     // A held control switches and drops its held look in the same step, once the held look has shown for its minimum time, so no in-between frame is painted.
-    const fire = () => { if (!el.disabled && el.isConnected) el.click(); unhold(); };
+    lastAct = { el, at: performance.now() };
+    const fire = () => { pending = null; if (!el.disabled && el.isConnected) el.click(); unhold(); };
     const wait = el.classList.contains("held") ? HOLD_MIN_MS - (performance.now() - heldAt) : 0;
-    if (wait > 0) { clearTimeout(unholdTimer); settle(wait + 120); setTimeout(fire, wait); } else fire();
+    if (wait > 0) { clearTimeout(unholdTimer); settle(wait + 120); pending = { fire, timer: setTimeout(fire, wait) }; } else fire();
   }, true);
   window.addEventListener("pointercancel", () => { pressed = null; unholdSoon(0); settle(120); }, true);
   window.addEventListener("click", () => settle(0), true);
