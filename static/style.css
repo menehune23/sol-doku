@@ -321,8 +321,8 @@ button:focus-visible, .cell:focus-visible { outline: 0.125rem solid var(--accent
 .cell .v.fade-out .sym, .notes span.fade-out .sym { animation: blip-out 340ms linear forwards; }
 .cell .v.fade-out, .notes span.fade-out { position: relative; }
 .cell .v.fade-out::after, .notes span.fade-out::after {
-  content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 2px; margin-top: -1px;
-  background: currentColor; box-shadow: 0 0 0.25rem 0.0625rem currentColor;
+  content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 1px; margin-top: -0.5px;
+  background: currentColor; box-shadow: 0 0 0.1875rem 0.03125rem currentColor;
   opacity: 0; pointer-events: none;
   animation: erase-line 520ms linear forwards;
 }
@@ -333,7 +333,7 @@ button:focus-visible, .cell:focus-visible { outline: 0.125rem solid var(--accent
   92% { opacity: 1; transform: none; }
   92.01%, 100% { opacity: 0; transform: none; }
 }
-.notes span.fade-out::after { left: 14%; right: 14%; height: 1.5px; margin-top: -0.75px; }
+.notes span.fade-out::after { left: 14%; right: 14%; height: 0.75px; margin-top: -0.375px; }
 .board:not(.notes-shown) .notes span.fade-out::after { display: none; }
 .board.notes-shown .notes span.fade-out .sym { visibility: visible; }
 .notes span:not(.match) { opacity: 0.7; }
