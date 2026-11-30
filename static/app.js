@@ -242,7 +242,8 @@
     if (!brush && !eraser) return;
     brush = 0;
     eraser = false;
-    sfx("off");
+    // Same sound as turning the key off by hand.
+    sfx("keyOff");
     render();
   }
 
