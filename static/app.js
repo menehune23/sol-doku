@@ -946,11 +946,12 @@
     prepaid.length = 0;
     if (e.button !== 0 || !e.isPrimary) return;
     const t = e.target, open = document.querySelector("dialog[open]");
-    const away = !open && !t.closest("button, a, input, label, dialog, #board, #pad");
+    // Tapping away only deselects, so it acts at once.
+    if (!open && !t.closest("button, a, input, label, dialog, #board, #pad")) return void drop();
     t.closest(".key, #notes:not(:disabled)")?.classList.add("held");
     const body = e.pointerType === "touch" && t.closest(".sheet-body");
     if (body && body.scrollHeight > body.clientHeight + 1) return;
-    const names = away ? (brush || eraser ? ["keyOff"] : []) : pressSounds(t, open);
+    const names = pressSounds(t, open);
     names.forEach(sfx);
     prepaid.push(...names);
   }, true);
