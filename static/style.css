@@ -374,7 +374,7 @@ button:focus-visible, .cell:focus-visible { outline: 0.125rem solid var(--accent
     drop-shadow(0 0 0.625rem rgba(var(--accent-rgb), 0.5));
 }
 
-.pad { display: grid; grid-template-columns: repeat(9, 1fr); gap: 0.3125rem; }
+.pad { display: grid; grid-template-columns: repeat(10, 1fr); gap: 0.3125rem; }
 .key {
   display: flex; flex-direction: column; align-items: center; justify-content: center;
   height: 3.625rem;

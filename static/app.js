@@ -108,6 +108,15 @@
     padEl.appendChild(k);
     keys.push(k);
   }
+  const eraseKey = document.createElement("button");
+  eraseKey.className = "key";
+  eraseKey.type = "button";
+  eraseKey.id = "erase";
+  eraseKey.innerHTML = `<b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"><circle cx="12" cy="12" r="7.5"/><path d="M4 20L20 4"/></svg></b>`;
+  eraseKey.setAttribute("aria-label", "Delete");
+  eraseKey.addEventListener("pointerdown", (e) => { if (e.button === 0) toggleEraser(); });
+  eraseKey.addEventListener("click", (e) => { if (e.detail === 0) toggleEraser(); });
+  padEl.appendChild(eraseKey);
 
   let paintedSym = null;
   function paintSymbols() {
@@ -182,8 +191,8 @@
     }
     $("#hint").hidden = !settings.hints;
     padEl.classList.toggle("notes-on", notesMode);
-    $("#erase").disabled = S.done;
-    $("#erase").setAttribute("aria-pressed", String(eraser && !S.done));
+    eraseKey.classList.toggle("preview", eraser);
+    eraseKey.setAttribute("aria-pressed", String(eraser));
     $("#notes").disabled = S.done;
     keys.forEach((k, idx) => {
       const on = brush === idx + 1;
@@ -215,7 +224,7 @@
     if (!S || S.done) return;
     eraser = !eraser;
     brush = 0;
-    sfx(eraser ? "on" : "off");
+    sfx(eraser ? "keyOn" : "keyOff");
     render();
   }
 
@@ -806,7 +815,6 @@
 
   // Tools
   $("#undo").addEventListener("click", undo);
-  $("#erase").addEventListener("click", toggleEraser);
   $("#hint").addEventListener("click", hint);
   // Drop the hint flash once it plays, so a later copy of the board (the solved glow) doesn't replay it.
   boardEl.addEventListener("animationend", (e) => { if (e.animationName === "flash") e.target.classList.remove("flash"); });

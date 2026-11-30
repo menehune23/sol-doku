@@ -11,7 +11,7 @@
   <title>Sol-doku</title>
   <script>
     (() => {
-      const V = "20261130041548";
+      const V = "20261130041852";
       const check = () => fetch("version.json?t=" + Date.now(), { cache: "no-store" })
         .then((r) => r.json())
         .then(({ v }) => {
@@ -28,7 +28,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&family=Share+Tech+Mono&display=swap">
-  <link rel="stylesheet" href="style.css?v=20261130041548ija">
+  <link rel="stylesheet" href="style.css?v=20261130041852ija">
 </head>
 <body>
   <main class="app" id="app">
@@ -70,10 +70,6 @@
       <button class="tool" id="undo">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>
         <span>Undo</span>
-      </button>
-      <button class="tool" id="erase" aria-pressed="false">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"><circle cx="12" cy="12" r="7.5"/><path d="M4 20L20 4"/></svg>
-        <span>Delete</span>
       </button>
       <button class="tool" id="solved-btn">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"><path d="M4 12.5l5 5L20 6.5"/></svg>
@@ -165,9 +161,9 @@
     <div class="scan"><div class="bars"><i></i><i></i><i></i><i></i><i></i></div><span>Generating grid</span></div>
   </div>
 
-  <script src="sudoku.js?v=20261130041548"></script>
-  <script src="sol.js?v=20261130041548"></script>
-  <script src="sfx.js?v=20261130041548defgh"></script>
-  <script src="app.js?v=20261130041548dhklmnopqrs"></script>
+  <script src="sudoku.js?v=20261130041852"></script>
+  <script src="sol.js?v=20261130041852"></script>
+  <script src="sfx.js?v=20261130041852defgh"></script>
+  <script src="app.js?v=20261130041852dhklmnopqrs"></script>
 </body>
 </html>
