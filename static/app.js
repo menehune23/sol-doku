@@ -1025,6 +1025,13 @@
 })();
 
 
+// Behave like an app, not a page: no double-tap magnifier or zoom, text selection, callout menu, or dragging.
+// Ending a touch without its default stops iOS treating two taps as a double tap; buttons act on release themselves, so only links, toggles, the slider, and a dialog's backdrop still need the browser's tap.
+document.addEventListener("touchend", (e) => {
+  if (e.cancelable && !e.target.matches?.("dialog") && !e.target.closest?.("a, input, label")) e.preventDefault();
+}, { passive: false });
+["dblclick", "contextmenu", "selectstart", "dragstart"].forEach((t) => document.addEventListener(t, (e) => e.preventDefault()));
+
 document.addEventListener("touchmove", (e) => {
   const dlg = document.querySelector("dialog[open]");
   if (!dlg) return;

@@ -71,6 +71,9 @@ html {
   touch-action: manipulation;
   font-size: clamp(16px, min(100vw / (var(--app-w) + 2 * var(--app-pad)), var(--fit-h) / var(--app-h)), 16px * var(--scale-max));
 }
+/* App, not page: no rubber-band scrolling, no text resizing, and nothing drags out. */
+html, body { overscroll-behavior: none; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+a, svg, img { -webkit-user-drag: none; }
 /* Nothing in the app is meant to be copied, and long presses on keys would otherwise select nearby text. */
 body {
   user-select: none;
