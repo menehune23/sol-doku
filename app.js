@@ -46,7 +46,7 @@
   let previewKey = 0;
   const DEFAULT_LEVEL = "easy";
   let pendingLevel = DEFAULT_LEVEL;
-  const settings = { timer: true, errors: true, hints: true, sol: true, autoNotes: true, sound: true, volume: 100, volumeTuned: 100 };
+  const settings = { timer: true, errors: true, hints: true, sol: true, autoNotes: false, sound: true, volume: 100, volumeTuned: 100 };
   const SOLAT = {
     h: "[h]ot", a: "[a]pple", e: "p[e]t", i: "s[i]t", ah: "h[o]t", u: "h[u]t", uu: "p[u]t",
     w: "[w]et", o: "n[o]", oo: "f[oo]d", y: "[y]es", ee: "m[ee]t", ey: "n[a]me", ahy: "l[i]ke", yoo: "h[u]ge",
@@ -63,6 +63,8 @@
   const savedSettings = store.get("sudoku.settings", {});
   // 50% used to be the tuned level; it's now 100%, so older saved volumes move to 100%.
   if (savedSettings.volumeTuned !== 100) Object.assign(savedSettings, { volume: 100, volumeTuned: 100 });
+  // Auto-update notes used to default on; it now defaults off, so older saved settings turn it off once.
+  if (savedSettings.autoNotesDefault !== false) Object.assign(savedSettings, { autoNotes: false, autoNotesDefault: false });
   Object.assign(settings, savedSettings);
   // Volume never reaches zero; the Sound switch is the off control.
   const MIN_VOLUME = 5;
@@ -134,6 +136,7 @@
       el.classList.toggle("hint", given && !puzzle[i]);
       el.classList.toggle("sel", i === selected);
       el.classList.toggle("pending", i === S.pending);
+      el.classList.toggle("noted", !v && Boolean(notes[i]));
       el.classList.toggle("same", hiVal !== 0 && v === hiVal);
       if (el.firstChild.dataset.v !== String(v)) {
         el.firstChild.dataset.v = v;
@@ -170,6 +173,8 @@
     $("#stat-sol-ex").innerHTML = solKey ? "<i>as in</i> " + SOLAT[solKey].replace(/\[([^\]]+)\]/g, "<b>$1</b>") : "";
     $("#undo").disabled = !S.history.length || S.done;
     $("#app").classList.toggle("solved", S.done);
+    boardEl.classList.toggle("notes-shown", notesMode);
+    boardEl.classList.toggle("matching", hiVal !== 0 && !S.done);
     syncPeak();
     if (S.done) {
       const copies = boardEl.nextElementSibling.children;
@@ -181,8 +186,6 @@
     }
     $("#hint").hidden = !settings.hints;
     padEl.classList.toggle("notes-on", notesMode);
-    boardEl.classList.toggle("notes-shown", notesMode);
-    boardEl.classList.toggle("matching", hiVal !== 0);
     const sel = selected >= 0 ? selected : null;
     const givenSel = sel !== null && fixed(sel);
     const filledSel = sel !== null && values[sel] !== 0;
@@ -977,6 +980,7 @@
   if (saved && Array.isArray(saved.puzzle) && saved.puzzle.length === 81) {
     S = { hinted: [], history: [], hints: 0, mistakes: 0, ...saved };
     if (!S.pendingBase) S.pendingBase = S.notes.slice();
+    S.values.forEach((v, i) => { if (v || S.puzzle[i]) S.notes[i] = 0; });
     if (S.done && S.prevBest === undefined) {
       const best = store.get(BEST_KEY, {})[S.level];
       S.prevBest = !S.hints && S.record !== false && best === Math.floor(S.elapsed) ? null : best ?? null;
