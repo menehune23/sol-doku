@@ -123,7 +123,7 @@ window.SFX = (() => {
     set volume(v) { vol = v; if (out) out.gain.value = level(v); },
   };
   let vol = 100;
-  const CRACKLE_GAIN = 0.72;
+  const CRACKLE_GAIN = 0.9;
   let crk = null, crkBuf = null;
   // Two seconds of soft, rounded ticks, about 16 a second, looped.
   function crackleBuffer(c) {
