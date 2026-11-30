@@ -70,7 +70,13 @@
   // Volume never reaches zero; the Sound switch is the off control.
   const MIN_VOLUME = 5;
   settings.volume = Math.min(100, Math.max(MIN_VOLUME, +settings.volume || 100));
-  const sfx = (name) => { SFX.enabled = settings.sound; SFX.volume = settings.volume; SFX.play(name); };
+  // Sounds already played by the press that started the current tap.
+  const prepaid = [];
+  const sfx = (name) => {
+    const k = prepaid.indexOf(name);
+    if (k >= 0) return void prepaid.splice(k, 1);
+    SFX.enabled = settings.sound; SFX.volume = settings.volume; SFX.play(name);
+  };
   const fmt = (sec) => {
     sec = Math.min(Math.floor(sec), 359999);
     const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), s = sec % 60;
@@ -94,17 +100,6 @@
     cells.push(el);
   }
 
-  // Keys and Notes act on press, so they never drop their solid look between release and click.
-  // A click only acts when no press started it, however long the press was held (iOS can skip pointerdown, and keyboards never send one).
-  function onPress(el, fn) {
-    let pressed = false;
-    el.addEventListener("pointerdown", (e) => { if (e.button === 0) { pressed = true; fn(); } });
-    el.addEventListener("click", (e) => {
-      if (e.detail === 0 || !pressed) fn();
-      pressed = false;
-    });
-  }
-
   // Pad
   const padEl = $("#pad");
   const keys = [];
@@ -114,7 +109,7 @@
     k.type = "button";
     k.innerHTML = `<b>${symSVG(d)}</b>`;
     k.setAttribute("aria-label", `Enter ${SYM[d]}`);
-    onPress(k, () => keyTap(d));
+    k.addEventListener("click", () => keyTap(d));
     padEl.appendChild(k);
     keys.push(k);
   }
@@ -125,7 +120,7 @@
   // An X in cell corners, cropped to fill the key's symbol box.
   eraseKey.innerHTML = `<b><svg viewBox="3 3 18 18" fill="none" stroke="currentColor" stroke-width="1.56" stroke-linecap="square"><path d="M4 8V4H8M16 4H20V8M20 16V20H16M8 20H4V16M9 9L15 15M15 9L9 15"/></svg></b>`;
   eraseKey.setAttribute("aria-label", "Delete");
-  onPress(eraseKey, toggleEraser);
+  eraseKey.addEventListener("click", toggleEraser);
   padEl.appendChild(eraseKey);
 
   let paintedSym = null;
@@ -297,6 +292,20 @@
     S.notes[i] = 0;
     sfx(hadValue ? "eraseVal" : "keyOff");
     afterMove();
+  }
+
+  // The sounds tapCell(i) will make, so a press can play them ahead of the release.
+  function cellSounds(i) {
+    if (!S) return [];
+    const v = S.values[i];
+    if (S.done) return v && brush !== v ? ["keyOn"] : [];
+    const own = v && !fixed(i);
+    if (eraser) return own ? ["eraseVal"] : !v && S.notes[i] && notesMode ? ["keyOff"] : ["off"];
+    if (own && brush === v && !notesMode) return ["eraseVal"];
+    if (v) return [brush === v ? "off" : "keyOn"];
+    if (!brush) return ["off"];
+    if (notesMode) return [S.notes[i] & (1 << (brush - 1)) ? "keyOff" : "keyOn"];
+    return brush !== S.solution[i] && settings.errors ? ["write", "mistake"] : ["write"];
   }
 
   function tapCell(i) {
@@ -891,7 +900,7 @@
     save();
     render();
   };
-  onPress($("#notes"), toggleNotes);
+  $("#notes").addEventListener("click", toggleNotes);
 
   document.addEventListener("keydown", (e) => {
     if (document.querySelector("dialog[open]") || !S) return;
@@ -910,31 +919,47 @@
     drop();
   });
 
-  // Everything acts on press rather than release, so its sound is never late: the press sends the click itself, and the click that follows the release is dropped.
-  // Left to the release: keys and Notes (they handle their own press), links, the Volume slider, and touches inside a sheet that scrolls, where a press may be the start of a scroll.
-  let swallow = false;
+  // A press plays the sound its release will make, and the release then acts in silence, so sounds are never late.
+  // While held, keys and Notes show an in-between look and only switch on release.
+  // Exceptions: Start and Reset click on press but keep the reset sound with the power cycle; touches inside a sheet that scrolls stay silent until release, since a press there may start a scroll.
+  function pressSounds(t, open) {
+    const el = t.closest("button, label.toggle");
+    if (!el) return t === open ? ["dismiss"] : [];
+    if (el.disabled) return [];
+    if (el.id === "erase") return S ? [eraser ? "keyOff" : "keyOn"] : [];
+    if (el.matches(".key")) return S ? [brush === keys.indexOf(el) + 1 ? "keyOff" : "keyOn"] : [];
+    if (el.id === "notes") return [notesMode ? "off" : "on"];
+    if (el.matches(".cell")) return cellSounds(+el.dataset.i);
+    if (el.id === "undo") return S && !S.done && S.history.length ? ["erase"] : [];
+    if (el.id === "hint") return S && !S.done && S.values.some((v, k) => v !== S.solution[k]) ? ["hint"] : [];
+    if (el.matches("label")) { const c = el.querySelector("input"); return c.disabled ? [] : [c.checked ? "off" : "on"]; }
+    if (el.matches("#start, #do-reset")) return ["on"];
+    if (el.matches("[data-close]")) return ["off", "dismiss"];
+    if (el.id === "win-new") return ["on", "dismiss"];
+    if (el.matches(".icon-btn, #solved-btn")) return S || el.id !== "open-reset" ? ["on", "open"] : ["on"];
+    return open ? ["on"] : [];
+  }
+  let clearPaid = 0;
+  const settle = (ms) => { clearTimeout(clearPaid); clearPaid = setTimeout(() => { prepaid.length = 0; }, ms); };
   document.addEventListener("pointerdown", (e) => {
-    swallow = false;
+    clearTimeout(clearPaid);
+    prepaid.length = 0;
     if (e.button !== 0 || !e.isPrimary) return;
     const t = e.target, open = document.querySelector("dialog[open]");
-    let el = t.closest("button, label.toggle");
-    if (el && (el.matches(".key, #notes") || el.disabled)) return;
-    if (el && e.pointerType === "touch") {
-      const body = el.closest(".sheet-body");
-      if (body && body.scrollHeight > body.clientHeight + 1) return;
-    }
-    if (!el && t === open) el = t;
-    if (!el && !open && !t.closest("a, input, label, dialog, #board, #pad")) { swallow = true; drop(); return; }
-    if (!el) return;
-    swallow = true;
-    el.click();
+    const away = !open && !t.closest("button, a, input, label, dialog, #board, #pad");
+    t.closest(".key, #notes:not(:disabled)")?.classList.add("held");
+    const body = e.pointerType === "touch" && t.closest(".sheet-body");
+    if (body && body.scrollHeight > body.clientHeight + 1) return;
+    const names = away ? (brush || eraser ? ["keyOff"] : []) : pressSounds(t, open);
+    names.forEach(sfx);
+    prepaid.push(...names);
   }, true);
-  window.addEventListener("click", (e) => {
-    if (!swallow || !e.isTrusted || e.detail === 0) return;
-    swallow = false;
-    e.preventDefault();
-    e.stopImmediatePropagation();
-  }, true);
+  // The click follows the release; if none comes (the finger slid off), the paid-for sounds lapse.
+  ["pointerup", "pointercancel"].forEach((n) => window.addEventListener(n, () => {
+    document.querySelectorAll(".held").forEach((el) => el.classList.remove("held"));
+    settle(120);
+  }, true));
+  window.addEventListener("click", () => settle(0), true);
 
   // Boot
   const saved = store.get(KEY, null);
