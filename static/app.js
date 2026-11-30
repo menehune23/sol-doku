@@ -222,8 +222,9 @@
   // Hinted cells count as starting cells while they keep the hinted letter.
   const fixed = (i) => Boolean(S.puzzle[i]) || (S.hinted.includes(i) && S.values[i] === S.solution[i]);
 
+  // Keys still light on a solved grid, to show where each letter sits.
   function keyTap(d) {
-    if (!S || S.done) return;
+    if (!S) return;
     eraser = false;
     brush = brush === d ? 0 : d;
     sfx(brush ? "keyOn" : "keyOff");
@@ -231,7 +232,7 @@
   }
 
   function toggleEraser() {
-    if (!S || S.done) return;
+    if (!S) return;
     eraser = !eraser;
     brush = 0;
     sfx(eraser ? "keyOn" : "keyOff");
@@ -295,8 +296,13 @@
   }
 
   function tapCell(i) {
-    if (!S || S.done) return;
+    if (!S) return;
     const v = S.values[i];
+    // A solved grid only lets a tap pick up a cell's letter.
+    if (S.done) {
+      if (v && brush !== v) { eraser = false; brush = v; sfx("keyOn"); render(); }
+      return;
+    }
     const own = v && !fixed(i);
     if (eraser) {
       if (own || (!v && S.notes[i] && notesMode)) clearCell(i);
@@ -473,6 +479,8 @@
 
   function win() {
     S.done = true;
+    notesMode = false;
+    $("#notes").setAttribute("aria-pressed", "false");
     sfx("solved");
     revUp = true;
     S.history = [];
