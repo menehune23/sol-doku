@@ -266,8 +266,8 @@ button:focus-visible, .cell:focus-visible { outline: 0.125rem solid var(--accent
   border: 1px solid var(--line-c, transparent);
 }
 .cell.same { background: rgba(var(--accent-rgb), 0.18); }
-/* While a letter is lit, other letters dim to the starting letters' color so its matches stand out; errors stay red. */
-.board.matching .cell:not(.same) .v { opacity: 0.35; }
+/* While a letter is lit, other letters dim to the starting letters' color so its matches stand out; errors stay red and undimmed. */
+.board.matching .cell:not(.same, .wrong) .v { opacity: 0.55; }
 .board.matching .cell:not(.same, .given, .wrong) .v { color: color-mix(in srgb, var(--text) var(--given-dim, 75%), var(--surface)); }
 .board.matching .cell:not(.same, .wrong) .v .sym { filter: none; }
 .cell.same::before { content: ""; position: absolute; z-index: 3; pointer-events: none; --line-c: var(--box-line); }
@@ -379,7 +379,7 @@ button:focus-visible, .cell:focus-visible { outline: 0.125rem solid var(--accent
   border: 1px solid var(--key-border);
   border-radius: 0;
   background-color: var(--surface-2);
-  --chamfer: 0.625rem;
+  --chamfer: 1rem;
   clip-path: polygon(var(--chamfer) 0, 100% 0, 100% calc(100% - var(--chamfer)), calc(100% - var(--chamfer)) 100%, 0 100%, 0 var(--chamfer));
   color: var(--text);
 }
@@ -414,7 +414,7 @@ button:focus-visible, .cell:focus-visible { outline: 0.125rem solid var(--accent
   content: "";
   position: absolute; bottom: 0; left: 0;
   /* Inset by the border, so its edge sits where the cut corners' edges do. */
-  width: calc(1.6 * var(--chamfer) - 1px); height: calc(1.6 * var(--chamfer) - 1px);
+  width: calc(var(--chamfer) - 1px); height: calc(var(--chamfer) - 1px);
   background: var(--key-border);
   clip-path: polygon(0 0, 100% 100%, 0 100%);
 }
