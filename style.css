@@ -240,15 +240,21 @@ button:focus-visible, .cell:focus-visible { outline: 0.125rem solid var(--accent
   border-top: 0.125rem solid var(--box-line);
   border-bottom: 0.125rem solid var(--box-line);
 }
-.board-wrap::before, .board-wrap::after {
-  content: "";
+/* Corner brackets sit on their own layer over the grid, so they stay still while the grid collapses and powers on during reset. */
+.board-wrap, .frame { grid-area: 1 / 1; }
+.frame {
+  position: relative;
+  width: min(100cqw, 100cqh);
+  aspect-ratio: 1;
+  pointer-events: none;
+}
+.frame i {
   position: absolute;
   width: 1.125rem; height: 1.125rem;
   border: 0.125rem solid var(--neutral-dim);
-  pointer-events: none;
 }
-.board-wrap::before { top: -0.4375rem; left: -0.4375rem; border-right: 0; border-bottom: 0; }
-.board-wrap::after { bottom: -0.4375rem; right: -0.4375rem; border-left: 0; border-top: 0; }
+.frame i:first-child { top: -0.4375rem; left: -0.4375rem; border-right: 0; border-bottom: 0; }
+.frame i:last-child { bottom: -0.4375rem; right: -0.4375rem; border-left: 0; border-top: 0; }
 
 .cell {
   position: relative;
@@ -293,11 +299,24 @@ button:focus-visible, .cell:focus-visible { outline: 0.125rem solid var(--accent
   position: absolute;
   top: 0; right: 0;
   width: 0; height: 0;
-  border-top: 0.46875rem solid var(--accent);
-  border-left: 0.46875rem solid transparent;
+  border-top: 0.5859375rem solid var(--box-line);
+  border-left: 0.5859375rem solid transparent;
 }
-.cell.flash { animation: flash 0.6s ease-out; }
-@keyframes flash { from { background: rgba(var(--accent-rgb), 0.55); } }
+/* A hinted cell's border glows in fast, holds until 0.6s, then eases out over 1s. */
+.cell.flash::before { content: ""; position: absolute; z-index: 4; pointer-events: none; animation: hint-glow 1.6s linear forwards; }
+@keyframes hint-glow {
+  0% { border-color: var(--line-c, transparent); box-shadow: 0 0 0 0 rgba(var(--accent-rgb), 0), inset 0 0 0 rgba(var(--accent-rgb), 0); }
+  3.75% {
+    border-color: color-mix(in srgb, var(--accent) 60%, white);
+    box-shadow: 0 0 0.75rem 0.1875rem rgba(var(--accent-rgb), 1), inset 0 0 0.5rem rgba(var(--accent-rgb), 0.9);
+  }
+  37.5% {
+    border-color: color-mix(in srgb, var(--accent) 60%, white);
+    box-shadow: 0 0 0.75rem 0.1875rem rgba(var(--accent-rgb), 1), inset 0 0 0.5rem rgba(var(--accent-rgb), 0.9);
+    animation-timing-function: cubic-bezier(0.3, 0, 0.5, 1);
+  }
+  100% { border-color: var(--line-c, transparent); box-shadow: 0 0 0 0 rgba(var(--accent-rgb), 0), inset 0 0 0 rgba(var(--accent-rgb), 0); }
+}
 
 .sym { display: block; width: 100%; height: 100%; fill: currentColor; overflow: visible; }
 .cell .v { display: block; width: 40%; aspect-ratio: 1; }
@@ -317,25 +336,43 @@ button:focus-visible, .cell:focus-visible { outline: 0.125rem solid var(--accent
 .notes .sym { width: 72%; height: 72%; }
 .notes span:not(.on) .sym, .board:not(.notes-shown) .notes .sym { visibility: hidden; }
 .notes span.match { color: var(--accent); }
-/* Erased letters and notes collapse to a glowing line like the grid does on reset. */
-.cell .v.fade-out .sym, .notes span.fade-out .sym { animation: blip-out 340ms linear forwards; }
-.cell .v.fade-out, .notes span.fade-out { position: relative; }
-.cell .v.fade-out::after, .notes span.fade-out::after {
-  content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 1px; margin-top: -0.5px;
+/* Erased letters collapse to a glowing line like the grid does on reset. The line spans 80% of the cell and starts at the collapsed letter's width. */
+.cell .v.fade-out .sym { animation: blip-out 212ms linear forwards; }
+.cell .v.fade-out { position: relative; }
+.cell .v.fade-out::after {
+  content: ""; position: absolute; left: -50%; right: -50%; top: 50%; height: 1px; margin-top: -0.5px;
   background: currentColor; box-shadow: 0 0 0.1875rem 0.03125rem currentColor;
   opacity: 0; pointer-events: none;
-  animation: erase-line 520ms linear forwards;
+  animation: erase-line 325ms linear forwards;
 }
-/* Appears as the letter snaps shut at 280ms, widens like the reset line, then cuts out. */
+/* Appears as the letter snaps shut at 175ms, widens like the reset line, then cuts out. */
 @keyframes erase-line {
-  0%, 53% { opacity: 0; transform: scaleX(0.5); }
-  54% { opacity: 1; transform: scaleX(0.5); animation-timing-function: cubic-bezier(0.3, 0, 0.2, 1); }
+  0%, 53% { opacity: 0; transform: scaleX(0.25); }
+  54% { opacity: 1; transform: scaleX(0.25); animation-timing-function: cubic-bezier(0.3, 0, 0.2, 1); }
   92% { opacity: 1; transform: none; }
   92.01%, 100% { opacity: 0; transform: none; }
 }
-.notes span.fade-out::after { left: 14%; right: 14%; height: 0.75px; margin-top: -0.375px; }
-.board:not(.notes-shown) .notes span.fade-out::after { display: none; }
-.board.notes-shown .notes span.fade-out .sym { visibility: visible; }
+/* Written letters play the erase in reverse: a full-width line narrows, then the letter springs open from it and flickers in. */
+.cell .v.write-in .sym { animation: write-in 300ms linear both; }
+.cell .v.write-in { position: relative; }
+.cell .v.write-in::after {
+  content: ""; position: absolute; left: -50%; right: -50%; top: 50%; height: 1px; margin-top: -0.5px;
+  background: currentColor; box-shadow: 0 0 0.1875rem 0.03125rem currentColor;
+  pointer-events: none;
+  animation: write-line 300ms linear forwards;
+}
+@keyframes write-line {
+  0% { opacity: 1; transform: none; animation-timing-function: cubic-bezier(0.9, 0, 0.95, 0.6); }
+  55% { opacity: 1; transform: scaleX(0.25); }
+  55.01%, 100% { opacity: 0; transform: scaleX(0.25); }
+}
+@keyframes write-in {
+  0%, 55% { opacity: 0; transform: scale(0.5, 0.01); }
+  55.01% { opacity: 1; transform: scale(0.5, 0.01); animation-timing-function: cubic-bezier(0.1, 0.7, 0.3, 1); }
+  76% { opacity: 1; transform: none; }
+  82% { opacity: 0.6; } 88% { opacity: 1; } 94% { opacity: 0.4; }
+  100% { opacity: 1; transform: none; }
+}
 .notes span:not(.match) { opacity: 0.7; }
 
 .tools { position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 0.5rem; }

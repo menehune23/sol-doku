@@ -2,15 +2,15 @@
 window.SFX = (() => {
   // Key clacks that start key presses and write/erase: short, resonant noise bursts like a hard plastic key.
   const CLACK_ON = {"wave":"noise","at":0,"dur":0.014,"gain":0.8,"filter":["bandpass",2000,4],"attack":0.0005};
-  const CLACK_OFF = {"wave":"noise","at":0,"dur":0.016,"gain":1.8,"filter":["bandpass",1300,4],"attack":0.0005};
+  const CLACK_OFF = {"wave":"noise","at":0,"dur":0.016,"gain":1.8,"filter":["bandpass",1000,4],"attack":0.0005};
   const SOUNDS = {
     // Taps on buttons and the keypad: a tiny muted click with a faint low body, lower for off.
     on: [
-      {"wave":"noise","at":0,"dur":0.008,"gain":0.4696,"filter":["bandpass",2500,3],"attack":0.0005,"dither":true},
-      {"wave":"sine","at":0,"dur":0.02,"f0":600,"gain":0.1761,"attack":0.001,"dither":true}],
+      {"wave":"noise","at":0,"dur":0.008,"gain":0.4696,"filter":["bandpass",2500,3],"attack":0.0005},
+      {"wave":"sine","at":0,"dur":0.02,"f0":600,"gain":0.1761,"attack":0.001}],
     off: [
-      {"wave":"noise","at":0,"dur":0.008,"gain":0.5486,"filter":["bandpass",1250,3],"attack":0.0005,"dither":true},
-      {"wave":"sine","at":0,"dur":0.02,"f0":300,"gain":0.2057,"attack":0.001,"dither":true}],
+      {"wave":"noise","at":0,"dur":0.008,"gain":0.5486,"filter":["bandpass",1250,3],"attack":0.0005},
+      {"wave":"sine","at":0,"dur":0.02,"f0":300,"gain":0.2057,"attack":0.001}],
     // Dialog dismissal: a low, muffled falling tone with a gentle throb.
     // Dialog open is dismissal played backwards: a low, muffled tone that swells as it rises.
     open: [
@@ -27,6 +27,12 @@ window.SFX = (() => {
       CLACK_OFF,
       {"wave":"sine","at":0.004,"dur":0.22,"f0":230,"f1":140,"gain":1.8628,"am":[36,0.55],"attack":0.018},
       {"wave":"triangle","at":0.004,"dur":0.22,"f0":230,"f1":140,"gain":1.2416,"am":[36,0.55],"filter":["lowpass",1200,0.7],"attack":0.018}],
+    // Erasing a letter: Erase's tone stretched over the collapse, with the reset's tick as the line cuts out.
+    eraseVal: [
+      CLACK_OFF,
+      {"wave":"sine","at":0.004,"dur":0.295,"f0":230,"f1":140,"hold":0.1,"gain":1.8628,"am":[36,0.55],"attack":0.018},
+      {"wave":"triangle","at":0.004,"dur":0.295,"f0":230,"f1":140,"hold":0.1,"gain":1.2416,"am":[36,0.55],"filter":["lowpass",1200,0.7],"attack":0.018},
+      {"wave":"noise","at":0.295,"dur":0.006,"gain":0.0464,"filter":["bandpass",1600,1.5],"attack":0.0005}],
     mistake: [
       {"wave":"square","at":0,"dur":0.09,"f0":185,"gain":0.6584,"attack":0.001,"filter":["lowpass",1400,0.7],"am":[60,0.5]},
       {"wave":"square","at":0.11,"dur":0.13,"f0":185,"gain":0.6584,"attack":0.001,"filter":["lowpass",1400,0.7],"am":[60,0.5]}],
@@ -47,7 +53,7 @@ window.SFX = (() => {
   // Key presses clack, then play the tap.
   SOUNDS.keyOn = [CLACK_ON, ...SOUNDS.on.map((l) => ({ ...l, at: l.at + 0.004 }))];
   SOUNDS.keyOff = [CLACK_OFF, ...SOUNDS.off.map((l) => ({ ...l, at: l.at + 0.004 }))];
-  const RANK = { on: 1, off: 1, keyOn: 1, keyOff: 1, open: 1.2, dismiss: 1.2, write: 1.5, hint: 1.5, erase: 1.5, reset: 2.5, mistake: 3, solved: 4 };
+  const RANK = { on: 1, off: 1, keyOn: 1, keyOff: 1, open: 1.2, dismiss: 1.2, write: 1.5, hint: 1.5, erase: 1.5, eraseVal: 1.5, reset: 2.5, mistake: 3, solved: 4 };
   const LANE = { open: "sheet", dismiss: "sheet" };
   const PAIR_GAP = { open: 0, dismiss: 0.2 };
   let ctx = null, out = null, noise = null;
@@ -251,17 +257,19 @@ window.SFX = (() => {
     src.stop(end + 0.01);
   }
 
-  // Each tap shifts pitch and level by a small random amount, so repeats don't sound identical; on stays above off.
+  // Each sound shifts pitch and level by a small random amount, so repeats don't sound identical; on stays above off.
+  // Its layers shift together, so they stay in tune with each other.
   const DITHER = { pitch: 0.1, level: 0.25 };
   const jitter = (amount) => 1 + (Math.random() * 2 - 1) * amount;
   function dithered(layers) {
     const pitch = jitter(DITHER.pitch), gain = jitter(DITHER.level);
-    return layers.map((L) => !L.dither ? L : {
+    return layers.map((L) => ({
       ...L,
       gain: L.gain * gain,
       f0: L.f0 && L.f0 * pitch,
+      f1: L.f1 && L.f1 * pitch,
       filter: L.filter && [L.filter[0], L.filter[1] * pitch, ...L.filter.slice(2)],
-    });
+    }));
   }
 
   const STALE_AFTER_MS = 400;
@@ -287,7 +295,7 @@ window.SFX = (() => {
       // Taps play instantly; a flutter paired with a tap waits its gap.
       const lag = main && sheet ? PAIR_GAP[sheet] : 0;
       if (main) dithered(SOUNDS[main]).forEach((L) => layer(L, t0));
-      if (sheet) SOUNDS[sheet].forEach((L) => layer(L, t0 + lag));
+      if (sheet) dithered(SOUNDS[sheet]).forEach((L) => layer(L, t0 + lag));
     }, 0);
   }
 

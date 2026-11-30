@@ -146,13 +146,12 @@
       if (el.firstChild.dataset.v !== String(v)) {
         el.firstChild.dataset.v = v;
         el.firstChild.innerHTML = v ? symSVG(v) : "";
-        el.firstChild.classList.remove("fade-out");
+        el.firstChild.classList.remove("fade-out", "write-in");
       }
       const noteEls = el.lastChild.children;
       for (let d = 1; d <= 9; d++) {
         const on = !v && (notes[i] & (1 << (d - 1)));
         noteEls[d - 1].classList.toggle("on", Boolean(on));
-        if (on) noteEls[d - 1].classList.remove("fade-out");
         noteEls[d - 1].classList.toggle("match", Boolean(on) && d === hiVal);
       }
       const r = Math.floor(i / 9) + 1, c = (i % 9) + 1;
@@ -248,31 +247,36 @@
     if (d && d !== S.solution[i]) { S.mistakes++; breakStreak(); }
   }
 
-  // Erased letters and notes collapse like the grid on reset, then clear.
+  // Erased letters collapse like the grid on reset, then clear; written letters open the same way in reverse.
+  function writeIn(i) {
+    const el = cells[i].firstChild;
+    el.classList.remove("fade-out", "write-in");
+    clearTimeout(el.fadeTimer);
+    void el.offsetWidth;
+    el.classList.add("write-in");
+    el.fadeTimer = setTimeout(() => el.classList.remove("write-in"), 300);
+  }
   function fadeOut(el) {
+    el.classList.remove("write-in");
     el.classList.add("fade-out");
     clearTimeout(el.fadeTimer);
     el.fadeTimer = setTimeout(() => {
       el.classList.remove("fade-out");
       if (el.dataset.v === "0") el.innerHTML = "";
-    }, 520);
-  }
-  function fadeNotes(i, mask) {
-    const spans = cells[i].lastChild.children;
-    for (let d = 1; d <= 9; d++) if (mask & (1 << (d - 1))) fadeOut(spans[d - 1]);
+    }, 325);
   }
 
   function clearCell(i) {
-    if (S.values[i]) {
+    const hadValue = Boolean(S.values[i]);
+    if (hadValue) {
       const v = cells[i].firstChild;
       v.dataset.v = "0";
       fadeOut(v);
     }
-    fadeNotes(i, S.notes[i]);
     pushHistory();
     S.values[i] = 0;
     S.notes[i] = 0;
-    sfx("erase");
+    sfx(hadValue ? "eraseVal" : "keyOff");
     afterMove();
   }
 
@@ -298,8 +302,7 @@
     if (notesMode) {
       S.notes[i] ^= 1 << (brush - 1);
       const on = S.notes[i] & (1 << (brush - 1));
-      if (!on) fadeNotes(i, 1 << (brush - 1));
-      sfx(on ? "keyOn" : "erase");
+      sfx(on ? "keyOn" : "keyOff");
     } else {
       S.values[i] = brush;
       S.notes[i] = 0;
@@ -308,6 +311,7 @@
       if (brush !== S.solution[i]) { S.mistakes++; breakStreak(); if (settings.errors) sfx("mistake"); }
     }
     afterMove();
+    if (!notesMode) writeIn(i);
   }
 
   const snapshot = () => ({ v: S.values.slice(), n: S.notes.slice() });
@@ -357,6 +361,7 @@
     void cells[i].offsetWidth;
     cells[i].classList.add("flash");
     afterMove();
+    writeIn(i);
   }
 
   // The solved pulse crossfades a static peak-state copy of the board, so only compositor opacity animates.
@@ -847,7 +852,7 @@
   $("#undo").addEventListener("click", undo);
   $("#hint").addEventListener("click", hint);
   // Drop the hint flash once it plays, so a later copy of the board (the solved glow) doesn't replay it.
-  boardEl.addEventListener("animationend", (e) => { if (e.animationName === "flash") e.target.classList.remove("flash"); });
+  boardEl.addEventListener("animationend", (e) => { if (e.animationName === "hint-glow") e.target.classList.remove("flash"); });
   const toggleNotes = () => {
     if ($("#notes").disabled) return;
     notesMode = !notesMode;
