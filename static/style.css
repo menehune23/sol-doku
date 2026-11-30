@@ -206,7 +206,7 @@ button:focus-visible, .cell:focus-visible { outline: 0.125rem solid var(--accent
   50%, 100% { opacity: 0; transform: none; }
 }
 .board {
-  --box-line: var(--accent);
+  --box-line: color-mix(in srgb, var(--accent) 80%, var(--surface));
   --letter: color-mix(in srgb, var(--accent) 80%, white);
   position: relative;
   display: grid;
@@ -419,7 +419,7 @@ button:focus-visible, .cell:focus-visible { outline: 0.125rem solid var(--accent
 .solved #solved-btn span { font-size: 0.6875rem; }
 /* Full solved glow; app.js builds it up over the solved sound. */
 .board.peak { --pulse: 1; pointer-events: none; }
-.solved .board { --box-line: color-mix(in srgb, var(--accent) calc(100% - 20% * var(--pulse)), white); }
+.solved .board { --box-line: color-mix(in srgb, var(--accent) calc(80% + 20% * var(--pulse)), var(--surface)); }
 .solved .cell.given { color: color-mix(in srgb, var(--letter) calc(100% * var(--pulse)), color-mix(in srgb, var(--text) 83%, var(--surface))); }
 .solved .board {
   box-shadow:
