@@ -27,6 +27,12 @@ window.SFX = (() => {
       CLACK_OFF,
       {"wave":"sine","at":0.004,"dur":0.22,"f0":230,"f1":140,"gain":1.8628,"am":[36,0.55],"attack":0.018},
       {"wave":"triangle","at":0.004,"dur":0.22,"f0":230,"f1":140,"gain":1.2416,"am":[36,0.55],"filter":["lowpass",1200,0.7],"attack":0.018}],
+    // Erasing a letter: Erase's tone stretched over the collapse, with the reset's tick as the line cuts out.
+    eraseVal: [
+      CLACK_OFF,
+      {"wave":"sine","at":0.004,"dur":0.476,"f0":230,"f1":140,"hold":0.16,"gain":1.8628,"am":[36,0.55],"attack":0.018},
+      {"wave":"triangle","at":0.004,"dur":0.476,"f0":230,"f1":140,"hold":0.16,"gain":1.2416,"am":[36,0.55],"filter":["lowpass",1200,0.7],"attack":0.018},
+      {"wave":"noise","at":0.476,"dur":0.006,"gain":0.0464,"filter":["bandpass",1600,1.5],"attack":0.0005}],
     mistake: [
       {"wave":"square","at":0,"dur":0.09,"f0":185,"gain":0.6584,"attack":0.001,"filter":["lowpass",1400,0.7],"am":[60,0.5]},
       {"wave":"square","at":0.11,"dur":0.13,"f0":185,"gain":0.6584,"attack":0.001,"filter":["lowpass",1400,0.7],"am":[60,0.5]}],
@@ -47,7 +53,7 @@ window.SFX = (() => {
   // Key presses clack, then play the tap.
   SOUNDS.keyOn = [CLACK_ON, ...SOUNDS.on.map((l) => ({ ...l, at: l.at + 0.004 }))];
   SOUNDS.keyOff = [CLACK_OFF, ...SOUNDS.off.map((l) => ({ ...l, at: l.at + 0.004 }))];
-  const RANK = { on: 1, off: 1, keyOn: 1, keyOff: 1, open: 1.2, dismiss: 1.2, write: 1.5, hint: 1.5, erase: 1.5, reset: 2.5, mistake: 3, solved: 4 };
+  const RANK = { on: 1, off: 1, keyOn: 1, keyOff: 1, open: 1.2, dismiss: 1.2, write: 1.5, hint: 1.5, erase: 1.5, eraseVal: 1.5, reset: 2.5, mistake: 3, solved: 4 };
   const LANE = { open: "sheet", dismiss: "sheet" };
   const PAIR_GAP = { open: 0, dismiss: 0.2 };
   let ctx = null, out = null, noise = null;

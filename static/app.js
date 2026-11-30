@@ -263,7 +263,8 @@
   }
 
   function clearCell(i) {
-    if (S.values[i]) {
+    const hadValue = Boolean(S.values[i]);
+    if (hadValue) {
       const v = cells[i].firstChild;
       v.dataset.v = "0";
       fadeOut(v);
@@ -272,7 +273,7 @@
     pushHistory();
     S.values[i] = 0;
     S.notes[i] = 0;
-    sfx("erase");
+    sfx(hadValue ? "eraseVal" : "erase");
     afterMove();
   }
 
