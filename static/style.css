@@ -51,7 +51,14 @@ html {
   --scale-max: 1.625;
   --fit-h: 100svh;
   --fill-h: 100dvh;
-  background-color: var(--bg);
+  /* iOS fills the Home Screen indicator strip with the page's flat background color, so that color is the textured background's average. */
+  background-color: #171717;
+  background-image:
+    radial-gradient(120% 60% at 50% -10%, rgba(var(--accent-rgb), 0.12), transparent 60%),
+    url("noise.png"),
+    linear-gradient(var(--bg), var(--bg));
+  background-size: auto, 160px, auto;
+  background-attachment: fixed;
   touch-action: manipulation;
   font-size: clamp(16px, min(100vw / (var(--app-w) + 2 * var(--app-pad)), var(--fit-h) / var(--app-h)), 16px * var(--scale-max));
 }
@@ -63,12 +70,6 @@ body {
   min-height: var(--fill-h);
   font-family: var(--font);
   color: var(--text);
-  background-color: var(--bg);
-  background-image:
-    radial-gradient(120% 60% at 50% -10%, rgba(var(--accent-rgb), 0.12), transparent 60%),
-    url("noise.png");
-  background-size: auto, 160px;
-  background-attachment: fixed;
   -webkit-tap-highlight-color: transparent;
   -webkit-font-smoothing: antialiased;
 }
