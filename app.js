@@ -424,24 +424,18 @@
     render();
   }
 
-  // A held glow that flickers like a neon tube: fine jitter over slow random swells, looped.
+  // A slow pulse between the normal board, where added and starting letters differ, and the uniform bright peak.
   let btnFlicker = null;
   function flicker(peak, at = performance.now()) {
-    const n = 72, swells = Array.from({ length: 8 }, Math.random);
-    swells[7] = swells[0];
-    const levels = Array.from({ length: n }, (_, i) => {
-      const x = (i / n) * 7, k = Math.floor(x), f = x - k, e = f * f * (3 - 2 * f);
-      return 0.6 * (swells[k] + (swells[k + 1] - swells[k]) * e) + 0.4 * Math.random();
-    });
     btnFlicker?.cancel();
     peak.getAnimations().forEach((a) => a.cancel());
-    const op = levels.map((l) => 1 - 0.16 * (1 - l));
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return op[0];
-    const frames = [...op, op[0]].map((opacity) => ({ opacity }));
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return 1;
+    const frames = (low) => [1, low, 1].map((opacity) => ({ opacity, easing: "ease-in-out" }));
+    const o = { duration: 5000, iterations: Infinity };
     const loop = (anim) => { anim.startTime = at; return anim; };
-    loop(peak.animate(frames, { duration: 6000, iterations: Infinity }));
-    btnFlicker = loop($("#solved-btn").animate(frames, { duration: 6000, iterations: Infinity, pseudoElement: "::after" }));
-    return op[0];
+    loop(peak.animate(frames(0), o));
+    btnFlicker = loop($("#solved-btn").animate(frames(0.4), { ...o, pseudoElement: "::after" }));
+    return 1;
   }
 
 
