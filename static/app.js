@@ -41,9 +41,9 @@
   const levelName = (id) => (LEVELS.find((l) => l[0] === id) || LEVELS[1])[1];
 
   let S = null;
-  let selected = -1;
   let notesMode = false;
-  let previewKey = 0;
+  let brush = 0;
+  let eraser = false;
   const DEFAULT_LEVEL = "easy";
   let pendingLevel = DEFAULT_LEVEL;
   const settings = { timer: true, errors: true, hints: true, sol: true, autoNotes: false, sound: true, volume: 100, volumeTuned: 100 };
@@ -102,14 +102,8 @@
     k.type = "button";
     k.innerHTML = `<b>${symSVG(d)}</b>`;
     k.setAttribute("aria-label", `Enter ${SYM[d]}`);
-    // Keys act on press, so a held key never drops its pressed look between release and click.
-    k.addEventListener("pointerdown", (e) => {
-      if (e.button !== 0) return;
-      keyTap(d);
-      clearTimeout(longPress);
-      longPress = setTimeout(() => holdKey(d), LONG_PRESS_MS);
-    });
-    ["pointerup", "pointercancel", "pointerleave"].forEach((t) => k.addEventListener(t, () => clearTimeout(longPress)));
+    // Keys act on press, so the brush key never drops its solid look between release and click.
+    k.addEventListener("pointerdown", (e) => { if (e.button === 0) keyTap(d); });
     k.addEventListener("click", (e) => { if (e.detail === 0) keyTap(d); });
     padEl.appendChild(k);
     keys.push(k);
@@ -131,17 +125,13 @@
     if (!Array.isArray(S.sym) || S.sym.length !== 10 || S.sym.slice(1).some((s) => !window.SOL.glyphs[s])) S.sym = SYM;
     if (paintedSym !== S.sym) paintSymbols();
     const { puzzle, solution, values, notes } = S;
-    const selVal = selected >= 0 ? values[selected] : 0;
-    if (selected >= 0 && values[selected]) previewKey = values[selected];
-    const hiVal = selVal || previewKey;
+    const hiVal = brush;
     for (let i = 0; i < 81; i++) {
       const el = cells[i], v = values[i];
       const given = fixed(i);
       el.classList.toggle("given", given);
-      el.classList.toggle("wrong", settings.errors && !given && v !== 0 && v !== solution[i] && i !== S.pending);
+      el.classList.toggle("wrong", settings.errors && !given && v !== 0 && v !== solution[i]);
       el.classList.toggle("hint", given && !puzzle[i]);
-      el.classList.toggle("sel", i === selected);
-      el.classList.toggle("pending", i === S.pending);
       el.classList.toggle("noted", !v && Boolean(notes[i]));
       el.classList.toggle("same", hiVal !== 0 && v === hiVal);
       if (el.firstChild.dataset.v !== String(v)) {
@@ -158,7 +148,7 @@
       el.setAttribute("aria-label", `Row ${r}, column ${c}, ${v ? SYM[v] : "empty"}${given ? ", given" : ""}`);
     }
     const counts = Array(10).fill(0);
-    for (let i = 0; i < 81; i++) if (values[i] && i !== S.pending && (!settings.errors || values[i] === solution[i])) counts[values[i]]++;
+    for (let i = 0; i < 81; i++) if (values[i] && (!settings.errors || values[i] === solution[i])) counts[values[i]]++;
     keys.forEach((k, idx) => {
       const left = 9 - counts[idx + 1];
       k.classList.toggle("complete", left === 0);
@@ -192,23 +182,13 @@
     }
     $("#hint").hidden = !settings.hints;
     padEl.classList.toggle("notes-on", notesMode);
-    const sel = selected >= 0 ? selected : null;
-    const givenSel = sel !== null && fixed(sel);
-    const filledSel = sel !== null && values[sel] !== 0;
-    const locked = !S.done && !notesMode && givenSel;
-    const clearNotes = sel !== null && !givenSel && !filledSel && Boolean(notes[sel]);
-    const showClear = notesMode || (clearNotes && !S.done);
-    $("#erase").disabled = S.done || !(clearNotes || (!notesMode && filledSel && !givenSel));
-    $("#erase").classList.toggle("clear-notes", showClear);
-    $("#erase span").textContent = showClear ? "Clear notes" : "Delete";
+    $("#erase").disabled = S.done;
+    $("#erase").setAttribute("aria-pressed", String(eraser && !S.done));
     $("#notes").disabled = S.done;
-    const keyHi = hiVal;
     keys.forEach((k, idx) => {
-      k.classList.toggle("locked", locked);
-      const on = sel !== null && (values[sel] ? values[sel] === idx + 1 : notesMode && Boolean(notes[sel] & (1 << idx)));
+      const on = brush === idx + 1;
       k.classList.toggle("preview", on);
-      k.classList.toggle("held", keyHi === idx + 1);
-      k.setAttribute("aria-pressed", String(on || keyHi === idx + 1));
+      k.setAttribute("aria-pressed", String(on));
       k.setAttribute("aria-label", `${notesMode ? "Note" : "Enter"} ${SYM[idx + 1]}`);
     });
     renderTime();
@@ -218,99 +198,80 @@
     if (S) $("#stat-time").textContent = fmt(S.elapsed);
   }
 
-  // Keys edit the selected cell; with no cell selected they only highlight matches.
-  // A held letter keeps its matches lit; in values mode it also paints empty cells.
+  // One brush at a time, a letter or the eraser, paints cells: values, or notes in Notes mode.
+  // Tapping a filled cell picks up its letter as the brush, and the brush's matches stay lit.
   // Hinted cells count as starting cells while they keep the hinted letter.
   const fixed = (i) => Boolean(S.puzzle[i]) || (S.hinted.includes(i) && S.values[i] === S.solution[i]);
 
-  const LONG_PRESS_MS = 450;
-  let longPress = 0;
-  // A long press holds its letter whatever the tap did; a selected cell with another letter would override the hold, so it lets go.
-  function holdKey(d) {
-    if (!S || S.done || previewKey === d) return;
-    if (selected >= 0 && S.values[selected] && S.values[selected] !== d) { commit(); selected = -1; }
-    previewKey = d;
-    sfx("keyOn");
-    render();
-  }
-
   function keyTap(d) {
-    if (S && !S.done && selected >= 0 && fixed(selected)) return;
-    if (S && !S.done && selected >= 0 && !(notesMode && S.values[selected])) {
-      if (previewKey && !notesMode) previewKey = d;
-      input(d);
-      return;
-    }
-    commit();
-    selected = -1;
-    previewKey = previewKey === d ? 0 : d;
-    sfx(previewKey ? "keyOn" : "keyOff");
+    if (!S || S.done) return;
+    eraser = false;
+    brush = brush === d ? 0 : d;
+    sfx(brush ? "keyOn" : "keyOff");
     render();
   }
 
-  // A placed letter stays pending, free to change, until its cell loses selection.
+  function toggleEraser() {
+    if (!S || S.done) return;
+    eraser = !eraser;
+    brush = 0;
+    sfx(eraser ? "on" : "off");
+    render();
+  }
+
+  function drop() {
+    if (!brush && !eraser) return;
+    brush = 0;
+    eraser = false;
+    sfx("off");
+    render();
+  }
+
+  // Older saves can hold a letter still pending from when cells could be selected; count it as placed.
   function commit() {
     const i = S ? S.pending : -1;
+    delete S.pending;
+    delete S.pendingBase;
     if (i == null || i < 0) return;
-    S.pending = -1;
     const d = S.values[i];
-    if (d && d !== S.solution[i]) { S.mistakes++; breakStreak(); if (settings.errors) sfx("mistake"); }
-    afterMove();
+    if (d && d !== S.solution[i]) { S.mistakes++; breakStreak(); }
   }
 
-  function deselect() {
-    commit();
-    if (selected < 0 && !previewKey) return;
-    sfx("off");
-    previewKey = 0;
-    selected = -1;
-    render();
-  }
-
-  let lastTap = { i: -1, t: 0 };
   function tapCell(i) {
-    const now = performance.now();
-    const empty = S && !S.done && !S.puzzle[i] && !S.values[i];
-    // Double-tapping an empty cell turns Notes on.
-    if (empty && lastTap.i === i && now - lastTap.t < 350) {
-      lastTap.i = -1;
-      if (selected !== i) select(i);
-      notesMode = true;
-      $("#notes").setAttribute("aria-pressed", "true");
+    if (!S || S.done) return;
+    const v = S.values[i];
+    if (v) {
+      if (eraser && !fixed(i)) { pushHistory(); S.values[i] = 0; sfx("erase"); afterMove(); return; }
+      if (eraser || brush === v) { sfx("off"); return; }
+      brush = v;
+      sfx("keyOn");
       render();
       return;
     }
-    // Notes mode keeps filled cells out of reach.
-    if (S && !S.done && notesMode && !empty) {
-      sfx("off");
+    if (eraser) {
+      if (!S.notes[i]) { sfx("off"); return; }
+      pushHistory();
+      S.notes[i] = 0;
+      sfx("erase");
+      afterMove();
       return;
     }
-    lastTap = { i, t: now };
-    // Filled cells pick values mode; with no held letter, empty cells with notes turn Notes on.
-    if (S && !S.done && (!previewKey || !empty)) {
-      notesMode = Boolean(empty && (notesMode || S.notes[i]));
-      $("#notes").setAttribute("aria-pressed", String(notesMode));
+    if (!brush) { sfx("off"); return; }
+    pushHistory();
+    if (notesMode) {
+      S.notes[i] ^= 1 << (brush - 1);
+      sfx(S.notes[i] & (1 << (brush - 1)) ? "keyOn" : "erase");
+    } else {
+      S.values[i] = brush;
+      S.notes[i] = 0;
+      clearPeerNotes(i, brush);
+      sfx("write");
+      if (brush !== S.solution[i]) { S.mistakes++; breakStreak(); if (settings.errors) sfx("mistake"); }
     }
-    if (S && !S.done && !empty) previewKey = S.values[i] || S.puzzle[i];
-    // A held letter paints empty cells: values, or notes in notes mode.
-    if (empty && previewKey) {
-      const d = previewKey;
-      select(i);
-      input(d);
-      lastTap = { i: -1, t: 0 };
-      return;
-    }
-    if (selected === i) deselect(); else select(i);
+    afterMove();
   }
 
-  function select(i) {
-    const same = selected === i;
-    if (!same) { commit(); sfx("on"); }
-    selected = i;
-    render();
-  }
-
-  const snapshot = () => ({ v: S.values.slice(), n: S.notes.slice(), p: S.pending, b: S.pending >= 0 ? S.pendingBase : null });
+  const snapshot = () => ({ v: S.values.slice(), n: S.notes.slice() });
   function pushHistory() {
     S.history.push(snapshot());
     if (S.history.length > 300) S.history.shift();
@@ -322,89 +283,27 @@
     for (const p of Sudoku.PEERS[i]) S.notes[p] &= b;
   }
 
-  function input(d) {
-    if (!S || S.done || selected < 0) return;
-    const i = selected;
-    if (fixed(i)) return;
-    if (notesMode) {
-      if (S.values[i]) return;
-      pushHistory();
-      S.notes[i] ^= 1 << (d - 1);
-      sfx(S.notes[i] & (1 << (d - 1)) ? "keyOn" : "erase");
-    } else {
-      if (S.values[i] === d) return;
-      // Each change to a pending letter is its own undo step; notes are recomputed from before the cell went pending.
-      pushHistory();
-      if (S.pending === i) S.notes = S.pendingBase.slice();
-      else S.pendingBase = S.notes.slice();
-      S.values[i] = d;
-      S.notes[i] = 0;
-      clearPeerNotes(i, d);
-      S.pending = i;
-      sfx("write");
-      if (S.values.every((v, k) => v === S.solution[k])) { commit(); return; }
-    }
-    afterMove();
-  }
-
-  function erase() {
-    if (!S || S.done || selected < 0 || fixed(selected)) return;
-    if (!S.values[selected] && !S.notes[selected]) return;
-    if (notesMode && S.values[selected]) return;
-    sfx("erase");
-    // Deleting a pending letter clears the cell and brings back the notes it removed.
-    if (S.pending === selected) {
-      pushHistory();
-      S.notes = S.pendingBase.slice();
-      S.values[selected] = 0;
-      S.pending = -1;
-      afterMove();
-      return;
-    }
-    pushHistory();
-    if (S.values[selected]) S.values[selected] = 0;
-    else S.notes[selected] = 0;
-    afterMove();
-  }
-
   function undo() {
     if (!S || S.done || !S.history.length) return;
     const h = S.history.pop();
-    S.pending = h.p ?? -1;
-    if (h.b) S.pendingBase = h.b;
-    // Select the undone cell: the one whose value changed, else the one whose notes changed.
-    let c = h.v.findIndex((v, i) => v !== S.values[i]);
-    const notesOnly = c < 0;
-    if (notesOnly) c = h.n.findIndex((n, i) => n !== S.notes[i]);
     S.values = h.v;
     S.notes = h.n;
-    if (c >= 0) {
-      selected = c;
-      if (S.values[c]) previewKey = S.values[c];
-      notesMode = notesOnly || Boolean(!S.values[c] && S.notes[c]);
-      $("#notes").setAttribute("aria-pressed", String(notesMode));
-    }
     sfx("erase");
     afterMove();
   }
 
   function hint() {
     if (!S || S.done) return;
-    // A wrong letter still pending in the selected cell is replaced by the hint, not counted as an error.
-    if (S.pending === selected && S.values[selected] !== S.solution[selected]) S.pending = -1;
-    commit();
-    if (S.done) return;
-    let i = selected;
-    if (i < 0 || S.puzzle[i] || S.values[i] === S.solution[i]) {
-      const open = [];
-      for (let k = 0; k < 81; k++) if (S.values[k] !== S.solution[k]) open.push(k);
-      if (!open.length) return;
-      // Prefer the most constrained open cell so the hint is a useful foothold.
-      const score = (k) => Sudoku.PEERS[k].filter((p) => S.values[p] && S.values[p] === S.solution[p]).length;
-      const max = Math.max(...open.map(score));
-      const top = open.filter((k) => score(k) === max);
-      i = top[Math.floor(Math.random() * top.length)];
-    }
+    const open = [];
+    for (let k = 0; k < 81; k++) if (S.values[k] !== S.solution[k]) open.push(k);
+    if (!open.length) return;
+    // A brush asks for one of its own letters when any are left; otherwise the most constrained open cell is a useful foothold.
+    const mine = open.filter((k) => S.solution[k] === brush);
+    const pool = mine.length ? mine : open;
+    const score = (k) => Sudoku.PEERS[k].filter((p) => S.values[p] && S.values[p] === S.solution[p]).length;
+    const max = Math.max(...pool.map(score));
+    const top = pool.filter((k) => score(k) === max);
+    const i = top[Math.floor(Math.random() * top.length)];
     pushHistory();
     S.values[i] = S.solution[i];
     S.notes[i] = 0;
@@ -413,10 +312,8 @@
     breakStreak();
     sfx("hint");
     if (!S.hinted.includes(i)) S.hinted.push(i);
-    selected = i;
-    previewKey = S.solution[i];
-    notesMode = false;
-    $("#notes").setAttribute("aria-pressed", "false");
+    brush = S.solution[i];
+    eraser = false;
     cells[i].classList.remove("flash");
     void cells[i].offsetWidth;
     cells[i].classList.add("flash");
@@ -629,12 +526,11 @@
     requestAnimationFrame(tick);
   }
 
-  // Reset and New game start from a clean slate: no selection, held key, or Notes mode.
+  // Reset and New game start from a clean slate: no brush, eraser, or Notes mode.
   function clearUi() {
-    selected = -1;
-    previewKey = 0;
+    brush = 0;
+    eraser = false;
     notesMode = false;
-    lastTap = { i: -1, t: 0 };
     $("#notes").setAttribute("aria-pressed", "false");
   }
 
@@ -821,7 +717,6 @@
       hints: 0,
       elapsed: 0,
       done: false,
-      pending: -1,
     });
     clearUi();
     save();
@@ -911,20 +806,14 @@
 
   // Tools
   $("#undo").addEventListener("click", undo);
-  $("#erase").addEventListener("click", erase);
+  $("#erase").addEventListener("click", toggleEraser);
   $("#hint").addEventListener("click", hint);
   // Drop the hint flash once it plays, so a later copy of the board (the solved glow) doesn't replay it.
   boardEl.addEventListener("animationend", (e) => { if (e.animationName === "flash") e.target.classList.remove("flash"); });
   const toggleNotes = () => {
     if ($("#notes").disabled) return;
-    commit();
     notesMode = !notesMode;
     sfx(notesMode ? "on" : "off");
-    const filled = selected >= 0 ? S.values[selected] || S.puzzle[selected] : 0;
-    if (notesMode && filled) {
-      previewKey = filled;
-      selected = -1;
-    }
     $("#notes").setAttribute("aria-pressed", String(notesMode));
     render();
   };
@@ -935,32 +824,22 @@
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") { e.preventDefault(); undo(); return; }
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     if (/^[1-9]$/.test(e.key)) { keyTap(Number(e.key)); return; }
-    if (e.key === "Escape") { deselect(); return; }
-    if (["Backspace", "Delete", "0"].includes(e.key)) { erase(); return; }
+    if (e.key === "Escape") { drop(); return; }
+    if (["Backspace", "Delete", "0"].includes(e.key)) { toggleEraser(); return; }
     if (e.key.toLowerCase() === "n") { toggleNotes(); return; }
     if (e.key.toLowerCase() === "h") { if (settings.hints) hint(); return; }
-    const moves = { ArrowUp: -9, ArrowDown: 9, ArrowLeft: -1, ArrowRight: 1 };
-    if (moves[e.key] !== undefined) {
-      e.preventDefault();
-      if (selected < 0) { select(40); return; }
-      const r = Math.floor(selected / 9), c = selected % 9;
-      const nr = (r + (e.key === "ArrowUp" ? -1 : e.key === "ArrowDown" ? 1 : 0) + 9) % 9;
-      const nc = (c + (e.key === "ArrowLeft" ? -1 : e.key === "ArrowRight" ? 1 : 0) + 9) % 9;
-      select(nr * 9 + nc);
-    }
   });
 
   document.addEventListener("click", (e) => {
     if (document.querySelector("dialog[open]")) return;
     if (e.target.closest("button, a, input, label, dialog, #board, #pad")) return;
-    deselect();
+    drop();
   });
 
   // Boot
   const saved = store.get(KEY, null);
   if (saved && Array.isArray(saved.puzzle) && saved.puzzle.length === 81) {
     S = { hinted: [], history: [], hints: 0, mistakes: 0, ...saved };
-    if (!S.pendingBase) S.pendingBase = S.notes.slice();
     S.values.forEach((v, i) => { if (v || S.puzzle[i]) S.notes[i] = 0; });
     if (S.done && S.prevBest === undefined) {
       const best = store.get(BEST_KEY, {})[S.level];
