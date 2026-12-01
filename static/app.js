@@ -945,9 +945,9 @@
     if (el.id === "hint") return S && !S.done && S.values.some((v, k) => v !== S.solution[k]) ? ["hint"] : [];
     if (el.matches("label")) { const c = el.querySelector("input"); return c.disabled ? [] : [c.checked ? "off" : "on"]; }
     if (el.matches("#start, #do-reset")) return ["on"];
-    if (el.matches("[data-close]")) return ["off", "dismiss"];
-    if (el.id === "win-new") return ["on", "dismiss"];
-    if (el.matches(".icon-btn, #solved-btn")) return S || el.id !== "open-reset" ? ["on", "open"] : ["on"];
+    // Buttons only click on press; a dialog plays its open or close sound as it actually opens or closes, on release.
+    if (el.matches("[data-close]")) return ["off"];
+    if (el.matches("#win-new, .icon-btn, #solved-btn")) return ["on"];
     return open ? ["on"] : [];
   }
   let clearPaid = 0;
