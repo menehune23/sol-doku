@@ -18,14 +18,14 @@ window.SFX = (() => {
     off: [
       {"wave":"noise","at":0,"dur":0.008,"gain":0.5486,"filter":["bandpass",800,3],"attack":0.0005},
       {"wave":"sine","at":0,"dur":0.02,"f0":225,"gain":0.2057,"attack":0.001}],
-    // Adding notes: a short, soft bleep that lifts slightly.
+    // Adding notes: a short digital bleep, a softened square wave that steps up.
     noteWrite: [
-      {"wave":"sine","at":0,"dur":0.06,"hold":0.015,"f0":550,"f1":625,"gain":0.0565,"attack":0.004},
-      {"wave":"triangle","at":0,"dur":0.04,"f0":550,"f1":625,"gain":0.0113,"attack":0.004}],
+      {"wave":"square","at":0,"dur":0.028,"hold":0.02,"f0":550,"gain":0.04,"attack":0.002,"filter":["lowpass",3000,0.7]},
+      {"wave":"square","at":0.025,"dur":0.04,"hold":0.012,"f0":625,"gain":0.04,"attack":0.002,"filter":["lowpass",3000,0.7]}],
     // Removing notes: the same bleep an octave lower, like the other downs.
     noteDelete: [
-      {"wave":"sine","at":0,"dur":0.06,"hold":0.015,"f0":275,"f1":312.5,"gain":0.068,"attack":0.004},
-      {"wave":"triangle","at":0,"dur":0.04,"f0":275,"f1":312.5,"gain":0.0136,"attack":0.004}],
+      {"wave":"square","at":0,"dur":0.028,"hold":0.02,"f0":275,"gain":0.048,"attack":0.002,"filter":["lowpass",3000,0.7]},
+      {"wave":"square","at":0.025,"dur":0.04,"hold":0.012,"f0":312.5,"gain":0.048,"attack":0.002,"filter":["lowpass",3000,0.7]}],
     // Dialog dismissal: a low, muffled falling tone with a gentle throb.
     // Dialog open is dismissal played backwards: a low, muffled tone that swells as it rises.
     open: [
