@@ -4,11 +4,18 @@ window.SFX = (() => {
   const CLACK_ON = {"wave":"noise","at":0,"dur":0.014,"gain":0.48,"filter":["bandpass",2000,4],"attack":0.0005};
   const CLACK_OFF = {"wave":"noise","at":0,"dur":0.016,"gain":1.08,"filter":["bandpass",1000,4],"attack":0.0005};
   const SOUNDS = {
-    // Taps on buttons and the keypad: a tiny muted click with a faint low body, lower for off.
+    // Taps on buttons: a tiny muted click with a faint low body, lower for off.
     on: [
+      {"wave":"noise","at":0,"dur":0.008,"gain":0.4696,"filter":["bandpass",1600,3],"attack":0.0005},
+      {"wave":"sine","at":0,"dur":0.02,"f0":450,"gain":0.1761,"attack":0.001}],
+    off: [
+      {"wave":"noise","at":0,"dur":0.008,"gain":0.5486,"filter":["bandpass",800,3],"attack":0.0005},
+      {"wave":"sine","at":0,"dur":0.02,"f0":225,"gain":0.2057,"attack":0.001}],
+    // Adding and removing notes, and the tap inside key clacks: a brighter version of the button taps.
+    noteWrite: [
       {"wave":"noise","at":0,"dur":0.008,"gain":0.4696,"filter":["bandpass",2500,3],"attack":0.0005},
       {"wave":"sine","at":0,"dur":0.02,"f0":600,"gain":0.1761,"attack":0.001}],
-    off: [
+    noteDelete: [
       {"wave":"noise","at":0,"dur":0.008,"gain":0.5486,"filter":["bandpass",1250,3],"attack":0.0005},
       {"wave":"sine","at":0,"dur":0.02,"f0":300,"gain":0.2057,"attack":0.001}],
     // Dialog dismissal: a low, muffled falling tone with a gentle throb.
@@ -51,9 +58,9 @@ window.SFX = (() => {
   SOUNDS.hint = SOUNDS.write.filter((l) => l !== CLACK_ON);
   // When several sounds fire from one action, only the most important plays.
   // Key presses clack, then play the tap.
-  SOUNDS.keyOn = [CLACK_ON, ...SOUNDS.on.map((l) => ({ ...l, at: l.at + 0.004 }))];
-  SOUNDS.keyOff = [CLACK_OFF, ...SOUNDS.off.map((l) => ({ ...l, at: l.at + 0.004 }))];
-  const RANK = { on: 1, off: 1, keyOn: 1, keyOff: 1, open: 1.2, dismiss: 1.2, write: 1.5, hint: 1.5, erase: 1.5, eraseVal: 1.5, reset: 2.5, mistake: 3, solved: 4 };
+  SOUNDS.keyOn = [CLACK_ON, ...SOUNDS.noteWrite.map((l) => ({ ...l, at: l.at + 0.004 }))];
+  SOUNDS.keyOff = [CLACK_OFF, ...SOUNDS.noteDelete.map((l) => ({ ...l, at: l.at + 0.004 }))];
+  const RANK = { on: 1, off: 1, noteWrite: 1, noteDelete: 1, keyOn: 1, keyOff: 1, open: 1.2, dismiss: 1.2, write: 1.5, hint: 1.5, erase: 1.5, eraseVal: 1.5, reset: 2.5, mistake: 3, solved: 4 };
   const LANE = { open: "sheet", dismiss: "sheet" };
   const PAIR_GAP = { open: 0, dismiss: 0.2 };
   let ctx = null, out = null, noise = null;

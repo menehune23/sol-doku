@@ -117,8 +117,8 @@
   eraseKey.className = "key";
   eraseKey.type = "button";
   eraseKey.id = "erase";
-  // An X in cell corners, cropped to fill the key's symbol box.
-  eraseKey.innerHTML = `<b><svg viewBox="3 3 18 18" fill="none" stroke="currentColor" stroke-width="1.56" stroke-linecap="square"><path d="M4 8V4H8M16 4H20V8M20 16V20H16M8 20H4V16M9 9L15 15M15 9L9 15"/></svg></b>`;
+  // An eraser, cropped to the icon so it matches the letters' width.
+  eraseKey.innerHTML = `<b><svg viewBox="0.65 2.15 22.7 22.7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"><path d="M8 21L3 16L13 6L20 13L12 21Z"/><path d="M7 12L14 19M12 21H21"/></svg></b>`;
   eraseKey.setAttribute("aria-label", "Delete");
   eraseKey.addEventListener("click", toggleEraser);
   padEl.appendChild(eraseKey);
@@ -197,6 +197,10 @@
     }
     $("#hint").hidden = !settings.hints;
     padEl.classList.toggle("notes-on", notesMode);
+    // The eraser is off while there's nothing it could clear in this mode.
+    const erasable = canErase();
+    if (eraser && !erasable) { eraser = false; save(); }
+    eraseKey.disabled = !erasable;
     eraseKey.classList.toggle("preview", eraser);
     eraseKey.setAttribute("aria-pressed", String(eraser));
     $("#notes").disabled = S.done;
@@ -228,8 +232,14 @@
     render();
   }
 
+  // Letters you wrote, and notes in Notes mode, are what the eraser clears.
+  function canErase() {
+    if (!S || S.done) return false;
+    return S.values.some((v, i) => (v ? !fixed(i) : notesMode && S.notes[i]));
+  }
+
   function toggleEraser() {
-    if (!S) return;
+    if (!S || (!eraser && !canErase())) return;
     eraser = !eraser;
     brush = 0;
     sfx(eraser ? "keyOn" : "keyOff");
@@ -290,7 +300,7 @@
     pushHistory();
     S.values[i] = 0;
     S.notes[i] = 0;
-    sfx(hadValue ? "eraseVal" : "keyOff");
+    sfx(hadValue ? "eraseVal" : "noteDelete");
     afterMove();
   }
 
@@ -300,11 +310,11 @@
     const v = S.values[i];
     if (S.done) return v && brush !== v ? ["keyOn"] : [];
     const own = v && !fixed(i);
-    if (eraser) return own ? ["eraseVal"] : !v && S.notes[i] && notesMode ? ["keyOff"] : ["off"];
+    if (eraser) return [own ? "eraseVal" : !v && S.notes[i] && notesMode ? "noteDelete" : "off"];
     if (own && brush === v && !notesMode) return ["eraseVal"];
     if (v) return [brush === v ? "off" : "keyOn"];
     if (!brush) return ["off"];
-    if (notesMode) return [S.notes[i] & (1 << (brush - 1)) ? "keyOff" : "keyOn"];
+    if (notesMode) return [S.notes[i] & (1 << (brush - 1)) ? "noteDelete" : "noteWrite"];
     return brush !== S.solution[i] && settings.errors ? ["write", "mistake"] : ["write"];
   }
 
@@ -336,7 +346,7 @@
     if (notesMode) {
       S.notes[i] ^= 1 << (brush - 1);
       const on = S.notes[i] & (1 << (brush - 1));
-      sfx(on ? "keyOn" : "keyOff");
+      sfx(on ? "noteWrite" : "noteDelete");
     } else {
       S.values[i] = brush;
       S.notes[i] = 0;
@@ -988,7 +998,7 @@
     // Debounce: a second press on the same control right after its release is contact bounce, not a tap.
     if (pressed && lastAct.el === pressed && performance.now() - lastAct.at < BOUNCE_MS) { acted = { el: pressed, until: performance.now() + 700 }; pressed = null; return; }
     t.closest("button, label.toggle")?.classList.add("pressing");
-    const hold = t.closest(".key, #notes:not(:disabled)");
+    const hold = t.closest(".key:not(:disabled), #notes:not(:disabled)");
     if (hold) { hold.classList.toggle("was-on", hold.getAttribute("aria-pressed") === "true"); hold.classList.add("held"); heldAt = performance.now(); }
     const body = e.pointerType === "touch" && t.closest(".sheet-body");
     if (body && body.scrollHeight > body.clientHeight + 1) return;
