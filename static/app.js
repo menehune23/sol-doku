@@ -142,11 +142,10 @@
     const hiVal = brush;
     for (let i = 0; i < 81; i++) {
       const el = cells[i], v = values[i];
-      // Hinted cells stay locked but look like written ones; only starting cells look given.
-      const given = Boolean(puzzle[i]);
+      const given = fixed(i);
       el.classList.toggle("given", given);
-      el.classList.toggle("wrong", settings.errors && !fixed(i) && v !== 0 && v !== solution[i]);
-      el.classList.toggle("hint", fixed(i) && !given);
+      el.classList.toggle("wrong", settings.errors && !given && v !== 0 && v !== solution[i]);
+      el.classList.toggle("hint", given && !puzzle[i]);
       el.classList.toggle("noted", !v && Boolean(notes[i]));
       el.classList.toggle("same", hiVal !== 0 && v === hiVal);
       if (el.firstChild.dataset.v !== String(v)) {
