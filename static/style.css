@@ -548,8 +548,11 @@ dialog.sheet {
 }
 dialog.sheet::backdrop { background: rgba(0, 0, 0, 0.6); }
 #sparks { position: fixed; inset: 0; width: 100vw; height: 100vh; margin: 0; padding: 0; border: 0; background: none; pointer-events: none; overflow: visible; }
+/* Sheets open the way they close: sliding their full height, as the scrim fades. */
 dialog.sheet[open] { animation: rise 0.22s ease-out; }
-@keyframes rise { from { transform: translateY(1.5rem); opacity: 0; } }
+@keyframes rise { from { transform: translateY(100%); } }
+dialog.sheet[open]::backdrop { animation: scrim-in 0.22s ease-out; }
+@keyframes scrim-in { from { opacity: 0; } }
 .grabber { position: relative; width: 2.25rem; height: 0.3125rem; margin: 0 auto 0.875rem; background: var(--border); cursor: grab; touch-action: none; }
 .grabber::before { content: ""; position: absolute; inset: -0.75rem -3.75rem; }
 .sheet-head {
