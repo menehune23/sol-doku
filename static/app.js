@@ -932,10 +932,10 @@
 
   // A press plays the sound its release will make, and the release then acts in silence, so sounds are never late.
   // While held, keys and Notes show an in-between look and only switch on release.
-  // Exceptions: Start and Reset click on press but keep the reset sound with the power cycle; touches inside a sheet that scrolls stay silent until release, since a press there may start a scroll.
+  // Exceptions: Start and Reset click on press but keep the reset sound with the power cycle; touches inside a sheet that scrolls stay silent until release, since a press there may start a scroll. Tapping outside a sheet plays its dismiss sound on release, as it closes.
   function pressSounds(t, open) {
     const el = t.closest("button, label.toggle");
-    if (!el) return t === open ? ["dismiss"] : [];
+    if (!el) return [];
     if (el.disabled) return [];
     if (el.id === "erase") return S ? [eraser ? "keyOff" : "keyOn"] : [];
     if (el.matches(".key")) return S ? [brush === keys.indexOf(el) + 1 ? "keyOff" : "keyOn"] : [];
