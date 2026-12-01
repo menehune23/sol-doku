@@ -21,11 +21,9 @@ window.SFX = (() => {
     // Adding notes: a pencil's soft, rounded stroke.
     noteWrite: [
       {"wave":"noise","at":0,"dur":0.09,"hold":0.025,"gain":0.28,"filter":["lowpass",2400,0.7,1600],"am":[80,0.35],"attack":0.025}],
-    // Removing notes: a tiny sea lion bark, a hoarse, nasal honk that jumps up in pitch, then drops.
+    // Removing notes: the pencil stroke an octave lower, like the other downs.
     noteDelete: [
-      {"wave":"saw","at":0,"dur":0.045,"hold":0.02,"f0":260,"f1":380,"gain":0.3,"attack":0.01,"am":[70,0.45],"filter":["bandpass",900,2]},
-      {"wave":"saw","at":0.03,"dur":0.13,"hold":0.03,"f0":380,"f1":210,"gain":0.3,"attack":0.015,"am":[70,0.45],"filter":["bandpass",1000,2,700]},
-      {"wave":"noise","at":0,"dur":0.14,"hold":0.03,"gain":0.08,"attack":0.01,"am":[70,0.6],"filter":["bandpass",1600,1.5,1000]}],
+      {"wave":"noise","at":0,"dur":0.09,"hold":0.025,"gain":0.434,"filter":["lowpass",1200,0.7,800],"am":[80,0.35],"attack":0.025}],
     // Dialog dismissal: a low, muffled falling tone with a gentle throb.
     // Dialog open is dismissal played backwards: a low, muffled tone that swells as it rises.
     open: [
