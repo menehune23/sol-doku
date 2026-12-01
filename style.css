@@ -549,9 +549,9 @@ dialog.sheet {
 dialog.sheet::backdrop { background: rgba(0, 0, 0, 0.6); }
 #sparks { position: fixed; inset: 0; width: 100vw; height: 100vh; margin: 0; padding: 0; border: 0; background: none; pointer-events: none; overflow: visible; }
 /* Sheets open the way they close: sliding their full height, as the scrim fades. */
-dialog.sheet[open] { animation: rise 0.22s ease-out; }
+dialog.sheet[open] { animation: rise 0.147s ease-out; }
 @keyframes rise { from { transform: translateY(100%); } }
-dialog.sheet[open]::backdrop { animation: scrim-in 0.22s ease-out; }
+dialog.sheet[open]::backdrop { animation: scrim-in 0.147s ease-out; }
 @keyframes scrim-in { from { opacity: 0; } }
 .grabber { position: relative; width: 2.25rem; height: 0.3125rem; margin: 0 auto 0.875rem; background: var(--border); cursor: grab; touch-action: none; }
 .grabber::before { content: ""; position: absolute; inset: -0.75rem -3.75rem; }
@@ -571,9 +571,9 @@ dialog.sheet[open]::backdrop { animation: scrim-in 0.22s ease-out; }
 .sheet.scrolled .sheet-head::after { opacity: 1; }
 .sheet-actions::after { left: 50%; bottom: calc(100% + 0.875rem); width: 0.5rem; height: 0.5rem; border: solid var(--neutral-dim); border-width: 0 0.125rem 0.125rem 0; transform: translateX(-50%) rotate(45deg); }
 .sheet.more .sheet-actions::after { opacity: 1; }
-dialog.sheet { transition: transform 0.22s ease-out; }
+dialog.sheet { transition: transform 0.147s ease-out; }
 dialog.sheet.closing { transform: translateY(100%); }
-dialog.sheet::backdrop { opacity: var(--scrim, 1); transition: opacity 0.22s ease-out; }
+dialog.sheet::backdrop { opacity: var(--scrim, 1); transition: opacity 0.147s ease-out; }
 dialog.sheet.closing::backdrop { opacity: 0; }
 .sheet .kicker { color: var(--accent); }
 .sheet h2 { margin: 0.125rem 0 0; font-size: min(1.25rem, 5.9vw); letter-spacing: 0.1em; text-transform: uppercase; }
