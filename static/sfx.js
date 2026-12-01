@@ -18,14 +18,6 @@ window.SFX = (() => {
     off: [
       {"wave":"noise","at":0,"dur":0.008,"gain":0.5486,"filter":["bandpass",800,3],"attack":0.0005},
       {"wave":"sine","at":0,"dur":0.02,"f0":225,"gain":0.2057,"attack":0.001}],
-    // Adding notes: a short digital bleep, a softened square wave that steps up.
-    noteWrite: [
-      {"wave":"square","at":0,"dur":0.028,"hold":0.02,"f0":550,"gain":0.04,"attack":0.002,"filter":["lowpass",3000,0.7]},
-      {"wave":"square","at":0.025,"dur":0.04,"hold":0.012,"f0":625,"gain":0.04,"attack":0.002,"filter":["lowpass",3000,0.7]}],
-    // Removing notes: the same bleep an octave lower, like the other downs.
-    noteDelete: [
-      {"wave":"square","at":0,"dur":0.028,"hold":0.02,"f0":275,"gain":0.048,"attack":0.002,"filter":["lowpass",3000,0.7]},
-      {"wave":"square","at":0.025,"dur":0.04,"hold":0.012,"f0":312.5,"gain":0.048,"attack":0.002,"filter":["lowpass",3000,0.7]}],
     // Dialog dismissal: a low, muffled falling tone with a gentle throb.
     // Dialog open is dismissal played backwards: a low, muffled tone that swells as it rises.
     open: [
@@ -64,6 +56,10 @@ window.SFX = (() => {
   };
   // A hint writes a letter without a key press, so it plays Write's tone without the clack.
   SOUNDS.hint = SOUNDS.write.filter((l) => l !== CLACK_ON);
+  // Notes play Write and Erase with a faster, deeper warble.
+  const wobble = (L) => L.map((l) => (l.am ? { ...l, am: [48, 0.75] } : l));
+  SOUNDS.noteWrite = wobble(SOUNDS.write);
+  SOUNDS.noteDelete = wobble(SOUNDS.erase);
   // When several sounds fire from one action, only the most important plays.
   // Key presses clack, then play the tap.
   SOUNDS.keyOn = [CLACK_ON, ...TAP_ON.map((l) => ({ ...l, at: l.at + 0.004 }))];
