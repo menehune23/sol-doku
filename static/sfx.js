@@ -3,6 +3,13 @@ window.SFX = (() => {
   // Key clacks that start key presses and write/erase: short, resonant noise bursts like a hard plastic key.
   const CLACK_ON = {"wave":"noise","at":0,"dur":0.014,"gain":0.48,"filter":["bandpass",2000,4],"attack":0.0005};
   const CLACK_OFF = {"wave":"noise","at":0,"dur":0.016,"gain":1.08,"filter":["bandpass",1000,4],"attack":0.0005};
+  // The tap inside key clacks: a brighter version of the button taps.
+  const TAP_ON = [
+    {"wave":"noise","at":0,"dur":0.008,"gain":0.4696,"filter":["bandpass",2500,3],"attack":0.0005},
+    {"wave":"sine","at":0,"dur":0.02,"f0":600,"gain":0.1761,"attack":0.001}];
+  const TAP_OFF = [
+    {"wave":"noise","at":0,"dur":0.008,"gain":0.5486,"filter":["bandpass",1250,3],"attack":0.0005},
+    {"wave":"sine","at":0,"dur":0.02,"f0":300,"gain":0.2057,"attack":0.001}];
   const SOUNDS = {
     // Taps on buttons: a tiny muted click with a faint low body, lower for off.
     on: [
@@ -11,13 +18,12 @@ window.SFX = (() => {
     off: [
       {"wave":"noise","at":0,"dur":0.008,"gain":0.5486,"filter":["bandpass",800,3],"attack":0.0005},
       {"wave":"sine","at":0,"dur":0.02,"f0":225,"gain":0.2057,"attack":0.001}],
-    // Adding and removing notes, and the tap inside key clacks: a brighter version of the button taps.
+    // Notes: a pencil's quick, grainy scratch to write, and a soft eraser rub, back and forth, to delete.
     noteWrite: [
-      {"wave":"noise","at":0,"dur":0.008,"gain":0.4696,"filter":["bandpass",2500,3],"attack":0.0005},
-      {"wave":"sine","at":0,"dur":0.02,"f0":600,"gain":0.1761,"attack":0.001}],
+      {"wave":"noise","at":0,"dur":0.006,"gain":0.16,"filter":["bandpass",3500,2],"attack":0.0005},
+      {"wave":"noise","at":0.004,"dur":0.07,"hold":0.03,"gain":0.22,"filter":["bandpass",4500,1.2,3000],"am":[110,0.6],"attack":0.008}],
     noteDelete: [
-      {"wave":"noise","at":0,"dur":0.008,"gain":0.5486,"filter":["bandpass",1250,3],"attack":0.0005},
-      {"wave":"sine","at":0,"dur":0.02,"f0":300,"gain":0.2057,"attack":0.001}],
+      {"wave":"noise","at":0,"dur":0.16,"hold":0.07,"gain":0.33,"filter":["bandpass",1400,0.9,1100],"am":[22,0.75],"attack":0.015}],
     // Dialog dismissal: a low, muffled falling tone with a gentle throb.
     // Dialog open is dismissal played backwards: a low, muffled tone that swells as it rises.
     open: [
@@ -58,8 +64,8 @@ window.SFX = (() => {
   SOUNDS.hint = SOUNDS.write.filter((l) => l !== CLACK_ON);
   // When several sounds fire from one action, only the most important plays.
   // Key presses clack, then play the tap.
-  SOUNDS.keyOn = [CLACK_ON, ...SOUNDS.noteWrite.map((l) => ({ ...l, at: l.at + 0.004 }))];
-  SOUNDS.keyOff = [CLACK_OFF, ...SOUNDS.noteDelete.map((l) => ({ ...l, at: l.at + 0.004 }))];
+  SOUNDS.keyOn = [CLACK_ON, ...TAP_ON.map((l) => ({ ...l, at: l.at + 0.004 }))];
+  SOUNDS.keyOff = [CLACK_OFF, ...TAP_OFF.map((l) => ({ ...l, at: l.at + 0.004 }))];
   const RANK = { on: 1, off: 1, noteWrite: 1, noteDelete: 1, keyOn: 1, keyOff: 1, open: 1.2, dismiss: 1.2, write: 1.5, hint: 1.5, erase: 1.5, eraseVal: 1.5, reset: 2.5, mistake: 3, solved: 4 };
   const LANE = { open: "sheet", dismiss: "sheet" };
   const PAIR_GAP = { open: 0, dismiss: 0.2 };
