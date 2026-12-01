@@ -171,6 +171,29 @@ const Sudoku = (() => {
     return changed;
   }
 
+  // The cells a solver could fill next from grid: singles first, then singles after eliminations. Each step is [cell, digit].
+  function nextSteps(grid) {
+    const cand = new Uint16Array(81);
+    for (let i = 0; i < 81; i++) {
+      if (grid[i]) continue;
+      let m = ALL;
+      for (const p of PEERS[i]) if (grid[p]) m &= ~(1 << (grid[p] - 1));
+      cand[i] = m;
+    }
+    for (;;) {
+      const steps = new Map();
+      for (let i = 0; i < 81; i++) if (!grid[i] && bitCount(cand[i]) === 1) steps.set(i, lowDigit(cand[i]));
+      for (const u of UNITS) {
+        for (let d = 1; d <= 9; d++) {
+          const pos = u.filter((i) => !grid[i] && cand[i] & (1 << (d - 1)));
+          if (pos.length === 1 && !steps.has(pos[0])) steps.set(pos[0], d);
+        }
+      }
+      if (steps.size) return [...steps];
+      if (!eliminate(cand)) return [];
+    }
+  }
+
   const LEVELS = {
     easy: { minClues: 45, maxTier: 1, wantTier: 1 },
     medium: { minClues: 38, maxTier: 1, wantTier: 1 },
@@ -209,6 +232,6 @@ const Sudoku = (() => {
     return { level, puzzle: best.puzzle, solution: best.solution, clues: best.clues, tier: best.tier };
   }
 
-  return { generate, solve, countSolutions, grade, PEERS, UNITS, rowOf, colOf, boxOf };
+  return { generate, solve, countSolutions, grade, nextSteps, PEERS, UNITS, rowOf, colOf, boxOf };
 })();
 if (typeof module !== "undefined") module.exports = Sudoku;

@@ -399,10 +399,15 @@
     const open = [];
     for (let k = 0; k < 81; k++) if (S.values[k] !== S.solution[k]) open.push(k);
     if (!open.length) return;
-    // A brush asks for one of its own letters when any are left; otherwise the most constrained open cell is a useful foothold.
-    const mine = open.filter((k) => S.solution[k] === brush);
-    const pool = mine.length ? mine : open;
-    const score = (k) => Sudoku.PEERS[k].filter((p) => S.values[p] && S.values[p] === S.solution[p]).length;
+    // A wrong letter is corrected first, since logic can't build on it. Otherwise the hint is a cell the solver could fill next from the correct letters.
+    // A brush asks for one of its own letters when one fits; failing any logical step, the most constrained open cell is a useful foothold.
+    const wrong = open.filter((k) => S.values[k]);
+    const correct = S.values.map((v, k) => (v === S.solution[k] ? v : 0));
+    const steps = wrong.length ? [] : Sudoku.nextSteps(correct).filter(([k, d]) => d === S.solution[k]).map(([k]) => k);
+    const candidates = wrong.length ? wrong : steps.length ? steps : open;
+    const mine = candidates.filter((k) => S.solution[k] === brush);
+    const pool = mine.length ? mine : candidates;
+    const score = (k) => Sudoku.PEERS[k].filter((p) => correct[p]).length;
     const max = Math.max(...pool.map(score));
     const top = pool.filter((k) => score(k) === max);
     const i = top[Math.floor(Math.random() * top.length)];
