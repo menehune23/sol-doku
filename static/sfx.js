@@ -18,11 +18,12 @@ window.SFX = (() => {
     off: [
       {"wave":"noise","at":0,"dur":0.008,"gain":0.5486,"filter":["bandpass",800,3],"attack":0.0005},
       {"wave":"sine","at":0,"dur":0.02,"f0":225,"gain":0.2057,"attack":0.001}],
-    // Notes: a pencil's soft, rounded stroke to write, and a soft eraser rub, back and forth, to delete.
+    // Notes: a pencil's soft, rounded stroke to write, and a low squeak, like a rubber sole on a gym floor, to delete.
     noteWrite: [
       {"wave":"noise","at":0,"dur":0.09,"hold":0.025,"gain":0.28,"filter":["lowpass",2400,0.7,1600],"am":[80,0.35],"attack":0.025}],
     noteDelete: [
-      {"wave":"noise","at":0,"dur":0.18,"hold":0.06,"gain":0.46,"filter":["lowpass",900,0.7,700],"am":[20,0.5],"attack":0.04}],
+      {"wave":"saw","at":0.01,"dur":0.13,"hold":0.04,"f0":380,"f1":520,"fm":[28,18],"gain":0.15,"filter":["bandpass",1100,1.5],"attack":0.02},
+      {"wave":"noise","at":0,"dur":0.18,"hold":0.06,"gain":0.1,"filter":["lowpass",900,0.7,700],"am":[20,0.5],"attack":0.04}],
     // Dialog dismissal: a low, muffled falling tone with a gentle throb.
     // Dialog open is dismissal played backwards: a low, muffled tone that swells as it rises.
     open: [
