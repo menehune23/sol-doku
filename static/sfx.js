@@ -56,9 +56,9 @@ window.SFX = (() => {
   };
   // A hint writes a letter without a key press, so it plays Write's tone without the clack.
   SOUNDS.hint = SOUNDS.write.filter((l) => l !== CLACK_ON);
-  // Notes play Write and Erase without the clack.
-  SOUNDS.noteWrite = SOUNDS.hint;
-  SOUNDS.noteDelete = SOUNDS.erase.filter((l) => l !== CLACK_OFF);
+  // Notes play the same Write and Erase as letters.
+  SOUNDS.noteWrite = SOUNDS.write;
+  SOUNDS.noteDelete = SOUNDS.erase;
   // When several sounds fire from one action, only the most important plays.
   // Key presses clack, then play the tap.
   SOUNDS.keyOn = [CLACK_ON, ...TAP_ON.map((l) => ({ ...l, at: l.at + 0.004 }))];
