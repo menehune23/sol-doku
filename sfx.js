@@ -1,8 +1,8 @@
 // Synthesized console sounds ("on" for select/add, "write" for entering a value, "off" and "erase" for their reverses): each is a few short layers built with Web Audio, so there are no audio files.
 window.SFX = (() => {
   // Key clacks that start key presses and write/erase: short, resonant noise bursts like a hard plastic key.
-  const CLACK_ON = {"wave":"noise","at":0,"dur":0.014,"gain":0.8,"filter":["bandpass",2000,4],"attack":0.0005};
-  const CLACK_OFF = {"wave":"noise","at":0,"dur":0.016,"gain":1.8,"filter":["bandpass",1000,4],"attack":0.0005};
+  const CLACK_ON = {"wave":"noise","at":0,"dur":0.014,"gain":0.48,"filter":["bandpass",2000,4],"attack":0.0005};
+  const CLACK_OFF = {"wave":"noise","at":0,"dur":0.016,"gain":1.08,"filter":["bandpass",1000,4],"attack":0.0005};
   const SOUNDS = {
     // Taps on buttons and the keypad: a tiny muted click with a faint low body, lower for off.
     on: [
@@ -14,11 +14,11 @@ window.SFX = (() => {
     // Dialog dismissal: a low, muffled falling tone with a gentle throb.
     // Dialog open is dismissal played backwards: a low, muffled tone that swells as it rises.
     open: [
-      {"wave":"sine","at":0,"dur":0.3,"f0":67.5,"f1":337.5,"gain":0.4584,"attack":0.05,"rev":true,"am":[30,0.5],"filter":["lowpass",600,0.7]},
-      {"wave":"triangle","at":0,"dur":0.3,"f0":37.5,"f1":168.8,"gain":0.2292,"attack":0.05,"rev":true,"am":[30,0.5],"filter":["lowpass",500,0.7]}],
+      {"wave":"sine","at":0,"dur":0.3,"f0":67.5,"f1":337.5,"gain":1.146,"attack":0.05,"rev":true,"am":[30,0.5],"filter":["lowpass",600,0.7]},
+      {"wave":"triangle","at":0,"dur":0.3,"f0":37.5,"f1":168.8,"gain":0.573,"attack":0.05,"rev":true,"am":[30,0.5],"filter":["lowpass",500,0.7]}],
     dismiss: [
-      {"wave":"sine","at":0,"dur":0.3,"f0":337.5,"f1":67.5,"gain":0.4584,"attack":0.05,"am":[30,0.5],"filter":["lowpass",600,0.7]},
-      {"wave":"triangle","at":0,"dur":0.3,"f0":168.8,"f1":37.5,"gain":0.2292,"attack":0.05,"am":[30,0.5],"filter":["lowpass",500,0.7]}],
+      {"wave":"sine","at":0,"dur":0.3,"f0":337.5,"f1":67.5,"gain":1.146,"attack":0.05,"am":[30,0.5],"filter":["lowpass",600,0.7]},
+      {"wave":"triangle","at":0,"dur":0.3,"f0":168.8,"f1":37.5,"gain":0.573,"attack":0.05,"am":[30,0.5],"filter":["lowpass",500,0.7]}],
     write: [
       CLACK_ON,
       {"wave":"sine","at":0.004,"dur":0.22,"f0":230,"f1":380,"gain":1.1916,"am":[36,0.55],"attack":0.018},
@@ -34,18 +34,18 @@ window.SFX = (() => {
       {"wave":"triangle","at":0.004,"dur":0.295,"f0":230,"f1":140,"hold":0.1,"gain":1.2416,"am":[36,0.55],"filter":["lowpass",1200,0.7],"attack":0.018},
       {"wave":"noise","at":0.295,"dur":0.006,"gain":0.0464,"filter":["bandpass",1600,1.5],"attack":0.0005}],
     mistake: [
-      {"wave":"square","at":0,"dur":0.09,"f0":185,"gain":0.6584,"attack":0.001,"filter":["lowpass",1400,0.7],"am":[60,0.5]},
-      {"wave":"square","at":0.11,"dur":0.13,"f0":185,"gain":0.6584,"attack":0.001,"filter":["lowpass",1400,0.7],"am":[60,0.5]}],
+      {"wave":"square","at":0,"dur":0.09,"f0":185,"gain":0.3917,"attack":0.001,"filter":["lowpass",1400,0.7],"am":[60,0.5]},
+      {"wave":"square","at":0.11,"dur":0.13,"f0":185,"gain":0.3917,"attack":0.001,"filter":["lowpass",1400,0.7],"am":[60,0.5]}],
     // Solved: one long rising sweep that fills the 3s wait and fades out as the results dialog opens.
     solved: [
       {"wave":"sine","dur":2.8,"f0":160,"f1":1300,"gain":1.5056,"am":[28,0.5],"attack":0.9}],
     // Reset/New game power cycle: winds down into the scanline, then powers up as the grid springs open.
     reset: [
-      {"wave":"sine","at":0.12,"dur":0.18,"f0":200,"f1":75,"curve":"in","hold":0.1,"gain":0.9252,"am":[20,0.4],"attack":0.02},
-      {"wave":"triangle","at":0.12,"dur":0.18,"f0":200,"f1":75,"curve":"in","hold":0.1,"gain":0.5552,"am":[20,0.4],"filter":["lowpass",1200,0.7],"attack":0.02},
-      {"wave":"noise","at":0.47,"dur":0.006,"gain":0.0464,"filter":["bandpass",1600,1.5],"attack":0.0005},
-      {"wave":"sine","at":0.48,"dur":0.56,"hold":0.16,"f0":75,"f1":200,"gain":0.8328,"am":[24,0.45],"attack":0.12},
-      {"wave":"triangle","at":0.48,"dur":0.56,"hold":0.16,"f0":75,"f1":200,"gain":0.4996,"am":[24,0.45],"filter":["lowpass",1200,0.7],"attack":0.12}],
+      {"wave":"sine","at":0.12,"dur":0.18,"f0":200,"f1":75,"curve":"in","hold":0.1,"gain":1.1565,"am":[20,0.4],"attack":0.02},
+      {"wave":"triangle","at":0.12,"dur":0.18,"f0":200,"f1":75,"curve":"in","hold":0.1,"gain":0.694,"am":[20,0.4],"filter":["lowpass",1200,0.7],"attack":0.02},
+      {"wave":"noise","at":0.47,"dur":0.006,"gain":0.058,"filter":["bandpass",1600,1.5],"attack":0.0005},
+      {"wave":"sine","at":0.48,"dur":0.56,"hold":0.16,"f0":75,"f1":200,"gain":1.041,"am":[24,0.45],"attack":0.12},
+      {"wave":"triangle","at":0.48,"dur":0.56,"hold":0.16,"f0":75,"f1":200,"gain":0.6245,"am":[24,0.45],"filter":["lowpass",1200,0.7],"attack":0.12}],
   };
   // A hint writes a letter without a key press, so it plays Write's tone without the clack.
   SOUNDS.hint = SOUNDS.write.filter((l) => l !== CLACK_ON);
@@ -123,7 +123,7 @@ window.SFX = (() => {
     set volume(v) { vol = v; if (out) out.gain.value = level(v); },
   };
   let vol = 100;
-  const CRACKLE_GAIN = 0.72;
+  const CRACKLE_GAIN = 1.125;
   let crk = null, crkBuf = null;
   // Two seconds of soft, rounded ticks, about 16 a second, looped.
   function crackleBuffer(c) {

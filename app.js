@@ -692,8 +692,19 @@
     const dismiss = () => {
       closeSheet(dlg);
     };
+    // Only a press that also began outside the sheet closes it; sliding off a button does not.
+    let downOutside = false;
+    // The release closes it directly, without waiting for the browser's click, which touch handling may withhold.
+    const outside = (e) => { const r = dlg.getBoundingClientRect(); return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom; };
+    dlg.addEventListener("pointerdown", (e) => { downOutside = e.isPrimary && e.button === 0 && outside(e); });
+    window.addEventListener("pointerup", (e) => {
+      const was = downOutside;
+      downOutside = false;
+      if (was && dlg.open && outside(e)) dismiss();
+    });
+    window.addEventListener("pointercancel", () => { downOutside = false; });
     dlg.addEventListener("click", (e) => {
-      if (e.target === dlg) dismiss();
+      if (e.target === dlg) { if (!e.detail) dismiss(); }
       else if (e.target.closest("[data-close]")) closeSheet(dlg);
     });
     dlg.addEventListener("cancel", (e) => { e.preventDefault(); closeSheet(dlg); });
@@ -921,10 +932,10 @@
 
   // A press plays the sound its release will make, and the release then acts in silence, so sounds are never late.
   // While held, keys and Notes show an in-between look and only switch on release.
-  // Exceptions: Start and Reset click on press but keep the reset sound with the power cycle; touches inside a sheet that scrolls stay silent until release, since a press there may start a scroll.
+  // Exceptions: Start and Reset click on press but keep the reset sound with the power cycle; touches inside a sheet that scrolls stay silent until release, since a press there may start a scroll. Tapping outside a sheet plays its dismiss sound on release, as it closes.
   function pressSounds(t, open) {
     const el = t.closest("button, label.toggle");
-    if (!el) return t === open ? ["dismiss"] : [];
+    if (!el) return [];
     if (el.disabled) return [];
     if (el.id === "erase") return S ? [eraser ? "keyOff" : "keyOn"] : [];
     if (el.matches(".key")) return S ? [brush === keys.indexOf(el) + 1 ? "keyOff" : "keyOn"] : [];
@@ -942,6 +953,7 @@
   let clearPaid = 0;
   const settle = (ms) => { clearTimeout(clearPaid); clearPaid = setTimeout(() => { prepaid.length = 0; }, ms); };
   document.addEventListener("pointerdown", (e) => {
+    flush();
     clearTimeout(clearPaid);
     prepaid.length = 0;
     unhold();
@@ -951,6 +963,8 @@
     if (!open && !t.closest("button, a, input, label, dialog, #board, #pad")) return void drop();
     pressed = t.closest("button:not(:disabled)");
     pressId = e.pointerId;
+    // Debounce: a second press on the same control right after its release is contact bounce, not a tap.
+    if (pressed && lastAct.el === pressed && performance.now() - lastAct.at < BOUNCE_MS) { acted = { el: pressed, until: performance.now() + 700 }; pressed = null; return; }
     const hold = t.closest(".key, #notes:not(:disabled)");
     if (hold) { hold.classList.toggle("was-on", hold.getAttribute("aria-pressed") === "true"); hold.classList.add("held"); heldAt = performance.now(); }
     const body = e.pointerType === "touch" && t.closest(".sheet-body");
@@ -968,9 +982,12 @@
   const unholdSoon = (ms) => { clearTimeout(unholdTimer); unholdTimer = setTimeout(unhold, Math.max(ms, HOLD_MIN_MS - (performance.now() - heldAt))); };
   // A release on the pressed button acts right there, instead of waiting for the browser's click, which a slightly shifted or long touch never sends. The browser's own click, if it does come, is dropped.
   const SLOP = 10;
-  let pressed = null, pressId = -1, acted = null;
+  const BOUNCE_MS = 120;
+  let pressed = null, pressId = -1, acted = null, pending = null, lastAct = { el: null, at: 0 };
+  // A release still waiting out the held look's minimum time acts at once when the next press lands.
+  function flush() { if (pending) { clearTimeout(pending.timer); pending.fire(); } }
   window.addEventListener("click", (e) => {
-    if (!e.isTrusted || !e.detail || !acted) return;
+    if (!e.isTrusted || !acted) return;
     const mine = acted.el.contains(e.target) && performance.now() < acted.until;
     acted = null;
     if (mine) { e.stopImmediatePropagation(); e.preventDefault(); }
@@ -983,11 +1000,15 @@
     const r = el.getBoundingClientRect();
     if (e.clientX < r.left - SLOP || e.clientX > r.right + SLOP || e.clientY < r.top - SLOP || e.clientY > r.bottom + SLOP) return;
     acted = { el, until: performance.now() + 700 };
-    el.click();
+    // A held control switches and drops its held look in the same step, once the held look has shown for its minimum time, so no in-between frame is painted.
+    lastAct = { el, at: performance.now() };
+    const fire = () => { pending = null; if (!el.disabled && el.isConnected) el.click(); unhold(); };
+    const wait = el.classList.contains("held") ? HOLD_MIN_MS - (performance.now() - heldAt) : 0;
+    if (wait > 0) { clearTimeout(unholdTimer); settle(wait + 120); pending = { fire, timer: setTimeout(fire, wait) }; } else fire();
   }, true);
   window.addEventListener("pointercancel", () => { pressed = null; unholdSoon(0); settle(120); }, true);
   window.addEventListener("click", () => settle(0), true);
-  window.addEventListener("click", () => unholdSoon(0));
+  window.addEventListener("click", unhold);
 
   // Boot
   const saved = store.get(KEY, null);
@@ -1011,6 +1032,13 @@
   }
 })();
 
+
+// Behave like an app, not a page: no double-tap magnifier or zoom, text selection, callout menu, or dragging.
+// Ending a touch without its default stops iOS treating two taps as a double tap; buttons act on release themselves, so only links, toggles, and the slider still need the browser's tap.
+document.addEventListener("touchend", (e) => {
+  if (e.cancelable && !e.target.closest?.("a, input, label")) e.preventDefault();
+}, { passive: false });
+["dblclick", "contextmenu", "selectstart", "dragstart"].forEach((t) => document.addEventListener(t, (e) => e.preventDefault()));
 
 document.addEventListener("touchmove", (e) => {
   const dlg = document.querySelector("dialog[open]");
