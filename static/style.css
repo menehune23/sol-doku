@@ -1,5 +1,5 @@
 :root {
-  --bg: #0D0D0D;
+  --bg: #111111;
   --surface: #1B1B1B;
   --surface-2: #252525;
   --surface-3: #2F2F2F;
@@ -64,7 +64,7 @@ html {
   --fit-h: 100svh;
   --fill-h: 100dvh;
   /* iOS fills the Home Screen indicator strip with the page's flat background color, so that color is the textured background's average. */
-  background-color: #131313;
+  background-color: #171717;
   background-image:
     radial-gradient(120% 60% at 50% -10%, rgba(var(--accent-rgb), 0.12), transparent 60%),
     url("noise.png"),
