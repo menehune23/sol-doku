@@ -290,7 +290,7 @@
     pushHistory();
     S.values[i] = 0;
     S.notes[i] = 0;
-    sfx(hadValue ? "eraseVal" : "off");
+    sfx(hadValue ? "eraseVal" : "noteOff");
     afterMove();
   }
 
@@ -300,11 +300,11 @@
     const v = S.values[i];
     if (S.done) return v && brush !== v ? ["keyOn"] : [];
     const own = v && !fixed(i);
-    if (eraser) return [own ? "eraseVal" : "off"];
+    if (eraser) return [own ? "eraseVal" : !v && S.notes[i] && notesMode ? "noteOff" : "off"];
     if (own && brush === v && !notesMode) return ["eraseVal"];
     if (v) return [brush === v ? "off" : "keyOn"];
     if (!brush) return ["off"];
-    if (notesMode) return [S.notes[i] & (1 << (brush - 1)) ? "off" : "on"];
+    if (notesMode) return [S.notes[i] & (1 << (brush - 1)) ? "noteOff" : "noteOn"];
     return brush !== S.solution[i] && settings.errors ? ["write", "mistake"] : ["write"];
   }
 
@@ -336,7 +336,7 @@
     if (notesMode) {
       S.notes[i] ^= 1 << (brush - 1);
       const on = S.notes[i] & (1 << (brush - 1));
-      sfx(on ? "on" : "off");
+      sfx(on ? "noteOn" : "noteOff");
     } else {
       S.values[i] = brush;
       S.notes[i] = 0;

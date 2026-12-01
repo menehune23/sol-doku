@@ -27,7 +27,8 @@
   <script>
     fetch("version.json", { cache: "no-store" }).then((r) => r.json()).then((j) => { document.getElementById("version").textContent = "v" + j.v; }).catch(() => {});
     const GROUPS = [
-      ["Clicks", [["on", "Click up", "Buttons, Notes on, toggles on, note added"], ["off", "Click down", "Cancel, Notes off, toggles off, note removed"]]],
+      ["Clicks", [["on", "Click up", "Buttons, Notes on, toggles on"], ["off", "Click down", "Cancel, Notes off, toggles off"]]],
+      ["Notes", [["noteOn", "Note tap up", "Note added"], ["noteOff", "Note tap down", "Note removed or notes erased"]]],
       ["Clacks", [["keyOn", "Clack up", "Key or eraser selected"], ["keyOff", "Clack down", "Key deselected, tap away"]]],
       ["Grid", [["write", "Write", "Letter painted"], ["eraseVal", "Erase letter", "Letter cleared"], ["erase", "Undo", "Undo pressed"], ["hint", "Hint", "Hint fills a cell"], ["mistake", "Mistake", "Wrong letter"]]],
       ["Dialogs", [["open", "Open", "Dialog opens"], ["dismiss", "Dismiss", "Dialog closes"]]],
