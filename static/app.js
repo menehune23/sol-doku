@@ -342,7 +342,13 @@
       return;
     }
     if (!brush) { sfx("off"); return; }
-    if (notesMode) { toggleNote(i); return; }
+    if (notesMode) {
+      pushHistory();
+      S.notes[i] ^= 1 << (brush - 1);
+      sfx(S.notes[i] & (1 << (brush - 1)) ? "noteWrite" : "noteDelete");
+      afterMove();
+      return;
+    }
     pushHistory();
     S.values[i] = brush;
     S.notes[i] = 0;
@@ -351,15 +357,6 @@
     if (brush !== S.solution[i]) { S.mistakes++; breakStreak(); if (settings.errors) sfx("mistake"); }
     afterMove();
     writeIn(i);
-  }
-
-  // Adds or removes the selected key's letter as a note in an empty cell.
-  function toggleNote(i) {
-    if (!S || S.done || !brush || S.values[i]) return;
-    pushHistory();
-    S.notes[i] ^= 1 << (brush - 1);
-    sfx(S.notes[i] & (1 << (brush - 1)) ? "noteWrite" : "noteDelete");
-    afterMove();
   }
 
   const snapshot = () => ({ v: S.values.slice(), n: S.notes.slice() });
@@ -941,10 +938,9 @@
   // Tools
   $("#undo").addEventListener("click", undo);
   $("#hint").addEventListener("click", hint);
-  // On desktop, a secondary click notes the selected key's letter in either mode.
-  boardEl.addEventListener("pointerdown", (e) => {
-    const c = e.button === 2 && e.pointerType !== "touch" && e.target.closest(".cell");
-    if (c) toggleNote(+c.dataset.i);
+  // On desktop, a secondary click anywhere toggles Notes mode.
+  document.addEventListener("pointerdown", (e) => {
+    if (e.button === 2 && e.pointerType !== "touch" && !document.querySelector("dialog[open]") && !$("#notes").disabled) toggleNotes();
   });
   // Drop the hint flash once it plays, so a later copy of the board (the solved glow) doesn't replay it.
   boardEl.addEventListener("animationend", (e) => { if (e.animationName === "hint-glow") e.target.classList.remove("flash"); });
