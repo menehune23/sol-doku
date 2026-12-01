@@ -713,7 +713,7 @@
       dlg.close();
       dlg.classList.remove("closing");
       if (after) after();
-    }, 220);
+    }, 147);
   }
   // Top buttons and dialog buttons click on, dismiss buttons click off, and toggles follow their state.
   document.querySelectorAll(".icon-btn, #solved-btn").forEach((b) => b.addEventListener("click", () => sfx("on")));
