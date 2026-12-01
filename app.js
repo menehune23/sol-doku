@@ -945,9 +945,9 @@
     if (el.id === "hint") return S && !S.done && S.values.some((v, k) => v !== S.solution[k]) ? ["hint"] : [];
     if (el.matches("label")) { const c = el.querySelector("input"); return c.disabled ? [] : [c.checked ? "off" : "on"]; }
     if (el.matches("#start, #do-reset")) return ["on"];
-    if (el.matches("[data-close]")) return ["off", "dismiss"];
-    if (el.id === "win-new") return ["on", "dismiss"];
-    if (el.matches(".icon-btn, #solved-btn")) return S || el.id !== "open-reset" ? ["on", "open"] : ["on"];
+    // Buttons only click on press; a dialog plays its open or close sound as it actually opens or closes, on release.
+    if (el.matches("[data-close]")) return ["off"];
+    if (el.matches("#win-new, .icon-btn, #solved-btn")) return ["on"];
     return open ? ["on"] : [];
   }
   let clearPaid = 0;
@@ -957,6 +957,7 @@
     clearTimeout(clearPaid);
     prepaid.length = 0;
     unhold();
+    unpress();
     if (e.button !== 0 || !e.isPrimary) return;
     const t = e.target, open = document.querySelector("dialog[open]");
     // Tapping away only deselects, so it acts at once.
@@ -965,6 +966,7 @@
     pressId = e.pointerId;
     // Debounce: a second press on the same control right after its release is contact bounce, not a tap.
     if (pressed && lastAct.el === pressed && performance.now() - lastAct.at < BOUNCE_MS) { acted = { el: pressed, until: performance.now() + 700 }; pressed = null; return; }
+    t.closest("button, label.toggle")?.classList.add("pressing");
     const hold = t.closest(".key, #notes:not(:disabled)");
     if (hold) { hold.classList.toggle("was-on", hold.getAttribute("aria-pressed") === "true"); hold.classList.add("held"); heldAt = performance.now(); }
     const body = e.pointerType === "touch" && t.closest(".sheet-body");
@@ -992,7 +994,13 @@
     acted = null;
     if (mine) { e.stopImmediatePropagation(); e.preventDefault(); }
   }, true);
+  // The pressed look is a class rather than :active, so it clears the moment a press turns into a scroll.
+  const unpress = () => document.querySelectorAll(".pressing").forEach((el) => el.classList.remove("pressing"));
+  // A press that turns into a scroll is dropped: its pressed look clears, its release does nothing, and its sounds lapse.
+  const dropPress = () => { pressed = null; acted = null; unpress(); unhold(); settle(0); };
+  document.addEventListener("scroll", () => { if (pressed || document.querySelector(".pressing")) dropPress(); }, true);
   window.addEventListener("pointerup", (e) => {
+    unpress();
     unholdSoon(120); settle(120);
     const el = pressed;
     pressed = null;
@@ -1006,7 +1014,7 @@
     const wait = el.classList.contains("held") ? HOLD_MIN_MS - (performance.now() - heldAt) : 0;
     if (wait > 0) { clearTimeout(unholdTimer); settle(wait + 120); pending = { fire, timer: setTimeout(fire, wait) }; } else fire();
   }, true);
-  window.addEventListener("pointercancel", () => { pressed = null; unholdSoon(0); settle(120); }, true);
+  window.addEventListener("pointercancel", () => { pressed = null; unpress(); unholdSoon(0); settle(120); }, true);
   window.addEventListener("click", () => settle(0), true);
   window.addEventListener("click", unhold);
 
