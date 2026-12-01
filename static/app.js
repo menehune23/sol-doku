@@ -666,6 +666,27 @@
   document.addEventListener("visibilitychange", () => { last = performance.now(); if (document.hidden) save(); });
   window.addEventListener("pagehide", () => { if (S) save(); });
 
+  // Home Screen apps resume instead of reloading, so on launch and on each return, reload in place if the server has a newer version.
+  const running = $("#version").textContent.trim().replace(/^v/, "");
+  let checking = false;
+  async function checkUpdate() {
+    if (checking || document.hidden) return;
+    checking = true;
+    try {
+      const { v } = await (await fetch("version.json", { cache: "no-store" })).json();
+      const [tried, at] = (sessionStorage.getItem("sudoku.update") || "").split("@");
+      if (v && v !== running && !(tried === v && Date.now() - at < 300000)) {
+        sessionStorage.setItem("sudoku.update", v + "@" + Date.now());
+        await fetch(location.pathname, { cache: "reload" }).catch(() => {});
+        save();
+        location.reload();
+      }
+    } catch {} finally { checking = false; }
+  }
+  document.addEventListener("visibilitychange", checkUpdate);
+  window.addEventListener("pageshow", (e) => { if (e.persisted) checkUpdate(); });
+  checkUpdate();
+
   // Sheets
   function closeSheet(dlg, after) {
     if (!dlg.open || dlg.classList.contains("closing")) return;
