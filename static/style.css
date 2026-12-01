@@ -127,7 +127,7 @@ button:focus-visible, .cell:focus-visible { outline: 0.125rem solid var(--accent
   color: var(--neutral-dim);
   clip-path: polygon(0.5rem 0, 100% 0, 100% calc(100% - 0.5rem), calc(100% - 0.5rem) 100%, 0 100%, 0 0.5rem);
 }
-.icon-btn:active:not(:disabled) { background: var(--surface-2); }
+.icon-btn.pressing:not(:disabled) { background: var(--surface-2); }
 .icon-btn svg, .tool svg { --icon: 1.25rem; width: var(--icon); height: var(--icon); }
 /* Icons are drawn on a 24-unit grid with a 2-unit margin; trim it above the stacked label. */
 .tool:not(#solved-btn) svg { margin-top: calc(var(--icon) * -2 / 24); }
@@ -416,9 +416,9 @@ button:focus-visible, .cell:focus-visible { outline: 0.125rem solid var(--accent
 .tool svg { color: var(--neutral-dim); }
 .tool[aria-pressed="true"] svg { color: var(--accent); }
 /* On, a tool matches the notes-mode key fill: stripes over the tint. Pressed, a tool that isn't on takes the tint and border without the stripes, since it has none at rest. */
-.tool[aria-pressed="true"], .tool:active:not(:disabled, .held), .tool.held { background-color: var(--surface-2); background-image: var(--tint); border-color: var(--border-on); }
+.tool[aria-pressed="true"], .tool.pressing:not(:disabled, .held), .tool.held { background-color: var(--surface-2); background-image: var(--tint); border-color: var(--border-on); }
 .tool[aria-pressed="true"] { background-image: var(--stripes), var(--tint); }
-.tool[aria-pressed="true"] span, .tool:active:not(:disabled, .held) span { color: var(--accent); }
+.tool[aria-pressed="true"] span, .tool.pressing:not(:disabled, .held) span { color: var(--accent); }
 /* Held, a toggle tool goes plain with the resting label; held while on, it keeps its stripes but not its tint. */
 .tool.held { background-image: none; }
 .tool.held.was-on { background-image: var(--stripes); }
@@ -612,8 +612,8 @@ dialog.sheet.closing::backdrop { opacity: 0; }
 .btn.danger { background-color: var(--negative); color: #141414; }
 .sheet-note { margin: -0.25rem 0 1.125rem; color: var(--text-muted); font-size: 0.875rem; line-height: 1.45; }
 .btn.ghost { background-color: rgba(255, 255, 255, 0.07); color: var(--text); margin-top: 0.5rem; }
-/* Pressed, dialog controls go a shade darker until release. */
-.btn:active:not(:disabled), .toggle:active:not(:has(input:disabled)) i { filter: var(--pressed); }
+/* Pressed, dialog controls go a shade darker until release, or until the press turns into a scroll. */
+.btn.pressing:not(:disabled), .toggle.pressing:not(:has(input:disabled)) i { filter: var(--pressed); }
 .volume input:active:not(:disabled)::-webkit-slider-thumb { filter: var(--pressed); }
 .volume input:active:not(:disabled)::-moz-range-thumb { filter: var(--pressed); }
 
