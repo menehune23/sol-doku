@@ -280,27 +280,17 @@
     }, 325);
   }
 
-  // Notes write in and erase the same way at their own size.
-  function animateNote(i, d, cls) {
-    const el = cells[i].lastChild.children[d - 1];
-    el.classList.remove("fade-out", "write-in");
-    clearTimeout(el.fadeTimer);
-    void el.offsetWidth;
-    el.classList.add(cls);
-    el.fadeTimer = setTimeout(() => el.classList.remove(cls), cls === "write-in" ? 300 : 325);
-  }
-
   function clearCell(i) {
-    const hadValue = Boolean(S.values[i]), notes = S.notes[i];
+    const hadValue = Boolean(S.values[i]);
     if (hadValue) {
       const v = cells[i].firstChild;
       v.dataset.v = "0";
       fadeOut(v);
-    } else for (let d = 1; d <= 9; d++) if (notes & (1 << (d - 1))) animateNote(i, d, "fade-out");
+    }
     pushHistory();
     S.values[i] = 0;
     S.notes[i] = 0;
-    sfx(hadValue || notes ? "eraseVal" : "keyOff");
+    sfx(hadValue ? "eraseVal" : "off");
     afterMove();
   }
 
@@ -310,11 +300,11 @@
     const v = S.values[i];
     if (S.done) return v && brush !== v ? ["keyOn"] : [];
     const own = v && !fixed(i);
-    if (eraser) return own ? ["eraseVal"] : !v && S.notes[i] && notesMode ? ["eraseVal"] : ["off"];
+    if (eraser) return [own ? "eraseVal" : "off"];
     if (own && brush === v && !notesMode) return ["eraseVal"];
     if (v) return [brush === v ? "off" : "keyOn"];
     if (!brush) return ["off"];
-    if (notesMode) return [S.notes[i] & (1 << (brush - 1)) ? "eraseVal" : "write"];
+    if (notesMode) return [S.notes[i] & (1 << (brush - 1)) ? "off" : "on"];
     return brush !== S.solution[i] && settings.errors ? ["write", "mistake"] : ["write"];
   }
 
@@ -346,8 +336,7 @@
     if (notesMode) {
       S.notes[i] ^= 1 << (brush - 1);
       const on = S.notes[i] & (1 << (brush - 1));
-      sfx(on ? "write" : "eraseVal");
-      animateNote(i, brush, on ? "write-in" : "fade-out");
+      sfx(on ? "on" : "off");
     } else {
       S.values[i] = brush;
       S.notes[i] = 0;

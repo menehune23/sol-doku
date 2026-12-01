@@ -400,17 +400,6 @@ button:focus-visible, .cell:focus-visible { outline: 0.125rem solid var(--accent
   82% { opacity: 0.6; } 88% { opacity: 1; } 94% { opacity: 0.4; }
   100% { opacity: 1; transform: none; }
 }
-/* Notes write in and erase like letters, with the line spanning 80% of the note's ninth of the cell (each note's slot is 88% of a ninth, since the notes are inset 6%). */
-.notes span.write-in, .notes span.fade-out { position: relative; }
-.notes span.write-in .sym { animation: write-in 300ms linear both; }
-.notes span.fade-out .sym { visibility: visible; animation: blip-out 212ms linear forwards; }
-.notes span.write-in::after, .notes span.fade-out::after {
-  content: ""; position: absolute; left: calc(50% - 40% / 0.88); right: calc(50% - 40% / 0.88); top: 50%; height: 1px; margin-top: -0.5px;
-  background: currentColor; box-shadow: 0 0 0.1875rem 0.03125rem currentColor;
-  pointer-events: none;
-}
-.notes span.write-in::after { animation: write-line 300ms linear forwards; }
-.notes span.fade-out::after { opacity: 0; animation: erase-line 325ms linear forwards; }
 .notes span:not(.match) { opacity: 0.7; }
 
 .tools { position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 0.5rem; }
