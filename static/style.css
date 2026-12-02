@@ -167,6 +167,8 @@ button:focus-visible, .cell:focus-visible { outline: 0.125rem solid var(--accent
 #stat-level { color: var(--accent); text-transform: uppercase; letter-spacing: 0.1em; }
 #stat-time, #stat-mistakes { color: color-mix(in srgb, var(--text) 83%, var(--surface)); }
 #stat-mistakes.bad { color: var(--negative); }
+/* Room for hh:mm:ss in its widest digits, plus letter spacing and a little cushion, so nothing shifts as the time ticks or reaches an hour. */
+#stat-time { min-width: calc(8ch + 8 * 0.04em + 0.5ch); text-align: left; }
 
 /* Square slot that takes the space left by the rest of the UI; the board fills its shorter side. */
 .board-area {
