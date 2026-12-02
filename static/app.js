@@ -237,7 +237,10 @@
   }
 
   function renderTime() {
-    if (S) $("#stat-time").textContent = fmt(S.elapsed);
+    if (!S) return;
+    const t = $("#stat-time"), text = fmt(S.elapsed);
+    t.textContent = text;
+    t.classList.toggle("hours", text.length > 5);
   }
 
   // One brush at a time, a letter or the eraser, paints cells: values, or notes in Notes mode.
