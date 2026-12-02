@@ -151,7 +151,8 @@ window.SFX = (() => {
     return b;
   }
 
-  const HUM_PERIOD = 4, HUM = [[162.5, 0.16], [325, 0.1], [487.5, 0.04]];
+  // Tuned so the solved sweep ends (at 1300 Hz) an exact fifth above the hum.
+  const HUM_PERIOD = 4, HUM = [[1300 / 12, 0.16], [1300 / 6, 0.1], [1300 / 4, 0.04]];
   let hum = null, humWant = null;
   function syncHum() {
     const play = humWant && on && ctx?.state === "running" && !document.hidden;
@@ -182,7 +183,7 @@ window.SFX = (() => {
     lg.gain.value = depth / 2;
     lfo.connect(lg).connect(swell.gain);
     const f = ctx.createBiquadFilter();
-    f.type = "lowpass"; f.frequency.value = 900; f.Q.value = 0;
+    f.type = "lowpass"; f.frequency.value = 600; f.Q.value = 0;
     const nodes = [lfo];
     for (const [hz, gain] of HUM) {
       const o = ctx.createOscillator(), og = ctx.createGain();
