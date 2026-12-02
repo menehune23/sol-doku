@@ -44,6 +44,13 @@
   let notesMode = false;
   let brush = 0;
   let eraser = false;
+  let paused = false, resumeId = null;
+  const setPaused = (on) => {
+    if (paused === on) return;
+    paused = on;
+    document.documentElement.classList.toggle("paused", on);
+    if (!on) save();
+  };
   const DEFAULT_LEVEL = "easy";
   let pendingLevel = DEFAULT_LEVEL;
   const settings = { timer: true, errors: true, hints: true, sol: true, autoNotes: false, sound: true, volume: 100, volumeTuned: 100 };
@@ -60,7 +67,7 @@
     set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
   };
   // The lit key, the eraser, and Notes mode are saved with the grid, so a refresh keeps them.
-  const save = () => { if (S) S.ui = { brush, eraser, notes: notesMode }; store.set(KEY, S); };
+  const save = () => { if (S) S.ui = { brush, eraser, notes: notesMode, paused }; store.set(KEY, S); };
   const savedSettings = store.get("sudoku.settings", {});
   // 50% used to be the tuned level; it's now 100%, so older saved volumes move to 100%.
   if (savedSettings.volumeTuned !== 100) Object.assign(savedSettings, { volume: 100, volumeTuned: 100 });
@@ -687,14 +694,19 @@
     const now = performance.now();
     const dt = (now - last) / 1000;
     last = now;
-    const paused = document.hidden || document.querySelector("dialog[open]") || !$("#loading").hidden;
-    if (!S || S.done || paused) return;
+    const idle = paused || document.hidden || document.querySelector("dialog[open]") || !$("#loading").hidden;
+    if (!S || S.done || idle) return;
     S.elapsed += Math.min(dt, 2);
     renderTime();
     if (Math.floor(S.elapsed) % 5 === 0) save();
   }, 500);
-  document.addEventListener("visibilitychange", () => { last = performance.now(); if (document.hidden) save(); });
-  window.addEventListener("pagehide", () => { if (S) save(); });
+  // Leaving mid-game pauses it; the grid stays hidden until a press anywhere continues.
+  const leave = () => {
+    if (S && !S.done && !document.querySelector("dialog[open]") && $("#loading").hidden) setPaused(true);
+    if (S) save();
+  };
+  document.addEventListener("visibilitychange", () => { last = performance.now(); if (document.hidden) leave(); });
+  window.addEventListener("pagehide", leave);
 
   // Home Screen apps resume instead of reloading, so on launch and on each return, reload in place if the server has a newer version.
   const running = $("#version").textContent.trim().replace(/^v/, "");
@@ -955,7 +967,7 @@
   $("#hint").addEventListener("click", hint);
   // On desktop, a secondary click anywhere toggles Notes mode.
   document.addEventListener("pointerdown", (e) => {
-    if (e.button === 2 && e.pointerType !== "touch" && !document.querySelector("dialog[open]") && !$("#notes").disabled) toggleNotes();
+    if (e.button === 2 && e.pointerType !== "touch" && !paused && !document.querySelector("dialog[open]") && !$("#notes").disabled) toggleNotes();
   });
   // Drop the hint flash once it plays, so a later copy of the board (the solved glow) doesn't replay it.
   boardEl.addEventListener("animationend", (e) => { if (e.animationName === "hint-glow") e.target.classList.remove("flash"); });
@@ -970,6 +982,7 @@
   $("#notes").addEventListener("click", toggleNotes);
 
   document.addEventListener("keydown", (e) => {
+    if (paused) { if (!e.repeat && !["Meta", "Control", "Alt", "Shift"].includes(e.key)) { e.preventDefault(); setPaused(false); } return; }
     if (document.querySelector("dialog[open]") || !S) return;
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") { e.preventDefault(); undo(); return; }
     if (e.ctrlKey || e.metaKey || e.altKey) return;
@@ -1009,6 +1022,7 @@
     prepaid.length = 0;
     unhold();
     unpress();
+    if (paused) { if (e.isPrimary) resumeId = e.pointerId; return; }
     if (e.button !== 0 || !e.isPrimary) return;
     const t = e.target, open = document.querySelector("dialog[open]");
     // Tapping away deselects on release, so a drag or scroll doesn't count.
@@ -1052,6 +1066,7 @@
   const dropPress = () => { pressed = null; acted = null; away = null; unpress(); unhold(); settle(0); };
   document.addEventListener("scroll", () => { if (pressed || away || document.querySelector(".pressing")) dropPress(); }, true);
   window.addEventListener("pointerup", (e) => {
+    if (paused) { if (e.pointerId === resumeId) setPaused(false); resumeId = null; return; }
     const a = away;
     away = null;
     if (a && e.pointerId === a.id && Math.hypot(e.clientX - a.x, e.clientY - a.y) <= SLOP) drop();
@@ -1087,6 +1102,7 @@
     eraser = ui.eraser === true;
     brush = !eraser && ui.brush >= 1 && ui.brush <= 9 ? Math.floor(ui.brush) : 0;
     notesMode = ui.notes === true && !S.done;
+    setPaused(ui.paused === true && !S.done);
     $("#notes").setAttribute("aria-pressed", String(notesMode));
     commit();
     render();
