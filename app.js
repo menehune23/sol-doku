@@ -237,7 +237,10 @@
   }
 
   function renderTime() {
-    if (S) $("#stat-time").textContent = fmt(S.elapsed);
+    if (!S) return;
+    const t = $("#stat-time"), text = fmt(S.elapsed);
+    t.textContent = text;
+    t.classList.toggle("hours", text.length > 5);
   }
 
   // One brush at a time, a letter or the eraser, paints cells: values, or notes in Notes mode.
@@ -943,10 +946,10 @@
     sfx("open");
     $("#hue-sheet").showModal();
   });
-  // Clearing saved data takes two presses: the first arms the button for 3 s, the second erases and restarts.
+  // Clearing settings and data takes two presses: the first arms the button for 3 s, the second erases and restarts.
   let clearTimer = 0;
   const clearBtn = $("#clear-data");
-  const disarmClear = () => { clearTimeout(clearTimer); clearBtn.classList.remove("armed"); clearBtn.textContent = "Clear saved data"; };
+  const disarmClear = () => { clearTimeout(clearTimer); clearBtn.classList.remove("armed"); clearBtn.textContent = "Clear settings / data"; };
   clearBtn.addEventListener("click", () => {
     if (!clearBtn.classList.contains("armed")) {
       clearBtn.classList.add("armed");
