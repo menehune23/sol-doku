@@ -44,12 +44,15 @@
   let notesMode = false;
   let brush = 0;
   let eraser = false;
-  let paused = false, resumeId = null;
+  let paused = false, resumeId = null, unpauseTimer = 0;
   const setPaused = (on) => {
     if (paused === on) return;
     paused = on;
-    document.documentElement.classList.toggle("paused", on);
-    if (!on) save();
+    const root = document.documentElement;
+    clearTimeout(unpauseTimer);
+    root.classList.toggle("paused", on);
+    root.classList.toggle("unpausing", !on);
+    if (!on) { unpauseTimer = setTimeout(() => root.classList.remove("unpausing"), 160); save(); }
   };
   const DEFAULT_LEVEL = "easy";
   let pendingLevel = DEFAULT_LEVEL;
