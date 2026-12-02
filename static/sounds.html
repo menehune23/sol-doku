@@ -21,10 +21,10 @@
     .cell { display: flex; flex-direction: column; gap: 0.25rem; }
     .cell.wide { grid-column: 1 / -1; }
     .cell > button { width: 100%; }
-    .lvl { display: flex; align-items: center; gap: 0.5rem; font-size: 0.6875rem; opacity: 0.8; }
+    .lvl { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.5rem; font-size: 0.6875rem; opacity: 0.8; }
     .lvl input { flex: 1; min-width: 0; accent-color: #DE8A33; margin: 0; height: 1.75rem; }
     .lvl span { width: 2.25rem; text-align: right; font-variant-numeric: tabular-nums; }
-    .lvl button { flex: none; min-height: 1.75rem; padding: 0 0.5rem; font-size: 0.6875rem; text-align: center; }
+    .lvl button { flex: 1 0 100%; min-height: 1.75rem; padding: 0 0.5rem; font-size: 0.6875rem; text-align: center; }
     .lvl button:disabled { opacity: 0.35; cursor: default; }
     button { position: relative; }
     .glow { position: absolute; inset: -1px; pointer-events: none; opacity: 0; box-shadow: 0 0 0.9rem rgba(222, 138, 51, 0.8), inset 0 0 0.6rem rgba(222, 138, 51, 0.6); }
