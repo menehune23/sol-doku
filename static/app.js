@@ -44,10 +44,17 @@
   let notesMode = false;
   let brush = 0;
   let eraser = false;
-  let paused = false, resumeId = null, unpauseTimer = 0;
-  const setPaused = (on) => {
+  let paused = false, ready = false, resumeId = null, unpauseTimer = 0;
+  // The first grid the app makes on its own starts on READY, so the first press wakes the audio before any sound.
+  const setPaused = (on, first = false) => {
     if (paused === on) return;
     paused = on;
+    if (on) {
+      ready = first;
+      const label = document.querySelector(".pause-label");
+      label.querySelector("b").textContent = first ? "Ready" : "Paused";
+      label.querySelector("small").textContent = `Press anywhere to ${first ? "start" : "continue"}`;
+    }
     const root = document.documentElement;
     clearTimeout(unpauseTimer);
     root.classList.toggle("paused", on);
@@ -74,7 +81,7 @@
     set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
   };
   // The lit key, the eraser, and Notes mode are saved with the grid, so a refresh keeps them.
-  const save = () => { if (S) S.ui = { brush, eraser, notes: notesMode, paused }; store.set(KEY, S); };
+  const save = () => { if (S) S.ui = { brush, eraser, notes: notesMode, paused, ready: paused && ready }; store.set(KEY, S); };
   const savedSettings = store.get("sudoku.settings", {});
   // 50% used to be the tuned level; it's now 100%, so older saved volumes move to 100%.
   if (savedSettings.volumeTuned !== 100) Object.assign(savedSettings, { volume: 100, volumeTuned: 100 });
@@ -702,11 +709,12 @@
     save();
     render();
   }
-  function newGame(level) {
+  function newGame(level, first = false) {
     $("#loading").hidden = false;
     setTimeout(() => {
       startGame(makeGame(level));
       $("#loading").hidden = true;
+      if (first) { setPaused(true, true); save(); }
     }, 60);
   }
 
@@ -1125,12 +1133,12 @@
     eraser = ui.eraser === true;
     brush = !eraser && ui.brush >= 1 && ui.brush <= 9 ? Math.floor(ui.brush) : 0;
     notesMode = ui.notes === true && !S.done;
-    setPaused(ui.paused === true);
+    setPaused(ui.paused === true, ui.ready === true);
     $("#notes").setAttribute("aria-pressed", String(notesMode));
     commit();
     render();
   } else {
-    newGame(store.get("sudoku.level", DEFAULT_LEVEL));
+    newGame(store.get("sudoku.level", DEFAULT_LEVEL), true);
   }
 })();
 
