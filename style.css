@@ -74,8 +74,8 @@ html {
   touch-action: manipulation;
   font-size: clamp(16px, min(100vw / (var(--app-w) + 2 * var(--app-pad)), var(--fit-h) / var(--app-h)), 16px * var(--scale-max));
 }
-/* App, not page: no text resizing, and nothing drags out. Overscroll stays on so pull-to-refresh works. */
-html, body { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+/* App, not page: no rubber-band scrolling or pull to refresh, no text resizing, and nothing drags out. */
+html, body { overscroll-behavior: none; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 a, svg, img { -webkit-user-drag: none; }
 /* Nothing in the app is meant to be copied, and long presses on keys would otherwise select nearby text. */
 body {
@@ -518,7 +518,8 @@ button:focus-visible, .cell:focus-visible { outline: 0.125rem solid var(--accent
 .footer { align-items: center; }
 .footer a { color: inherit; }
 /* The version is only a label: it takes no taps, so a tap on it is a tap away. */
-.footer .version { margin-left: auto; letter-spacing: 0.08em; opacity: 0.7; white-space: nowrap; text-transform: none; pointer-events: none; }
+/* Pinned to the bottom of the screen, lined up with the app's right edge, out of the layout; taps pass through it. */
+.footer .version { position: fixed; left: 0; right: 0; bottom: calc(var(--safe-bottom) + 0.375rem); max-width: calc(var(--app-w) * 1rem); margin: 0 auto; padding: 0 calc(var(--app-pad) * 1rem); text-align: right; letter-spacing: 0.08em; opacity: 0.7; white-space: nowrap; text-transform: none; pointer-events: none; }
 .footer-left { display: flex; align-items: center; gap: 0.625rem; min-width: 0; }
 .sol-guide { display: flex; align-items: baseline; gap: 0.5rem; white-space: nowrap; }
 .sol-guide[hidden] { display: none; }
