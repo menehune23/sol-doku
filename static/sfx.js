@@ -151,7 +151,7 @@ window.SFX = (() => {
     return b;
   }
 
-  const HUM_PERIOD = 4, HUM = [[110, 0.16], [220.6, 0.1], [330, 0.04]];
+  const HUM_PERIOD = 4, HUM = [[162.5, 0.16], [325, 0.1], [487.5, 0.04]];
   let hum = null, humWant = null;
   function syncHum() {
     const play = humWant && on && ctx?.state === "running" && !document.hidden;
@@ -182,7 +182,7 @@ window.SFX = (() => {
     lg.gain.value = depth / 2;
     lfo.connect(lg).connect(swell.gain);
     const f = ctx.createBiquadFilter();
-    f.type = "lowpass"; f.frequency.value = 600; f.Q.value = 0;
+    f.type = "lowpass"; f.frequency.value = 900; f.Q.value = 0;
     const nodes = [lfo];
     for (const [hz, gain] of HUM) {
       const o = ctx.createOscillator(), og = ctx.createGain();
