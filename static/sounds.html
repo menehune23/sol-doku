@@ -13,6 +13,7 @@
     .row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0.5rem; }
     button { font: inherit; color: inherit; min-height: 3.25rem; padding: 0.5rem 0.625rem; text-align: left; background: #222; border: 1px solid rgba(222, 138, 51, 0.6); cursor: pointer; }
     button small { display: block; opacity: 0.55; font-size: 0.6875rem; }
+    button.pressing { background: #333; }
     button.playing { background: #DE8A33; color: #141414; }
     button.wide { grid-column: 1 / -1; text-align: center; }
     header { display: flex; align-items: baseline; gap: 0.75rem; margin: 0 0 0.25rem; }
@@ -86,11 +87,26 @@
       const set = (p) => { r.value = p; v.textContent = p + "%"; z.disabled = p === 50; setLevel(name, p); };
       set(levels[name] ?? 50);
       r.addEventListener("input", () => { set(Number(r.value)); store(); showCfg(); });
-      z.addEventListener("click", () => { set(50); store(); showCfg(); });
+      press(z, () => { set(50); store(); showCfg(); });
       l.append(r, v, z); c.append(b, l);
       sliders.push([name, label, set]);
       return c;
     }
+    // Buttons act on release, as in the game. A press that moves or turns into a scroll is dropped: its pressed look clears and its release does nothing.
+    let pressed = null, pressAt = null;
+    const drop = () => { pressed?.classList.remove("pressing"); pressed = null; };
+    function press(el, fn) {
+      el.addEventListener("pointerdown", (e) => {
+        if (e.button !== 0) return;
+        drop(); pressed = el; pressAt = [e.clientX, e.clientY]; el.classList.add("pressing");
+      });
+      el.addEventListener("pointerup", (e) => { if (pressed === el) { drop(); fn(); } });
+      el.addEventListener("click", (e) => { if (e.detail === 0) fn(); });
+    }
+    window.addEventListener("pointermove", (e) => { if (pressed && Math.hypot(e.clientX - pressAt[0], e.clientY - pressAt[1]) > 10) drop(); });
+    window.addEventListener("pointercancel", drop);
+    window.addEventListener("pointerup", () => setTimeout(drop));
+    document.addEventListener("scroll", drop, true);
     const fire = (b, name) => {
       SFX.play(name);
       b.classList.add("playing");
@@ -106,7 +122,7 @@
       for (const [name, label, where] of items) {
         const b = document.createElement("button");
         b.innerHTML = `${label}<small>${where}</small>`;
-        b.addEventListener("pointerdown", () => fire(b, name));
+        press(b, () => fire(b, name));
         row.append(cell(b, name, label)); all.push([b, name]);
       }
     }
@@ -115,7 +131,7 @@
     // Sparks fly off the button's top edge, the way they leave the solved dialog in the game.
     const crk = document.createElement("button"); crk.innerHTML = "Sparks: off<small>Flawless win, 15 a second</small>";
     let sparkRun = 0;
-    crk.addEventListener("pointerdown", () => {
+    press(crk, () => {
       const on = !crk.classList.contains("playing");
       crk.classList.toggle("playing", on);
       crk.firstChild.textContent = "Sparks: " + (on ? "on" : "off");
@@ -126,7 +142,7 @@
     const hm = document.createElement("button"); hm.innerHTML = "Solved hum: off<small>Pulses with the solved grid's glow</small>";
     const glow = document.createElement("span"); glow.className = "glow"; hm.append(glow);
     let humming = false;
-    hm.addEventListener("pointerdown", () => {
+    press(hm, () => {
       humming = !humming;
       hm.firstChild.textContent = "Solved hum: " + (humming ? "on" : "off");
       glow.getAnimations().forEach((a) => a.cancel());
@@ -203,7 +219,7 @@
     const cmp = section("Compare");
     const seq = document.createElement("button"); seq.className = "wide"; seq.textContent = "Play all in order";
     let run = 0;
-    seq.addEventListener("pointerdown", async () => {
+    press(seq, async () => {
       const mine = ++run;
       for (const [b, name] of all) {
         if (mine !== run) return;
@@ -214,13 +230,13 @@
     cmp.append(seq);
 
     const copy = document.getElementById("copy");
-    copy.addEventListener("click", async () => {
+    press(copy, async () => {
       const text = document.getElementById("cfg").textContent;
       try { await navigator.clipboard.writeText(text); copy.textContent = "Copied"; }
       catch (e) { getSelection().selectAllChildren(document.getElementById("cfg")); copy.textContent = "Selected, copy it"; }
       setTimeout(() => { copy.textContent = "Copy levels"; }, 1500);
     });
-    document.getElementById("reset").addEventListener("click", () => {
+    press(document.getElementById("reset"), () => {
       for (const [, , set] of sliders) set(50);
       store(); showCfg();
     });
