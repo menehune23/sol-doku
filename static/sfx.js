@@ -138,7 +138,7 @@ window.SFX = (() => {
     set volume(v) { vol = v; if (out) out.gain.value = level(v); },
   };
   let vol = 100;
-  const SPARK_GAIN = 1, TICKS = 24;
+  const SPARK_GAIN = 0.49, TICKS = 24;
   let sparkBus = null;
   // A snappy tick of noise, 8 to 18 ms long.
   function tickBuffer(c) {
