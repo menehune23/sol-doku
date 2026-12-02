@@ -109,7 +109,7 @@ window.SFX = (() => {
       if (!on || ctx?.state !== "running" || document.hidden) return;
       if (sparkBus?.ctx !== ctx) {
         const f = ctx.createBiquadFilter();
-        f.type = "bandpass"; f.frequency.value = 800; f.Q.value = 0.7;
+        f.type = "bandpass"; f.frequency.value = 1400; f.Q.value = 0.6;
         f.connect(out);
         sparkBus = { ctx, f, ticks: Array.from({ length: TICKS }, () => tickBuffer(ctx)) };
       }
@@ -138,14 +138,14 @@ window.SFX = (() => {
     set volume(v) { vol = v; if (out) out.gain.value = level(v); },
   };
   let vol = 100;
-  const SPARK_GAIN = 0.85, TICKS = 24;
+  const SPARK_GAIN = 1, TICKS = 24;
   let sparkBus = null;
-  // A soft, rounded tick of noise, 8 to 18 ms long.
+  // A snappy tick of noise, 8 to 18 ms long.
   function tickBuffer(c) {
     const sr = c.sampleRate, len = Math.round((0.008 + 0.010 * Math.random()) * sr);
-    const b = c.createBuffer(1, len, sr), d = b.getChannelData(0), rise = Math.round(0.003 * sr);
+    const b = c.createBuffer(1, len, sr), d = b.getChannelData(0), rise = Math.round(0.0005 * sr);
     for (let k = 0; k < len; k++) {
-      const e = Math.exp(-3.5 * k / len) * (k < rise ? Math.sin(Math.PI / 2 * k / rise) ** 2 : 1);
+      const e = Math.exp(-5 * k / len) * (k < rise ? Math.sin(Math.PI / 2 * k / rise) ** 2 : 1);
       d[k] = (Math.random() * 2 - 1) * e;
     }
     return b;

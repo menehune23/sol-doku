@@ -566,7 +566,7 @@
       const r = sheet.getBoundingClientRect();
       for (let k = 0; k < n; k++) {
         const a = -Math.PI / 2 + (Math.random() - 0.5) * 1.4;
-        const v = (0.35 + Math.random() * 0.55) * rem;
+        const v = (0.45 + Math.random() * 0.7) * rem;
         ps.push({
           x: r.left - box.left + Math.random() * r.width, y: r.top - box.top,
           vx: Math.cos(a) * v, vy: Math.sin(a) * v,
@@ -620,6 +620,12 @@
         ctx.globalAlpha = f * f;
         ctx.lineWidth = q.w * rem;
         ctx.stroke();
+        // A white flash at the head for its first 6 frames, so each spark pops as it appears.
+        if (q.life < 6) {
+          ctx.globalAlpha = 1 - q.life / 6;
+          ctx.fillStyle = "#fff";
+          ctx.beginPath(); ctx.arc(q.x, q.y, q.w * rem * 3.5, 0, 2 * Math.PI); ctx.fill();
+        }
         if (rising) ctx.restore();
       }
       for (let k = ps.length - 1; k >= 0; k--) if (ps[k].life >= ps[k].max) ps.splice(k, 1);
