@@ -60,7 +60,7 @@ The selected key acts as a brush. Only one brush is active at a time: one of the
 ### Notes
 
 - Notes mode makes the brush add or remove small notes in empty cells instead of writing letters.
-- With Auto-clear notes on, writing a letter also removes it from the notes in its row, column, and 3×3 box.
+- With Auto-clear notes on, writing a letter, by hand or by hint, also removes it from the notes in its row, column, and 3×3 box.
 
 ### Undo
 
