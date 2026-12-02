@@ -980,12 +980,6 @@
     if (e.key.toLowerCase() === "h") { if (settings.hints) hint(); return; }
   });
 
-  document.addEventListener("click", (e) => {
-    if (document.querySelector("dialog[open]")) return;
-    if (e.target.closest("button, a, input, label, dialog, #board, #pad")) return;
-    drop();
-  });
-
   // A press plays the sound its release will make, and the release then acts in silence, so sounds are never late.
   // While held, keys and Notes show an in-between look and only switch on release.
   // Exceptions: Start and Reset click on press but keep the reset sound with the power cycle; touches inside a sheet that scrolls stay silent until release, since a press there may start a scroll. Tapping outside a sheet plays its dismiss sound on release, as it closes.
@@ -1010,14 +1004,15 @@
   const settle = (ms) => { clearTimeout(clearPaid); clearPaid = setTimeout(() => { prepaid.length = 0; }, ms); };
   document.addEventListener("pointerdown", (e) => {
     flush();
+    away = null;
     clearTimeout(clearPaid);
     prepaid.length = 0;
     unhold();
     unpress();
     if (e.button !== 0 || !e.isPrimary) return;
     const t = e.target, open = document.querySelector("dialog[open]");
-    // Tapping away only deselects, so it acts at once.
-    if (!open && !t.closest("button, a, input, label, dialog, #board, #pad")) return void drop();
+    // Tapping away deselects on release, so a drag or pull to refresh doesn't count.
+    if (!open && !t.closest("button, a, input, label, dialog, #board, #pad")) { away = { id: e.pointerId, x: e.clientX, y: e.clientY }; return; }
     pressed = t.closest("button:not(:disabled)");
     pressId = e.pointerId;
     // Debounce: a second press on the same control right after its release is contact bounce, not a tap.
@@ -1041,7 +1036,8 @@
   // A release on the pressed button acts right there, instead of waiting for the browser's click, which a slightly shifted or long touch never sends. The browser's own click, if it does come, is dropped.
   const SLOP = 10;
   const BOUNCE_MS = 120;
-  let pressed = null, pressId = -1, acted = null, pending = null, lastAct = { el: null, at: 0 };
+  let pressed = null, pressId = -1, acted = null, pending = null, lastAct = { el: null, at: 0 }, away = null;
+  window.addEventListener("pointermove", (e) => { if (away && e.pointerId === away.id && Math.hypot(e.clientX - away.x, e.clientY - away.y) > SLOP) away = null; }, true);
   // A release still waiting out the held look's minimum time acts at once when the next press lands.
   function flush() { if (pending) { clearTimeout(pending.timer); pending.fire(); } }
   window.addEventListener("click", (e) => {
@@ -1053,9 +1049,12 @@
   // The pressed look is a class rather than :active, so it clears the moment a press turns into a scroll.
   const unpress = () => document.querySelectorAll(".pressing").forEach((el) => el.classList.remove("pressing"));
   // A press that turns into a scroll is dropped: its pressed look clears, its release does nothing, and its sounds lapse.
-  const dropPress = () => { pressed = null; acted = null; unpress(); unhold(); settle(0); };
-  document.addEventListener("scroll", () => { if (pressed || document.querySelector(".pressing")) dropPress(); }, true);
+  const dropPress = () => { pressed = null; acted = null; away = null; unpress(); unhold(); settle(0); };
+  document.addEventListener("scroll", () => { if (pressed || away || document.querySelector(".pressing")) dropPress(); }, true);
   window.addEventListener("pointerup", (e) => {
+    const a = away;
+    away = null;
+    if (a && e.pointerId === a.id && Math.hypot(e.clientX - a.x, e.clientY - a.y) <= SLOP) drop();
     unpress();
     unholdSoon(120); settle(120);
     const el = pressed;
@@ -1070,7 +1069,7 @@
     const wait = el.classList.contains("held") ? HOLD_MIN_MS - (performance.now() - heldAt) : 0;
     if (wait > 0) { clearTimeout(unholdTimer); settle(wait + 120); pending = { fire, timer: setTimeout(fire, wait) }; } else fire();
   }, true);
-  window.addEventListener("pointercancel", () => { pressed = null; unpress(); unholdSoon(0); settle(120); }, true);
+  window.addEventListener("pointercancel", () => { pressed = null; away = null; unpress(); unholdSoon(0); settle(120); }, true);
   window.addEventListener("click", () => settle(0), true);
   window.addEventListener("click", unhold);
 
