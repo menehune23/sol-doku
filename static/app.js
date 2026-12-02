@@ -572,6 +572,8 @@
           vx: Math.cos(a) * v, vy: Math.sin(a) * v,
           life: 0, max: 70 + Math.random() * 50, w: 0.035 + Math.random() * 0.035,
         });
+        // A batch drawn in one frame ticks across that frame, or across 60 ms for the opening burst.
+        if (sheet.open) SFX.spark((ps.at(-1).x) / W, Math.random() * (n > 2 ? 0.06 : 0.016));
       }
     };
     const burstMs = 1000, rate = continuous ? 30 : 45;
@@ -621,7 +623,6 @@
         if (rising) ctx.restore();
       }
       for (let k = ps.length - 1; k >= 0; k--) if (ps[k].life >= ps[k].max) ps.splice(k, 1);
-      SFX.crackle(emitting && sheet.open);
       if ((ps.length || emitting) && sheet.open) requestAnimationFrame(tick);
       else { ctx.clearRect(0, 0, W, H); cv.hidePopover(); }
     };

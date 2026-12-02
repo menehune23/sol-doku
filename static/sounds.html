@@ -73,7 +73,9 @@
     crk.addEventListener("pointerdown", () => {
       crackling = !crackling;
       if (crackling) SFX.play("on");
-      setTimeout(() => SFX.crackle(crackling), 150);
+      // Ticks at random moments, 30 a second, like the sparks over a flawless win.
+      const tick = () => { if (crackling) { SFX.spark(Math.random()); setTimeout(tick, -Math.log(1 - Math.random()) / 30 * 1000); } };
+      setTimeout(tick, 150);
       crk.textContent = "Spark crackle: " + (crackling ? "on" : "off");
       crk.classList.toggle("playing", crackling);
     });

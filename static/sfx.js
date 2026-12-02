@@ -104,38 +104,27 @@ window.SFX = (() => {
       const top = levels.indexOf(Math.max(...levels)), max = levels[top];
       return { times: times.slice(0, top + 1), levels: levels.slice(0, top + 1).map((v) => v / max) };
     },
-    // A soft electric crackle under the sparks. Cheap to call every frame: it only acts when its state changes.
-    // Fresh one-second stretches of random ticks are queued back to back as it plays, so it never repeats.
-    crackle(play) {
-      play = play && on && ctx?.state === "running" && !document.hidden;
-      if (play) {
-        if (crk?.ctx !== ctx) {
-          const f = ctx.createBiquadFilter(), g = ctx.createGain();
-          f.type = "bandpass"; f.frequency.value = 800; f.Q.value = 0.7;
-          g.gain.setValueAtTime(0, ctx.currentTime);
-          g.gain.linearRampToValueAtTime(CRACKLE_GAIN, ctx.currentTime + 0.05);
-          f.connect(g).connect(out);
-          crk = { ctx, f, g, srcs: new Set(), next: ctx.currentTime };
-        }
-        while (crk.next < ctx.currentTime + 0.5) {
-          const src = ctx.createBufferSource(), at = Math.max(crk.next, ctx.currentTime);
-          src.buffer = crackleBuffer(ctx);
-          src.connect(crk.f);
-          src.start(at);
-          crk.next = at + 1;
-          const live = crk;
-          live.srcs.add(src);
-          src.onended = () => live.srcs.delete(src);
-        }
-      } else if (crk) {
-        if (crk.ctx === ctx) {
-          const t = ctx.currentTime;
-          crk.g.gain.setValueAtTime(crk.g.gain.value, t);
-          crk.g.gain.linearRampToValueAtTime(0, t + 0.3);
-          crk.srcs.forEach((src) => src.stop(t + 0.31));
-        }
-        crk = null;
+    // One soft electric tick as a spark leaves the sheet. x is where it leaves, from 0 (left) to 1 (right); delay is in seconds.
+    spark(x = 0.5, delay = 0) {
+      if (!on || ctx?.state !== "running" || document.hidden) return;
+      if (sparkBus?.ctx !== ctx) {
+        const f = ctx.createBiquadFilter();
+        f.type = "bandpass"; f.frequency.value = 800; f.Q.value = 0.7;
+        f.connect(out);
+        sparkBus = { ctx, f, ticks: Array.from({ length: TICKS }, () => tickBuffer(ctx)) };
       }
+      const src = ctx.createBufferSource(), g = ctx.createGain();
+      src.buffer = sparkBus.ticks[Math.floor(Math.random() * TICKS)];
+      src.playbackRate.value = 0.85 + 0.3 * Math.random();
+      g.gain.value = SPARK_GAIN * (0.3 + 0.7 * Math.random() ** 2);
+      let n = src.connect(g);
+      if (ctx.createStereoPanner) {
+        const pan = ctx.createStereoPanner();
+        pan.pan.value = (Math.min(1, Math.max(0, x)) * 2 - 1) * 0.6;
+        n = n.connect(pan);
+      }
+      n.connect(sparkBus.f);
+      src.start(ctx.currentTime + delay);
     },
     // A low hum under the solved grid that swells as it brightens: loudest at atMs (a performance.now() time), then every HUM_PERIOD.
     // depth 0 holds it steady. It starts once audio is running and comes back after audio restarts.
@@ -149,21 +138,15 @@ window.SFX = (() => {
     set volume(v) { vol = v; if (out) out.gain.value = level(v); },
   };
   let vol = 100;
-  const CRACKLE_GAIN = 1.125;
-  let crk = null;
-  // One second of soft, rounded ticks at random moments, about 16 a second, with room for the last tick to ring past the second.
-  function crackleBuffer(c) {
-    const sr = c.sampleRate, n = Math.round(1.03 * sr), b = c.createBuffer(1, n, sr), d = b.getChannelData(0);
-    const rise = Math.round(0.003 * sr);
-    for (let t = 0; ; ) {
-      t += Math.round(-Math.log(1 - Math.random()) / 16 * sr);
-      if (t >= sr) break;
-      const a = (0.3 + 0.7 * Math.random() ** 2) * (Math.random() < 0.5 ? -1 : 1);
-      const len = Math.round((0.008 + 0.010 * Math.random()) * sr);
-      for (let k = 0; k < len; k++) {
-        const e = Math.exp(-3.5 * k / len) * (k < rise ? Math.sin(Math.PI / 2 * k / rise) ** 2 : 1);
-        d[t + k] += a * (Math.random() * 2 - 1) * e;
-      }
+  const SPARK_GAIN = 0.85, TICKS = 24;
+  let sparkBus = null;
+  // A soft, rounded tick of noise, 8 to 18 ms long.
+  function tickBuffer(c) {
+    const sr = c.sampleRate, len = Math.round((0.008 + 0.010 * Math.random()) * sr);
+    const b = c.createBuffer(1, len, sr), d = b.getChannelData(0), rise = Math.round(0.003 * sr);
+    for (let k = 0; k < len; k++) {
+      const e = Math.exp(-3.5 * k / len) * (k < rise ? Math.sin(Math.PI / 2 * k / rise) ** 2 : 1);
+      d[k] = (Math.random() * 2 - 1) * e;
     }
     return b;
   }
