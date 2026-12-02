@@ -1011,7 +1011,7 @@
     unpress();
     if (e.button !== 0 || !e.isPrimary) return;
     const t = e.target, open = document.querySelector("dialog[open]");
-    // Tapping away deselects on release, so a drag or pull to refresh doesn't count.
+    // Tapping away deselects on release, so a drag or scroll doesn't count.
     if (!open && !t.closest("button, a, input, label, dialog, #board, #pad")) { away = { id: e.pointerId, x: e.clientX, y: e.clientY }; return; }
     pressed = t.closest("button:not(:disabled)");
     pressId = e.pointerId;
