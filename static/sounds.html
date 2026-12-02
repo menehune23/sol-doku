@@ -28,7 +28,6 @@
     .lvl button { flex: 1 0 100%; min-height: 1.75rem; padding: 0 0.5rem; font-size: 0.6875rem; text-align: center; }
     .lvl button:disabled { opacity: 0.35; cursor: default; }
     button { position: relative; }
-    .glow { position: absolute; inset: -1px; pointer-events: none; opacity: 0; box-shadow: 0 0 0.9rem rgba(222, 138, 51, 0.8), inset 0 0 0.6rem rgba(222, 138, 51, 0.6); }
     #fx { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 5; }
     pre { background: #111; border: 1px solid rgba(222, 138, 51, 0.35); padding: 0.75rem; font: 0.6875rem/1.45 ui-monospace, Menlo, monospace; white-space: pre-wrap; -webkit-user-select: text; user-select: text; margin: 0 0 0.5rem; }
   </style>
@@ -49,7 +48,7 @@
       ["Clacks", [["keyOn", "Clack up", "Key or eraser selected"], ["keyOff", "Clack down", "Key deselected, tap away"]]],
       ["Grid", [["write", "Write", "Letter painted"], ["eraseVal", "Erase letter", "Letter cleared"], ["erase", "Undo", "Undo pressed"], ["hint", "Hint", "Hint fills a cell"], ["mistake", "Mistake", "Wrong letter"]]],
       ["Dialogs", [["open", "Open", "Dialog opens"], ["dismiss", "Dismiss", "Dialog closes"]]],
-      ["Events", [["reset", "Reset", "Grid power cycle"], ["solved", "Solved", "Grid finished, then the hum"]]],
+      ["Events", [["reset", "Reset", "Grid power cycle"], ["solved", "Solved", "Grid finished"]]],
     ];
     let saved = {}, levels = {};
     try { saved = JSON.parse(localStorage.getItem("sudoku.settings")) || {}; } catch (e) {}
@@ -109,8 +108,6 @@
     document.addEventListener("scroll", drop, true);
     const fire = (b, name) => {
       SFX.play(name);
-      // As at the end of a game, the hum starts at its peak as the solved sound ends.
-      if (name === "solved") setHum(true, performance.now() + SFX.latency + SFX.shape(name).end * 1000);
       b.classList.add("playing");
       setTimeout(() => b.classList.remove("playing"), Math.max(150, SFX.shape(name).end * 1000));
     };
@@ -141,20 +138,6 @@
       if (on) setTimeout(() => sparks(++sparkRun), 150); else sparkRun++;
     });
     amb.append(cell(crk, "spark", "Spark ticks", true));
-    const hm = document.createElement("button"); hm.innerHTML = "Solved hum: off<small>Pulses with the solved grid's glow</small>";
-    const glow = document.createElement("span"); glow.className = "glow"; hm.append(glow);
-    let humming = false;
-    // The glow peaks at at, then every 4 s, and the hum swells with it, as on the solved grid.
-    function setHum(on, at = performance.now() + 150) {
-      humming = on;
-      hm.firstChild.textContent = "Solved hum: " + (on ? "on" : "off");
-      glow.getAnimations().forEach((a) => a.cancel());
-      if (!on) return SFX.hum(false);
-      setTimeout(() => { if (humming) SFX.hum(true, at, 0.8); }, 150);
-      glow.animate([1, 0, 1].map((opacity) => ({ opacity, easing: "ease-in-out" })), { duration: 4000, iterations: Infinity }).startTime = at;
-    }
-    press(hm, () => setHum(!humming));
-    amb.append(cell(hm, "hum", "Solved hum", true));
 
     // A copy of the game's spark drawing, so the sample looks like the game.
     function sparks(run) {
