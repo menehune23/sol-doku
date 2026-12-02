@@ -116,7 +116,7 @@ window.SFX = (() => {
       const src = ctx.createBufferSource(), g = ctx.createGain();
       src.buffer = sparkBus.ticks[Math.floor(Math.random() * TICKS)];
       src.playbackRate.value = 0.85 + 0.3 * Math.random();
-      g.gain.value = SPARK_GAIN * (0.3 + 0.7 * Math.random() ** 2);
+      g.gain.value = trimOf("spark") * SPARK_GAIN * (0.3 + 0.7 * Math.random() ** 2);
       let n = src.connect(g);
       if (ctx.createStereoPanner) {
         const pan = ctx.createStereoPanner();
@@ -132,12 +132,21 @@ window.SFX = (() => {
       humWant = want ? { atMs, depth } : null;
       syncHum();
     },
+    // Scales one sound's level (by name, or "spark" or "hum"), for tuning in the sound demo.
+    trim(name, k) {
+      trims[name] = k;
+      if (name === "hum" && hum?.ctx === ctx && ctx.state === "running" && humWant) {
+        hum.g.gain.cancelScheduledValues(ctx.currentTime);
+        hum.g.gain.setTargetAtTime(k, ctx.currentTime, 0.05);
+      }
+    },
     // When a sound ends, in seconds, so visuals can follow it.
     shape(name) { return { end: Math.max(...SOUNDS[name].map((l) => (l.at || 0) + l.dur)) }; },
     get volume() { return vol; },
     set volume(v) { vol = v; if (out) out.gain.value = level(v); },
   };
   let vol = 100;
+  const trims = {}, trimOf = (name) => trims[name] ?? 1;
   const SPARK_GAIN = 0.49, TICKS = 24;
   let sparkBus = null;
   // A snappy tick of noise, 8 to 18 ms long.
@@ -174,7 +183,7 @@ window.SFX = (() => {
     const start = Math.max(now, peak);
     const g = ctx.createGain(), swell = ctx.createGain(), lfo = ctx.createOscillator(), lg = ctx.createGain();
     g.gain.setValueAtTime(0, start);
-    g.gain.linearRampToValueAtTime(1, start + 1.5);
+    g.gain.linearRampToValueAtTime(trimOf("hum"), start + 1.5);
     // A cosine at the pulse's rate, phased to peak at peak, starting now.
     const ph = 2 * Math.PI * (now - peak) / HUM_PERIOD;
     lfo.setPeriodicWave(ctx.createPeriodicWave(new Float32Array([0, Math.cos(ph)]), new Float32Array([0, -Math.sin(ph)]), { disableNormalization: true }));
@@ -310,11 +319,11 @@ window.SFX = (() => {
   // Its layers shift together, so they stay in tune with each other.
   const DITHER = { pitch: 0.1, level: 0.25 };
   const jitter = (amount) => 1 + (Math.random() * 2 - 1) * amount;
-  function dithered(layers) {
+  function dithered(layers, k = 1) {
     const pitch = jitter(DITHER.pitch), gain = jitter(DITHER.level);
     return layers.map((L) => ({
       ...L,
-      gain: L.gain * gain,
+      gain: L.gain * gain * k,
       f0: L.f0 && L.f0 * pitch,
       f1: L.f1 && L.f1 * pitch,
       filter: L.filter && [L.filter[0], L.filter[1] * pitch, ...L.filter.slice(2)],
@@ -342,8 +351,8 @@ window.SFX = (() => {
       const t0 = Math.max(ctx.currentTime + 0.005, SPEAKER_READY_AT);
       // Taps play instantly; a flutter paired with a tap waits its gap.
       const lag = main && sheet ? PAIR_GAP[sheet] : 0;
-      if (main) dithered(SOUNDS[main]).forEach((L) => layer(L, t0));
-      if (sheet) dithered(SOUNDS[sheet]).forEach((L) => layer(L, t0 + lag));
+      if (main) dithered(SOUNDS[main], trimOf(main)).forEach((L) => layer(L, t0));
+      if (sheet) dithered(SOUNDS[sheet], trimOf(sheet)).forEach((L) => layer(L, t0 + lag));
     }, 0);
   }
 

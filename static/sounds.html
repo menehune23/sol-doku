@@ -10,7 +10,7 @@
     h1 { font-size: 1rem; letter-spacing: 0.12em; text-transform: uppercase; color: #DE8A33; margin: 0 0 0.25rem; }
     p { margin: 0 0 1rem; opacity: 0.7; font-size: 0.8125rem; }
     h2 { font-size: 0.75rem; letter-spacing: 0.14em; text-transform: uppercase; opacity: 0.6; margin: 1.25rem 0 0.5rem; }
-    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+    .row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0.5rem; }
     button { font: inherit; color: inherit; min-height: 3.25rem; padding: 0.5rem 0.625rem; text-align: left; background: #222; border: 1px solid rgba(222, 138, 51, 0.6); cursor: pointer; }
     button small { display: block; opacity: 0.55; font-size: 0.6875rem; }
     button.playing { background: #DE8A33; color: #141414; }
@@ -18,15 +18,28 @@
     header { display: flex; align-items: baseline; gap: 0.75rem; margin: 0 0 0.25rem; }
     header h1 { margin: 0; }
     #version { margin-left: auto; font-size: 0.6875rem; letter-spacing: 0.08em; opacity: 0.7; white-space: nowrap; pointer-events: none; }
+    .cell { display: flex; flex-direction: column; gap: 0.25rem; }
+    .cell.wide { grid-column: 1 / -1; }
+    .cell button { width: 100%; }
+    .lvl { display: flex; align-items: center; gap: 0.5rem; font-size: 0.6875rem; opacity: 0.8; }
+    .lvl input { flex: 1; min-width: 0; accent-color: #DE8A33; margin: 0; height: 1.75rem; }
+    .lvl span { width: 2.75rem; text-align: right; font-variant-numeric: tabular-nums; }
+    button { position: relative; }
+    .glow { position: absolute; inset: -1px; pointer-events: none; opacity: 0; box-shadow: 0 0 0.9rem rgba(222, 138, 51, 0.8), inset 0 0 0.6rem rgba(222, 138, 51, 0.6); }
+    #fx { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 5; }
+    pre { background: #111; border: 1px solid rgba(222, 138, 51, 0.35); padding: 0.75rem; font: 0.6875rem/1.45 ui-monospace, Menlo, monospace; white-space: pre-wrap; -webkit-user-select: text; user-select: text; margin: 0 0 0.5rem; }
   </style>
 </head>
 <body>
   <header><h1>Sol-doku sounds</h1><span id="version"></span></header>
-  <p>Each button plays on press, through the game's own sound code at your saved Volume setting.</p>
+  <p>Each button plays on press, through the game's own sound code at your saved Volume setting. Sliders set each sound's level: 50% is as tuned, 100% is 4x as loud. They only change this page.</p>
   <div id="list"></div>
+  <h2>Levels to send</h2>
+  <pre id="cfg"></pre>
+  <div class="row"><button class="wide" id="copy">Copy levels</button><button class="wide" id="reset">Reset all to 50%</button></div>
+  <canvas id="fx"></canvas>
   <script>document.write('<script src="sfx.js?t=' + Date.now() + '"><\/script>');</script>
   <script>
-    fetch("version.json", { cache: "no-store" }).then((r) => r.json()).then((j) => { document.getElementById("version").textContent = "v" + j.v; }).catch(() => {});
     const GROUPS = [
       ["Clicks", [["on", "Click up", "Buttons, Notes on, toggles on"], ["off", "Click down", "Cancel, Notes off, toggles off"]]],
       ["Notes", [["noteWrite", "Note write", "Note added"], ["noteDelete", "Note delete", "Note removed or notes erased"]]],
@@ -35,28 +48,154 @@
       ["Dialogs", [["open", "Open", "Dialog opens"], ["dismiss", "Dismiss", "Dialog closes"]]],
       ["Events", [["reset", "Reset", "Grid power cycle"], ["solved", "Solved", "Grid finished"]]],
     ];
-    let saved = {};
+    let saved = {}, levels = {};
     try { saved = JSON.parse(localStorage.getItem("sudoku.settings")) || {}; } catch (e) {}
+    try { levels = JSON.parse(localStorage.getItem("sudoku.soundLevels")) || {}; } catch (e) {}
     SFX.enabled = true;
     SFX.volume = typeof saved.volume === "number" ? saved.volume : 100;
-    const list = document.getElementById("list"), all = [];
+    let version = "";
+    fetch("version.json", { cache: "no-store" }).then((r) => r.json()).then((j) => { version = j.v; document.getElementById("version").textContent = "v" + j.v; showCfg(); }).catch(() => {});
+    const list = document.getElementById("list"), all = [], sliders = [];
+    // 50% plays as tuned and 100% at 4x, so the gain is (level / 50)².
+    const gainOf = (pct) => (pct / 50) ** 2;
+    const setLevel = (name, pct) => { levels[name] = pct; SFX.trim(name, gainOf(pct)); };
+    function showCfg() {
+      const rows = sliders.map(([name, label]) => {
+        const pct = levels[name] ?? 50, k = gainOf(pct);
+        const db = k ? (20 * Math.log10(k)).toFixed(1) : "-inf";
+        return `${(name + ":").padEnd(12)}${String(pct).padStart(3)}%  gain ${k.toFixed(2)}  ${db} dB${pct === 50 ? "" : "  *"}  (${label})`;
+      });
+      document.getElementById("cfg").textContent =
+        `Sol-doku sound levels, v${version}, Volume setting ${SFX.volume}\n` +
+        `50% = as tuned, gain = (level / 50)^2, * = changed\n` + rows.join("\n");
+    }
+    // Wraps a button with its own level slider.
+    function cell(b, name, label, wide) {
+      const c = document.createElement("div"); c.className = "cell" + (wide ? " wide" : "");
+      const l = document.createElement("label"); l.className = "lvl";
+      const r = document.createElement("input"); r.type = "range"; r.min = 0; r.max = 100; r.step = 1;
+      r.setAttribute("aria-label", label + " level");
+      const v = document.createElement("span");
+      const pct = levels[name] ?? 50;
+      r.value = pct; v.textContent = pct + "%"; setLevel(name, pct);
+      r.addEventListener("input", () => {
+        const p = Number(r.value); v.textContent = p + "%"; setLevel(name, p);
+        localStorage.setItem("sudoku.soundLevels", JSON.stringify(levels)); showCfg();
+      });
+      l.append("Level", r, v); c.append(b, l);
+      sliders.push([name, label, r, v]);
+      return c;
+    }
     const fire = (b, name) => {
       SFX.play(name);
       b.classList.add("playing");
       setTimeout(() => b.classList.remove("playing"), Math.max(150, SFX.shape(name).end * 1000));
     };
-    for (const [title, items] of GROUPS) {
+    const section = (title) => {
       const h = document.createElement("h2"); h.textContent = title; list.append(h);
       const row = document.createElement("div"); row.className = "row"; list.append(row);
+      return row;
+    };
+    for (const [title, items] of GROUPS) {
+      const row = section(title);
       for (const [name, label, where] of items) {
         const b = document.createElement("button");
         b.innerHTML = `${label}<small>${where}</small>`;
         b.addEventListener("pointerdown", () => fire(b, name));
-        row.append(b); all.push([b, name]);
+        row.append(cell(b, name, label)); all.push([b, name]);
       }
     }
-    const h = document.createElement("h2"); h.textContent = "Compare"; list.append(h);
-    const row = document.createElement("div"); row.className = "row"; list.append(row);
+
+    const amb = section("Solved grid");
+    // Sparks fly off the button's top edge, the way they leave the solved dialog in the game.
+    const crk = document.createElement("button"); crk.innerHTML = "Sparks: off<small>Flawless win, 15 a second</small>";
+    let sparkRun = 0;
+    crk.addEventListener("pointerdown", () => {
+      const on = !crk.classList.contains("playing");
+      crk.classList.toggle("playing", on);
+      crk.firstChild.textContent = "Sparks: " + (on ? "on" : "off");
+      SFX.play(on ? "on" : "off");
+      if (on) setTimeout(() => sparks(++sparkRun), 150); else sparkRun++;
+    });
+    amb.append(cell(crk, "spark", "Spark ticks", true));
+    const hm = document.createElement("button"); hm.innerHTML = "Solved hum: off<small>Pulses with the solved grid's glow</small>";
+    const glow = document.createElement("span"); glow.className = "glow"; hm.append(glow);
+    let humming = false;
+    hm.addEventListener("pointerdown", () => {
+      humming = !humming;
+      hm.firstChild.textContent = "Solved hum: " + (humming ? "on" : "off");
+      glow.getAnimations().forEach((a) => a.cancel());
+      if (humming) {
+        // The glow peaks at at, then every 4 s, and the hum swells with it, as on the solved grid.
+        const at = performance.now() + 150;
+        setTimeout(() => SFX.hum(true, at, 0.8), 150);
+        const anim = glow.animate([1, 0, 1].map((opacity) => ({ opacity, easing: "ease-in-out" })), { duration: 4000, iterations: Infinity });
+        anim.startTime = at;
+      } else SFX.hum(false);
+    });
+    amb.append(cell(hm, "hum", "Solved hum", true));
+
+    // A copy of the game's spark drawing, so the sample looks like the game.
+    function sparks(run) {
+      const cv = document.getElementById("fx"), dpr = devicePixelRatio || 1;
+      const W = innerWidth, H = innerHeight;
+      cv.width = W * dpr; cv.height = H * dpr;
+      const ctx = cv.getContext("2d");
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+      const color = "#DE8A33", g = 0.018 * rem, rate = 15, ps = [];
+      const emit = (n) => {
+        const r = crk.getBoundingClientRect();
+        for (let k = 0; k < n; k++) {
+          const a = -Math.PI / 2 + (Math.random() - 0.5) * 1.4;
+          const v = (0.45 + Math.random() * 0.7) * rem;
+          ps.push({ x: r.left + Math.random() * r.width, y: r.top, vx: Math.cos(a) * v, vy: Math.sin(a) * v,
+            life: 0, max: 70 + Math.random() * 50, w: 0.035 + Math.random() * 0.035 });
+          if (run === sparkRun) SFX.spark(ps.at(-1).x / W, Math.random() * (n > 2 ? 0.06 : 0.016));
+        }
+      };
+      let last = 0, next = 0;
+      emit(8);
+      const tick = (now) => {
+        const emitting = run === sparkRun;
+        if (last && now - last > 100) { if (next) next += now - last; last = now - 1000 / 60; }
+        const dt = last ? Math.min((now - last) / (1000 / 60), 3) : 1;
+        if (emitting && last) {
+          next ||= now;
+          let n = 0;
+          for (; next <= now; n++) next += -Math.log(1 - Math.random()) / rate * 1000;
+          emit(n);
+        }
+        last = now;
+        ctx.clearRect(0, 0, W, H);
+        const edge = crk.getBoundingClientRect().top, fadeBelow = 2 * rem;
+        const above = new Path2D(); above.rect(0, 0, W, edge);
+        ctx.globalCompositeOperation = "lighter";
+        ctx.lineCap = "round";
+        for (const q of ps) {
+          const px = q.x, py = q.y, drag = 0.985 ** dt;
+          q.vy += g * dt; q.vx *= drag; q.vy *= drag;
+          q.x += q.vx * dt; q.y += q.vy * dt; q.life += dt;
+          const rising = q.vy < 0;
+          const f = (1 - q.life / q.max) * (rising ? 1 : Math.min(1, 1 - (q.y - edge) / fadeBelow));
+          if (f <= 0) { if (!rising && q.y > edge) q.life = q.max; continue; }
+          if (rising) { ctx.save(); ctx.clip(above); }
+          ctx.globalAlpha = f; ctx.strokeStyle = color; ctx.lineWidth = q.w * rem * 3;
+          ctx.beginPath(); ctx.moveTo(px - q.vx * 0.8, py - q.vy * 0.8); ctx.lineTo(q.x, q.y); ctx.stroke();
+          ctx.strokeStyle = "#fff"; ctx.globalAlpha = f * f; ctx.lineWidth = q.w * rem; ctx.stroke();
+          if (q.life < 6) {
+            ctx.globalAlpha = 1 - q.life / 6; ctx.fillStyle = "#fff";
+            ctx.beginPath(); ctx.arc(q.x, q.y, q.w * rem * 3.5, 0, 2 * Math.PI); ctx.fill();
+          }
+          if (rising) ctx.restore();
+        }
+        for (let k = ps.length - 1; k >= 0; k--) if (ps[k].life >= ps[k].max) ps.splice(k, 1);
+        if (ps.length || emitting) requestAnimationFrame(tick); else ctx.clearRect(0, 0, W, H);
+      };
+      requestAnimationFrame(tick);
+    }
+
+    const cmp = section("Compare");
     const seq = document.createElement("button"); seq.className = "wide"; seq.textContent = "Play all in order";
     let run = 0;
     seq.addEventListener("pointerdown", async () => {
@@ -67,28 +206,20 @@
         await new Promise((r) => setTimeout(r, SFX.shape(name).end * 1000 + 600));
       }
     });
-    row.append(seq);
-    const crk = document.createElement("button"); crk.className = "wide"; crk.textContent = "Spark crackle: off";
-    let crackling = false;
-    crk.addEventListener("pointerdown", () => {
-      crackling = !crackling;
-      if (crackling) SFX.play("on");
-      // Ticks at random moments, 30 a second, like the sparks over a flawless win.
-      const tick = () => { if (crackling) { SFX.spark(Math.random()); setTimeout(tick, -Math.log(1 - Math.random()) / 30 * 1000); } };
-      setTimeout(tick, 150);
-      crk.textContent = "Spark crackle: " + (crackling ? "on" : "off");
-      crk.classList.toggle("playing", crackling);
+    cmp.append(seq);
+
+    const copy = document.getElementById("copy");
+    copy.addEventListener("click", async () => {
+      const text = document.getElementById("cfg").textContent;
+      try { await navigator.clipboard.writeText(text); copy.textContent = "Copied"; }
+      catch (e) { getSelection().selectAllChildren(document.getElementById("cfg")); copy.textContent = "Selected, copy it"; }
+      setTimeout(() => { copy.textContent = "Copy levels"; }, 1500);
     });
-    row.append(crk);
-    const hm = document.createElement("button"); hm.className = "wide"; hm.textContent = "Solved hum: off";
-    let humming = false;
-    hm.addEventListener("pointerdown", () => {
-      humming = !humming;
-      setTimeout(() => SFX.hum(humming), 150);
-      hm.textContent = "Solved hum: " + (humming ? "on" : "off");
-      hm.classList.toggle("playing", humming);
+    document.getElementById("reset").addEventListener("click", () => {
+      for (const [name, , r, v] of sliders) { r.value = 50; v.textContent = "50%"; setLevel(name, 50); }
+      localStorage.setItem("sudoku.soundLevels", JSON.stringify(levels)); showCfg();
     });
-    row.append(hm);
+    showCfg();
   </script>
 </body>
 </html>
