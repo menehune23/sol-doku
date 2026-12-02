@@ -751,7 +751,23 @@
   window.addEventListener("pagehide", leave);
 
   // Home Screen apps resume instead of reloading, so on launch and on each return, reload in place if the server has a newer version.
+  // The service worker keeps the app on the device for offline play; offline, the check just fails and play goes on.
   const running = $("#version").textContent.trim().replace(/^v/, "");
+  const sw = navigator.serviceWorker;
+  if (sw) sw.register("sw.js").catch(() => {});
+  async function fetchUpdate() {
+    const reg = sw && (await sw.getRegistration().catch(() => null));
+    if (!reg) return fetch(location.pathname, { cache: "reload" }).catch(() => {});
+    await reg.update();
+    const next = reg.installing || reg.waiting;
+    if (!next) return;
+    await new Promise((done) => {
+      const check = () => { if (next.state === "activated" || next.state === "redundant") done(); };
+      next.addEventListener("statechange", check);
+      setTimeout(done, 15000);
+      check();
+    });
+  }
   let checking = false;
   async function checkUpdate() {
     if (checking || document.hidden) return;
@@ -761,7 +777,7 @@
       const [tried, at] = (sessionStorage.getItem("sudoku.update") || "").split("@");
       if (v && v !== running && !(tried === v && Date.now() - at < 300000)) {
         sessionStorage.setItem("sudoku.update", v + "@" + Date.now());
-        await fetch(location.pathname, { cache: "reload" }).catch(() => {});
+        await fetchUpdate();
         save();
         location.reload();
       }
