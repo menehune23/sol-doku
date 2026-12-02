@@ -52,7 +52,7 @@
     clearTimeout(unpauseTimer);
     root.classList.toggle("paused", on);
     root.classList.toggle("unpausing", !on);
-    if (!on) { unpauseTimer = setTimeout(() => root.classList.remove("unpausing"), 160); save(); }
+    if (!on) { unpauseTimer = setTimeout(() => root.classList.remove("unpausing"), 270); save(); }
   };
   const DEFAULT_LEVEL = "easy";
   let pendingLevel = DEFAULT_LEVEL;
@@ -742,7 +742,7 @@
       dlg.close();
       dlg.classList.remove("closing");
       if (after) after();
-    }, 147);
+    }, 250);
   }
   // Top buttons and dialog buttons click on, dismiss buttons click off, and toggles follow their state.
   document.querySelectorAll(".icon-btn, #solved-btn").forEach((b) => b.addEventListener("click", () => sfx("on")));
