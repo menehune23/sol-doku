@@ -14,6 +14,7 @@ Sol-doku is a sci-fi Sudoku game played with letters from [Sol](https://github.c
 - **Versions:** staging builds are prereleases, like `1.0.24-rc.1`, and production uses plain versions, like `1.0.24`. The rc number goes up with each staging build. `tools/bump_version.sh` stamps the version into `index.html`, `sw.js`, and `version.json`: with no argument it makes the next rc, and `release` drops the rc part. Production is only updated with the owner's approval.
 - **Updates:** the app checks `version.json` when it opens and each time you come back to it. If the server has a different version, it downloads the new files, saves the game, and reloads itself. It won't retry the same version within 5 minutes.
 - **Offline:** after the first visit, the app keeps its files and fonts on the device, so it opens and plays without internet. Offline, the update check fails quietly and play continues.
+- **Installing:** on Android, and in Chrome or Edge on a computer, the browser's menu can install the app. Once installed, it opens in its own window with its own icon.
 
 ## Screen layout
 
@@ -193,7 +194,9 @@ Everything is saved in the browser's local storage, under keys that start with `
 | `static/sounds.html` | Sound demo page |
 | `static/version.json` | Current version, used for updates |
 | `static/sw.js` | Service worker that keeps the app on the device for offline play |
+| `static/manifest.webmanifest` | App name, icons, and full-screen mode for installing |
+| `static/icon-*.png` | Install icons |
 | `static/fonts/` | The Chakra Petch and Share Tech Mono fonts the app uses, and the Sol font |
 | `server.py` | Local and staging server |
 | `tools/bump_version.sh` | Version stamping |
-| `make_icon.py` | Builds the Home Screen icon into `index.html` |
+| `icon/render.py` | Builds the Home Screen icon into `index.html`, and the install icons |
