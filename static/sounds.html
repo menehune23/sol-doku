@@ -78,6 +78,15 @@
       crk.classList.toggle("playing", crackling);
     });
     row.append(crk);
+    const hm = document.createElement("button"); hm.className = "wide"; hm.textContent = "Solved hum: off";
+    let humming = false;
+    hm.addEventListener("pointerdown", () => {
+      humming = !humming;
+      setTimeout(() => SFX.hum(humming), 150);
+      hm.textContent = "Solved hum: " + (humming ? "on" : "off");
+      hm.classList.toggle("playing", humming);
+    });
+    row.append(hm);
   </script>
 </body>
 </html>

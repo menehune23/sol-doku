@@ -440,6 +440,7 @@
     } else if (!S.done && peak) {
       peak.remove();
       btnFlicker?.cancel();
+      SFX.hum(false);
     }
   }
 
@@ -454,7 +455,9 @@
   function flicker(peak, at = performance.now()) {
     btnFlicker?.cancel();
     peak.getAnimations().forEach((a) => a.cancel());
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return 1;
+    const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    SFX.hum(true, at, still ? 0 : 0.8);
+    if (still) return 1;
     const frames = (low) => [1, low, 1].map((opacity) => ({ opacity, easing: "ease-in-out" }));
     const o = { duration: 4000, iterations: Infinity };
     const loop = (anim) => { anim.startTime = at; return anim; };
@@ -887,6 +890,7 @@
     $(sel).addEventListener("change", (e) => {
       settings[key] = e.target.checked;
       store.set("sudoku.settings", settings);
+      SFX.enabled = settings.sound;
       showVolume();
       render();
     })
