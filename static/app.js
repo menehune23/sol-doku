@@ -60,6 +60,7 @@
     clearTimeout(unpauseTimer);
     root.classList.toggle("paused", on);
     root.classList.toggle("unpausing", !on);
+    holdGlow();
     if (!on) {
       unpauseTimer = setTimeout(() => root.classList.remove("unpausing"), 220);
       save();
@@ -449,6 +450,14 @@
     writeIn(i);
   }
 
+  // Pausing freezes the solved glow and its pulse where they are; continuing picks them up from there.
+  function holdGlow() {
+    const peak = boardEl.nextElementSibling?.classList.contains("peak") ? boardEl.nextElementSibling : null, btn = $("#solved-btn");
+    document.getAnimations().filter((a) => a.effect && (a.effect.target === peak || a.effect.target === btn)).forEach((a) => {
+      if (paused && a.playState === "running") a.pause();
+      else if (!paused && a.playState === "paused") a.play();
+    });
+  }
   // The solved pulse crossfades a static peak-state copy of the board, so only compositor opacity animates.
   function syncPeak() {
     const peak = boardEl.nextElementSibling?.classList.contains("peak") ? boardEl.nextElementSibling : null;
@@ -463,6 +472,7 @@
       boardEl.after(copy);
       if (revUp) glowUp(copy);
       else flicker(copy);
+      holdGlow();
     } else if (!S.done && peak) {
       peak.remove();
       btnFlicker?.cancel();
@@ -897,6 +907,7 @@
     $("#new-sheet").showModal();
   }
   $("#open-new").addEventListener("click", openNew);
+  $("#pause").addEventListener("click", () => { if (S && $("#loading").hidden) { setPaused(true); save(); } });
   // The grid collapses to a scanline, swaps, and powers back on, in time with the reset sound.
   // Any slow work (building a new grid) runs during the collapse so the swap stays on time.
   function powerCycle(swap, prep) {
