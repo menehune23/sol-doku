@@ -735,10 +735,16 @@
     renderTime();
     if (Math.floor(S.elapsed) % 5 === 0) save();
   }, 500);
-  // Leaving pauses the game, solved or not; the grid stays hidden until a press anywhere continues,
-  // and that press also wakes the audio.
+  // Leaving closes any open sheet at once and pauses the game, solved or not; the grid stays hidden until a press anywhere continues,
+  // and that press also wakes the audio. Results that were showing come back up after it.
   const leave = () => {
-    if (S && !document.querySelector("dialog[open]") && $("#loading").hidden) setPaused(true);
+    document.querySelectorAll("dialog[open]").forEach((dlg) => {
+      if (dlg.id === "win-sheet" && !dlg.classList.contains("closing")) winPending = true;
+      dlg.querySelector(".sheet-body").scrollTop = 0;
+      dlg.close();
+      dlg.classList.remove("closing");
+    });
+    if (S && $("#loading").hidden) setPaused(true);
     if (S) save();
   };
   document.addEventListener("visibilitychange", () => { last = performance.now(); if (document.hidden) leave(); });
