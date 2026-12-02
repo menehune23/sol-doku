@@ -74,7 +74,7 @@ window.SFX = (() => {
   const api = {
     play,
     get enabled() { return on; },
-    set enabled(v) { on = v; },
+    set enabled(v) { on = v; syncHum(); },
     // How long a sound takes to reach the speaker, in ms, so visuals can wait for it.
     get latency() { return ctx ? ((ctx.outputLatency || 0) + (ctx.baseLatency || 0)) * 1000 : 0; },
     // How loud a sound seems as it builds, up to its loudest moment: levels 0–1 at times in seconds.
@@ -104,27 +104,40 @@ window.SFX = (() => {
       const top = levels.indexOf(Math.max(...levels)), max = levels[top];
       return { times: times.slice(0, top + 1), levels: levels.slice(0, top + 1).map((v) => v / max) };
     },
-    // A soft electric crackle under the sparks. Cheap to call every frame: it only acts when its state changes.
-    crackle(play) {
-      play = play && on && ctx?.state === "running" && !document.hidden;
-      if (play && crk?.ctx !== ctx) {
-        if (!crkBuf || crkBuf.sampleRate !== ctx.sampleRate) crkBuf = crackleBuffer(ctx);
-        const src = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
-        src.buffer = crkBuf; src.loop = true;
-        f.type = "bandpass"; f.frequency.value = 800; f.Q.value = 0.7;
-        g.gain.setValueAtTime(0, ctx.currentTime);
-        g.gain.linearRampToValueAtTime(CRACKLE_GAIN, ctx.currentTime + 0.05);
-        src.connect(f).connect(g).connect(out);
-        src.start();
-        crk = { ctx, src, g };
-      } else if (!play && crk) {
-        if (crk.ctx === ctx) {
-          const t = ctx.currentTime;
-          crk.g.gain.setValueAtTime(crk.g.gain.value, t);
-          crk.g.gain.linearRampToValueAtTime(0, t + 0.3);
-          crk.src.stop(t + 0.31);
-        }
-        crk = null;
+    // One soft electric tick as a spark leaves the sheet. x is where it leaves, from 0 (left) to 1 (right); delay is in seconds.
+    spark(x = 0.5, delay = 0) {
+      if (!on || ctx?.state !== "running" || document.hidden) return;
+      if (sparkBus?.ctx !== ctx) {
+        const f = ctx.createBiquadFilter();
+        f.type = "bandpass"; f.frequency.value = 1400; f.Q.value = 0.6;
+        f.connect(out);
+        sparkBus = { ctx, f, ticks: Array.from({ length: TICKS }, () => tickBuffer(ctx)) };
+      }
+      const src = ctx.createBufferSource(), g = ctx.createGain();
+      src.buffer = sparkBus.ticks[Math.floor(Math.random() * TICKS)];
+      src.playbackRate.value = 0.85 + 0.3 * Math.random();
+      g.gain.value = trimOf("spark") * SPARK_GAIN * (0.3 + 0.7 * Math.random() ** 2);
+      let n = src.connect(g);
+      if (ctx.createStereoPanner) {
+        const pan = ctx.createStereoPanner();
+        pan.pan.value = (Math.min(1, Math.max(0, x)) * 2 - 1) * 0.6;
+        n = n.connect(pan);
+      }
+      n.connect(sparkBus.f);
+      src.start(ctx.currentTime + delay);
+    },
+    // A low hum under the solved grid that swells as it brightens: loudest at atMs (a performance.now() time), then every HUM_PERIOD.
+    // depth 0 holds it steady. It starts once audio is running and comes back after audio restarts.
+    hum(want, atMs = performance.now(), depth = 0.8) {
+      humWant = want ? { atMs, depth } : null;
+      syncHum();
+    },
+    // Scales one sound's level (by name, or "spark" or "hum"), for tuning in the sound demo.
+    trim(name, k) {
+      trims[name] = k;
+      if (name === "hum" && hum?.ctx === ctx && ctx.state === "running" && humWant) {
+        hum.g.gain.cancelScheduledValues(ctx.currentTime);
+        hum.g.gain.setTargetAtTime(k, ctx.currentTime, 0.05);
       }
     },
     // When a sound ends, in seconds, so visuals can follow it.
@@ -133,23 +146,64 @@ window.SFX = (() => {
     set volume(v) { vol = v; if (out) out.gain.value = level(v); },
   };
   let vol = 100;
-  const CRACKLE_GAIN = 1.125;
-  let crk = null, crkBuf = null;
-  // Two seconds of soft, rounded ticks, about 16 a second, looped.
-  function crackleBuffer(c) {
-    const sr = c.sampleRate, n = 2 * sr, b = c.createBuffer(1, n, sr), d = b.getChannelData(0);
-    const rise = Math.round(0.003 * sr);
-    for (let t = 0; ; ) {
-      t += Math.round(-Math.log(1 - Math.random()) / 16 * sr);
-      if (t >= n - 0.03 * sr) break;
-      const a = (0.3 + 0.7 * Math.random() ** 2) * (Math.random() < 0.5 ? -1 : 1);
-      const len = Math.round((0.008 + 0.010 * Math.random()) * sr);
-      for (let k = 0; k < len; k++) {
-        const e = Math.exp(-3.5 * k / len) * (k < rise ? Math.sin(Math.PI / 2 * k / rise) ** 2 : 1);
-        d[t + k] += a * (Math.random() * 2 - 1) * e;
-      }
+  const trims = {}, trimOf = (name) => trims[name] ?? 1;
+  const SPARK_GAIN = 0.49, TICKS = 24;
+  let sparkBus = null;
+  // A snappy tick of noise, 8 to 18 ms long.
+  function tickBuffer(c) {
+    const sr = c.sampleRate, len = Math.round((0.008 + 0.010 * Math.random()) * sr);
+    const b = c.createBuffer(1, len, sr), d = b.getChannelData(0), rise = Math.round(0.0005 * sr);
+    for (let k = 0; k < len; k++) {
+      const e = Math.exp(-5 * k / len) * (k < rise ? Math.sin(Math.PI / 2 * k / rise) ** 2 : 1);
+      d[k] = (Math.random() * 2 - 1) * e;
     }
     return b;
+  }
+
+  // Tuned so the solved sweep ends (at 1300 Hz) an exact fifth above the hum.
+  const HUM_PERIOD = 4, HUM = [[1300 / 12, 0.16], [1300 / 6, 0.1], [1300 / 4, 0.04]];
+  let hum = null, humWant = null;
+  function syncHum() {
+    const play = humWant && on && ctx?.state === "running" && !document.hidden;
+    if (play && hum?.ctx === ctx && hum.atMs === humWant.atMs && hum.depth === humWant.depth) return;
+    if (hum) {
+      if (hum.ctx === ctx && ctx.state === "running") {
+        const t = ctx.currentTime;
+        hum.g.gain.cancelScheduledValues(t);
+        hum.g.gain.setValueAtTime(hum.g.gain.value, t);
+        hum.g.gain.linearRampToValueAtTime(0, t + 0.4);
+        hum.nodes.forEach((n) => n.stop(t + 0.41));
+      }
+      hum = null;
+    }
+    if (!play) return;
+    const { atMs, depth } = humWant, now = ctx.currentTime;
+    // The audio time heard at atMs, so the hum peaks with the glow on screen.
+    const peak = now + (atMs - performance.now()) / 1000 - api.latency / 1000;
+    const start = Math.max(now, peak);
+    const g = ctx.createGain(), swell = ctx.createGain(), lfo = ctx.createOscillator(), lg = ctx.createGain();
+    // Starting on time, it comes in at full strength on the peak; joining mid-pulse (after audio restarts), it fades in.
+    g.gain.setValueAtTime(0, start);
+    g.gain.linearRampToValueAtTime(trimOf("hum"), start + (peak >= now ? 0.05 : 1.5));
+    // A cosine at the pulse's rate, phased to peak at peak, starting now.
+    const ph = 2 * Math.PI * (now - peak) / HUM_PERIOD;
+    lfo.setPeriodicWave(ctx.createPeriodicWave(new Float32Array([0, Math.cos(ph)]), new Float32Array([0, -Math.sin(ph)]), { disableNormalization: true }));
+    lfo.frequency.value = 1 / HUM_PERIOD;
+    swell.gain.value = 1 - depth / 2;
+    lg.gain.value = depth / 2;
+    lfo.connect(lg).connect(swell.gain);
+    const f = ctx.createBiquadFilter();
+    f.type = "lowpass"; f.frequency.value = 600; f.Q.value = 0;
+    const nodes = [lfo];
+    for (const [hz, gain] of HUM) {
+      const o = ctx.createOscillator(), og = ctx.createGain();
+      o.frequency.value = hz; og.gain.value = gain;
+      o.connect(og).connect(f);
+      nodes.push(o);
+    }
+    f.connect(swell).connect(g).connect(out);
+    nodes.forEach((n) => n.start(now));
+    hum = { ctx, g, nodes, atMs, depth };
   }
 
   function buildGraph() {
@@ -198,7 +252,7 @@ window.SFX = (() => {
   }
   const GESTURES = ["pointerdown", "touchend", "click", "keydown"];
   GESTURES.forEach((t) => document.addEventListener(t, () => {
-    ensureAudio({ fromGesture: true });
+    ensureAudio({ fromGesture: true }).then(syncHum);
   }, { capture: true, passive: true }));
   // iOS can leave a context silent after backgrounding, so rebuild it on the next tap.
   const drop = () => { if (ctx) { ctx.close().catch(() => {}); ctx = null; } };
@@ -266,11 +320,11 @@ window.SFX = (() => {
   // Its layers shift together, so they stay in tune with each other.
   const DITHER = { pitch: 0.1, level: 0.25 };
   const jitter = (amount) => 1 + (Math.random() * 2 - 1) * amount;
-  function dithered(layers) {
+  function dithered(layers, k = 1) {
     const pitch = jitter(DITHER.pitch), gain = jitter(DITHER.level);
     return layers.map((L) => ({
       ...L,
-      gain: L.gain * gain,
+      gain: L.gain * gain * k,
       f0: L.f0 && L.f0 * pitch,
       f1: L.f1 && L.f1 * pitch,
       filter: L.filter && [L.filter[0], L.filter[1] * pitch, ...L.filter.slice(2)],
@@ -298,8 +352,8 @@ window.SFX = (() => {
       const t0 = Math.max(ctx.currentTime + 0.005, SPEAKER_READY_AT);
       // Taps play instantly; a flutter paired with a tap waits its gap.
       const lag = main && sheet ? PAIR_GAP[sheet] : 0;
-      if (main) dithered(SOUNDS[main]).forEach((L) => layer(L, t0));
-      if (sheet) dithered(SOUNDS[sheet]).forEach((L) => layer(L, t0 + lag));
+      if (main) dithered(SOUNDS[main], trimOf(main)).forEach((L) => layer(L, t0));
+      if (sheet) dithered(SOUNDS[sheet], trimOf(sheet)).forEach((L) => layer(L, t0 + lag));
     }, 0);
   }
 

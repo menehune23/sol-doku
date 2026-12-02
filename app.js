@@ -440,6 +440,7 @@
     } else if (!S.done && peak) {
       peak.remove();
       btnFlicker?.cancel();
+      SFX.hum(false);
     }
   }
 
@@ -454,9 +455,11 @@
   function flicker(peak, at = performance.now()) {
     btnFlicker?.cancel();
     peak.getAnimations().forEach((a) => a.cancel());
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return 1;
+    const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    SFX.hum(true, at, still ? 0 : 0.8);
+    if (still) return 1;
     const frames = (low) => [1, low, 1].map((opacity) => ({ opacity, easing: "ease-in-out" }));
-    const o = { duration: 4000, iterations: Infinity };
+    const o = { duration: 4000, iterations: Infinity, fill: "backwards" };
     const loop = (anim) => { anim.startTime = at; return anim; };
     loop(peak.animate(frames(0), o));
     btnFlicker = loop($("#solved-btn").animate(frames(0.4), { ...o, pseudoElement: "::after" }));
@@ -470,7 +473,8 @@
   function glowUp(peak) {
     revUp = false;
     const { times, levels } = SFX.rise("solved"), ms = times.at(-1) * 1000;
-    const start = performance.now() + SFX.latency, top = flicker(peak, start + ms);
+    // The pulse and hum start at their peak as the solved sound ends; the glow holds at full until then.
+    const start = performance.now() + SFX.latency, top = flicker(peak, start + SFX.shape("solved").end * 1000);
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const frames = levels.map((l, i) => ({ opacity: l * top, offset: times[i] * 1000 / ms }));
     const o = { duration: ms, fill: "backwards" };
@@ -563,29 +567,36 @@
       const r = sheet.getBoundingClientRect();
       for (let k = 0; k < n; k++) {
         const a = -Math.PI / 2 + (Math.random() - 0.5) * 1.4;
-        const v = (0.35 + Math.random() * 0.55) * rem;
+        const v = (0.45 + Math.random() * 0.7) * rem;
         ps.push({
           x: r.left - box.left + Math.random() * r.width, y: r.top - box.top,
           vx: Math.cos(a) * v, vy: Math.sin(a) * v,
           life: 0, max: 70 + Math.random() * 50, w: 0.035 + Math.random() * 0.035,
         });
+        // Sparks drawn in one frame tick across that frame, or across 60 ms for the opening burst.
+        if (sheet.open) SFX.spark((ps.at(-1).x) / W, Math.random() * (n > 2 ? 0.06 : 0.016));
       }
     };
-    const burstMs = 1000, rate = continuous ? 30 : 45;
+    const burstMs = 1000, rate = continuous ? 15 : 22;
     const g = 0.018 * rem;
-    let t0 = 0, last = 0, acc = 0;
-    emit(16);
+    let t0 = 0, last = 0, next = 0;
+    emit(8);
     const tick = (now) => {
       if (run !== sparkRun) return;
       t0 ||= now;
       // After a pause (tab hidden), pick up where it left off instead of catching up.
-      if (last && now - last > 100) { t0 += now - last - 1000 / 60; last = now - 1000 / 60; }
+      if (last && now - last > 100) {
+        const gap = now - last - 1000 / 60;
+        t0 += gap; if (next) next += gap; last = now - 1000 / 60;
+      }
       const dt = last ? Math.min((now - last) / (1000 / 60), 3) : 1;
       const emitting = continuous || now - t0 < burstMs;
       if (emitting && last) {
-        acc += rate * (now - last) / 1000;
-        emit(Math.floor(acc));
-        acc %= 1;
+        // Sparks leave at random moments, averaging rate a second.
+        next ||= now;
+        let n = 0;
+        for (; next <= now; n++) next += -Math.log(1 - Math.random()) / rate * 1000;
+        emit(n);
       }
       last = now;
       ctx.clearRect(0, 0, W, H);
@@ -615,10 +626,15 @@
         ctx.globalAlpha = f * f;
         ctx.lineWidth = q.w * rem;
         ctx.stroke();
+        // A white flash at the head for its first 6 frames, so each spark pops as it appears.
+        if (q.life < 6) {
+          ctx.globalAlpha = 1 - q.life / 6;
+          ctx.fillStyle = "#fff";
+          ctx.beginPath(); ctx.arc(q.x, q.y, q.w * rem * 3.5, 0, 2 * Math.PI); ctx.fill();
+        }
         if (rising) ctx.restore();
       }
       for (let k = ps.length - 1; k >= 0; k--) if (ps[k].life >= ps[k].max) ps.splice(k, 1);
-      SFX.crackle(emitting && sheet.open);
       if ((ps.length || emitting) && sheet.open) requestAnimationFrame(tick);
       else { ctx.clearRect(0, 0, W, H); cv.hidePopover(); }
     };
@@ -887,6 +903,7 @@
     $(sel).addEventListener("change", (e) => {
       settings[key] = e.target.checked;
       store.set("sudoku.settings", settings);
+      SFX.enabled = settings.sound;
       showVolume();
       render();
     })
