@@ -944,16 +944,19 @@
     $("#hue-sheet").showModal();
   });
   // Clearing saved data takes two presses: the first arms the button for 3 s, the second erases and restarts.
-  let clearTimer = 0;
+  // A second press within 0.5 s is ignored, so a double tap or bounce can't clear by accident.
+  let clearTimer = 0, armedAt = 0;
   const clearBtn = $("#clear-data");
   const disarmClear = () => { clearTimeout(clearTimer); clearBtn.classList.remove("armed"); clearBtn.textContent = "Clear saved data"; };
   clearBtn.addEventListener("click", () => {
     if (!clearBtn.classList.contains("armed")) {
       clearBtn.classList.add("armed");
+      armedAt = performance.now();
       clearBtn.textContent = "Press again to clear";
       clearTimer = setTimeout(disarmClear, 3000);
       return;
     }
+    if (performance.now() - armedAt < 500) return;
     wiped = true;
     try {
       for (const k of Object.keys(localStorage)) if (k.startsWith("sudoku.")) localStorage.removeItem(k);
