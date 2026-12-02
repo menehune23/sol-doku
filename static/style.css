@@ -125,19 +125,14 @@ button:focus-visible, .cell:focus-visible { outline: 0.125rem solid var(--accent
 .brand .kicker { color: var(--accent); }
 .brand .kicker b { font-weight: 400; color: var(--text); }
 .brand h1 { margin: 0.125rem 0 0; color: color-mix(in srgb, var(--neutral) 75%, var(--surface)); font-size: 1.875rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; line-height: 1; }
+/* The title never wraps: it takes the room the buttons leave and shrinks to fit it. */
+.brand { flex: 1 1 auto; min-width: 0; container-type: inline-size; }
 .brand .kicker, .brand h1 { white-space: nowrap; }
+.brand .kicker { font-size: min(0.6875rem, 10.8cqi); }
+.brand h1 { font-size: min(1.875rem, 18cqi); }
 .top-actions { display: flex; gap: 0.5rem; }
-/* Four buttons and the title share the top row; on narrow screens the buttons, then the title, get smaller so it never wraps. */
-@media (max-width: 424px) {
-  .top-actions { gap: 0.375rem; }
-  .top-actions .icon-btn { width: 2.25rem; height: 2.25rem; }
-}
-@media (max-width: 358px) {
-  .top-actions { gap: 0.3125rem; }
-  .top-actions .icon-btn { width: 2.125rem; height: 2.125rem; }
-  .brand h1 { font-size: 1.5rem; }
-  .brand .kicker { letter-spacing: 0.1em; }
-}
+.top-actions .icon-btn { width: 2.75rem; height: 2.75rem; }
+@media (max-width: 424px) { .top-actions { gap: 0.375rem; } }
 
 .icon-btn {
   width: 2.625rem; height: 2.625rem;
