@@ -52,7 +52,11 @@
     clearTimeout(unpauseTimer);
     root.classList.toggle("paused", on);
     root.classList.toggle("unpausing", !on);
-    if (!on) { unpauseTimer = setTimeout(() => root.classList.remove("unpausing"), 220); save(); }
+    if (!on) {
+      unpauseTimer = setTimeout(() => root.classList.remove("unpausing"), 220);
+      save();
+      if (winPending) openWin();
+    }
   };
   const DEFAULT_LEVEL = "easy";
   let pendingLevel = DEFAULT_LEVEL;
@@ -536,12 +540,16 @@
     fillResults();
     clearUi();
     clearTimeout(winTimer);
-    winTimer = setTimeout(() => {
-      if (!S.done || document.querySelector("dialog[open]")) return;
-      sfx("open");
-      $("#win-sheet").showModal();
-      sparks($("#win-sheet"), !S.hints && !S.mistakes);
-    }, 3000);
+    winTimer = setTimeout(openWin, 3000);
+  }
+  // If the app was left before the results came up, they come up once play continues.
+  let winPending = false;
+  function openWin() {
+    winPending = paused;
+    if (paused || !S.done || document.querySelector("dialog[open]")) return;
+    sfx("open");
+    $("#win-sheet").showModal();
+    sparks($("#win-sheet"), !S.hints && !S.mistakes);
   }
 
   let winTimer = 0;
@@ -587,7 +595,9 @@
     };
     const burstMs = 1000, rate = continuous ? 15 : 22;
     const g = 0.018 * rem;
-    let t0 = 0, last = 0, next = 0;
+    let t0 = 0, last = 0, next = 0, edge = 0, btns = 0;
+    // Once the sheet starts closing, no new sparks launch, but those in flight finish.
+    const showing = () => sheet.open && !sheet.classList.contains("closing");
     emit(8);
     const tick = (now) => {
       if (run !== sparkRun) return;
@@ -598,7 +608,8 @@
         t0 += gap; if (next) next += gap; last = now - 1000 / 60;
       }
       const dt = last ? Math.min((now - last) / (1000 / 60), 3) : 1;
-      const emitting = continuous || now - t0 < burstMs;
+      const live = showing();
+      const emitting = live && (continuous || now - t0 < burstMs);
       if (emitting && last) {
         // Sparks leave at random moments, averaging rate a second.
         next ||= now;
@@ -610,8 +621,11 @@
       ctx.clearRect(0, 0, W, H);
       // Rising sparks show only above the sheet's top edge, so they come out of it exactly.
       // Falling ones drop in front of it, fading out within 8rem and before the buttons.
-      const edge = sheet.getBoundingClientRect().top - box.top;
-      const btns = sheet.querySelector(".sheet-actions")?.getBoundingClientRect().top - box.top;
+      // After closing starts, keep the last edge; with the sheet gone, nothing hides rising sparks.
+      if (live) {
+        edge = sheet.getBoundingClientRect().top - box.top;
+        btns = sheet.querySelector(".sheet-actions")?.getBoundingClientRect().top - box.top;
+      }
       const above = new Path2D();
       above.rect(0, 0, W, edge);
       const fadeBelow = Math.max(rem, Math.min(8 * rem, (btns || Infinity) - edge - rem));
@@ -625,7 +639,8 @@
         const rising = q.vy < 0;
         const f = (1 - q.life / q.max) * (rising ? 1 : Math.min(1, 1 - (q.y - edge) / fadeBelow));
         if (f <= 0) { if (!rising && q.y > edge) q.life = q.max; continue; }
-        if (rising) { ctx.save(); ctx.clip(above); }
+        const clip = rising && live;
+        if (clip) { ctx.save(); ctx.clip(above); }
         ctx.globalAlpha = f;
         ctx.strokeStyle = color;
         ctx.lineWidth = q.w * rem * 3;
@@ -640,10 +655,10 @@
           ctx.fillStyle = "#fff";
           ctx.beginPath(); ctx.arc(q.x, q.y, q.w * rem * 3.5, 0, 2 * Math.PI); ctx.fill();
         }
-        if (rising) ctx.restore();
+        if (clip) ctx.restore();
       }
       for (let k = ps.length - 1; k >= 0; k--) if (ps[k].life >= ps[k].max) ps.splice(k, 1);
-      if ((ps.length || emitting) && sheet.open) requestAnimationFrame(tick);
+      if (ps.length || emitting) requestAnimationFrame(tick);
       else { ctx.clearRect(0, 0, W, H); cv.hidePopover(); }
     };
     requestAnimationFrame(tick);
@@ -676,7 +691,7 @@
     };
   }
   function startGame(game) {
-    clearTimeout(winTimer);
+    clearTimeout(winTimer); winPending = false;
     S = game;
     store.set("sudoku.level", game.level);
     clearUi();
@@ -703,9 +718,10 @@
     renderTime();
     if (Math.floor(S.elapsed) % 5 === 0) save();
   }, 500);
-  // Leaving mid-game pauses it; the grid stays hidden until a press anywhere continues.
+  // Leaving pauses the game, solved or not; the grid stays hidden until a press anywhere continues,
+  // and that press also wakes the audio.
   const leave = () => {
-    if (S && !S.done && !document.querySelector("dialog[open]") && $("#loading").hidden) setPaused(true);
+    if (S && !document.querySelector("dialog[open]") && $("#loading").hidden) setPaused(true);
     if (S) save();
   };
   document.addEventListener("visibilitychange", () => { last = performance.now(); if (document.hidden) leave(); });
@@ -1105,7 +1121,7 @@
     eraser = ui.eraser === true;
     brush = !eraser && ui.brush >= 1 && ui.brush <= 9 ? Math.floor(ui.brush) : 0;
     notesMode = ui.notes === true && !S.done;
-    setPaused(ui.paused === true && !S.done);
+    setPaused(ui.paused === true);
     $("#notes").setAttribute("aria-pressed", String(notesMode));
     commit();
     render();
