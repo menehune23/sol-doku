@@ -946,10 +946,10 @@
     sfx("open");
     $("#hue-sheet").showModal();
   });
-  // Clearing saved data takes two presses: the first arms the button for 3 s, the second erases and restarts.
+  // Clearing settings and data takes two presses: the first arms the button for 3 s, the second erases and restarts.
   let clearTimer = 0;
   const clearBtn = $("#clear-data");
-  const disarmClear = () => { clearTimeout(clearTimer); clearBtn.classList.remove("armed"); clearBtn.textContent = "Clear saved data"; };
+  const disarmClear = () => { clearTimeout(clearTimer); clearBtn.classList.remove("armed"); clearBtn.textContent = "Clear settings / data"; };
   clearBtn.addEventListener("click", () => {
     if (!clearBtn.classList.contains("armed")) {
       clearBtn.classList.add("armed");
