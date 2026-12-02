@@ -1,0 +1,187 @@
+# Sol-doku spec
+
+This file describes what Sol-doku does today, in plain terms. It must match the code. Any change to it needs the owner's approval first.
+
+## Overview
+
+Sol-doku is a sci-fi Sudoku game played with letters from [Sol](https://github.com/menehune23/sol), a phonetic alphabet for English. It runs in the browser as a static web app and is meant to be used as a Home Screen (bookmark) app, so it behaves like a native app rather than a web page.
+
+## Hosting and releases
+
+- **Production:** GitHub Pages, at https://menehune23.github.io/sol-doku/. The `gh-pages` branch holds a copy of `static/`, without the sound demo page (`sounds.html`).
+- **Staging:** a Devin App at https://sudoku--uqgdkmd8.preview.devinapps.com, served by `server.py`, which serves `static/` with `Cache-Control: no-cache`. It only stays up while its Devin session is available.
+- **Local:** `python3 server.py` serves `static/` on port 8011, or on `PORT` if set.
+- **Versions:** staging builds are prereleases, like `1.0.24-rc.1`, and production uses plain versions, like `1.0.24`. The rc number goes up with each staging build. `tools/bump_version.sh` stamps the version into `index.html` and `version.json`: with no argument it makes the next rc, and `release` drops the rc part. Production is only updated with the owner's approval.
+- **Updates:** the app checks `version.json` when it opens and each time you come back to it. If the server has a different version, it saves the game and reloads itself. It won't retry the same version within 5 minutes.
+
+## Screen layout
+
+From top to bottom, the app is centered vertically on every screen:
+
+1. **Top bar:** the `// Logic grid` kicker and the SOL-DOKU title, dimmed to 75%, on the left. On the right are three buttons: Settings, Reset grid, and New game.
+2. **Status bar:** Level, Time (with the best time for the level under it), and Errors (with the flawless streak for the level under it). Time and Errors hide when their settings are off. The time sits in a fixed-width slot for mm:ss, which widens once for hh:mm:ss, so nothing shifts as it ticks.
+3. **Grid:** a 9×9 grid with thicker 3×3 box lines and corner brackets. It takes whatever height is left and stays square.
+4. **Tools:** Hint, Undo, and Notes. Hint hides when hints are off. On a solved grid, a "Solved · View results" button takes their place.
+5. **Keypad:** the grid's nine letters in Sol order, then the eraser. Keys are at least 50 px tall, or 44 px on screens narrower than 370 px.
+6. **Footer:** the Sol guide, which shows the selected letter's Solat and an example word, like "as in **h**ot". With the Sol guide off, it shows "What is Sol?" instead. An info button next to it links to the Sol repository.
+7. **Version:** shown as plain text, like `v1.0.23`, pinned to the bottom of the screen above the home bar and lined up with the right edge of the keypad. It can't be tapped and doesn't block taps.
+
+The layout is sized in rem, and the root font size scales between 16 px and 1.625 times that to fit the screen. The app is never wider than 32.5 rem.
+
+## Grids and levels
+
+- Every grid is generated on the device. It has exactly one solution, and its clues are placed symmetrically.
+- Each grid uses nine Sol letters picked at random from the 35, shown in Sol order on the keypad.
+- Generation takes up to 2.5 s, behind a "Generating grid" screen.
+
+| Level | Description | Minimum clues | Solving needs |
+|---|---|---|---|
+| Easy (default) | Most cells filled · gentle start | 45 | Singles |
+| Medium | Lots of clues · singles only | 38 | Singles |
+| Hard | Fewer clues · hidden singles | 30 | Hidden singles |
+| Expert | Needs pairs & locked candidates | 25 | Pairs and locked candidates |
+
+## Playing
+
+The selected key acts as a brush. Only one brush is active at a time: one of the letters or the eraser.
+
+- **Keys:** tapping a key selects it, and tapping it again deselects it. Cells holding the selected letter are highlighted, other letters dim, and matching notes are highlighted.
+- **Writing:** with a letter selected, tapping an empty cell writes that letter and clears that cell's notes. A filled cell is never overwritten.
+- **Picking up:** tapping a filled cell with a different letter selects that cell's letter.
+- **Erasing by tap:** tapping a letter you wrote while its own key is selected erases it.
+- **Eraser:** with the eraser selected, tapping a letter you wrote erases it. In Notes mode it also clears notes from empty cells. The eraser is disabled when there's nothing it could clear.
+- **Tapping away:** tapping empty space outside the grid and controls deselects the key. This happens on release, and only if the finger moved 10 px or less, so a drag or scroll doesn't count.
+- **Starting cells:** given letters and hinted letters can't be erased or changed.
+- **Completed letters:** a key shows a checkmark once all nine of its letters are on the grid. With Errors on, only correct letters count.
+- **Keyboard:** 1–9 select keys, Escape deselects, Backspace, Delete, or 0 toggle the eraser, N toggles Notes, H gives a hint, and Ctrl or Cmd+Z undoes. On desktop, a right-click anywhere toggles Notes.
+
+### Notes
+
+- Notes mode makes the brush add or remove small notes in empty cells instead of writing letters.
+- With Auto-clear notes on, writing a letter also removes it from the notes in its row, column, and 3×3 box.
+
+### Undo
+
+- Undo steps back through letters and notes, up to 300 steps. The cells it changed glow briefly.
+- Undo is disabled when there's nothing to undo and on a solved grid.
+
+### Hints
+
+- A hint fills one cell with its correct letter and selects that letter.
+- Wrong letters get corrected first. Otherwise, the hint picks a cell that can be solved next by logic from the correct letters, or the most constrained open cell if none can.
+- If the selected letter fits one of those cells, the hint uses it.
+- A hint can't be used to set a best time, and it ends the flawless streak for that level.
+
+### Errors
+
+- Writing a wrong letter counts as an error, even with the Errors setting off.
+- With Errors on, wrong letters show in red with stripes, and the mistake sound plays.
+- An error ends the flawless streak for that level.
+
+### Timer
+
+- The timer counts while you play. It stops while the app is paused or in the background, while a dialog is open, while a grid is being generated, and once the grid is solved.
+- It shows mm:ss, and hh:mm:ss after an hour, with zero padding. It stops at 99:59:59.
+
+## Solving
+
+- When every cell is correct, the solved sound plays as a 2.8 s rising sweep. The grid's glow builds with it, then pulses slowly.
+- On a solved grid, tapping a cell only selects its letter. Hint, Undo, Notes, and the eraser are disabled.
+- The results dialog opens 3 s after solving. It shows the level, time, previous best, errors, hints used, and the flawless streak if there is one. A new record or a flawless solve gets a pulsing star.
+- The results title is "New record • Flawless", "New record", "Flawless", or "Grid solved". If hints were used, the results say "Hints used, so no record or flawless".
+- Sparks rise from the top edge of the results, each with a soft tick panned to where it leaves. Flawless solves keep sparking while the results are open, and other solves get a 1 s burst. Closing the results stops new sparks, but those already flying finish. Sparks stay sharp above the results if they're reopened quickly.
+- The results have New game, which opens the level picker, and View grid, which closes them. "Solved · View results" opens them again.
+
+### Records and streaks
+
+- Each level has a best time, in whole seconds. A solve sets it only if it used no hints and beat the old best.
+- Each level has a flawless streak, which goes up with each solve that has no errors and no hints. Any error or hint resets it to 0.
+
+## New game and Reset
+
+- **New game:** opens a level picker that shows each level's best time and flawless streak. Generate grid starts a new grid at the chosen level.
+- **Reset grid:** asks "Reset grid?" first. Reset clears your letters, notes, hints, errors, and time, and keeps the same starting grid.
+- **Power cycle:** both play the reset sound while the grid collapses to a scan line and powers back on.
+- **Clean slate:** both start with no key selected, the eraser off, and Notes off.
+
+## Settings
+
+| Setting | Default | What it does |
+|---|---|---|
+| Color | Oxide | Sets the accent color: Signal, Oxide, Dune, Phosphor, Aurora, Ion, Nebula, Flare, or Lunar |
+| Sound | On | Plays sound effects |
+| Volume | 100% | Sets sound volume, from 5% to 100% in 5% steps. The whole row responds to a drag, not just the thumb |
+| Timer | On | Shows the elapsed time |
+| Errors | On | Marks wrong letters in red |
+| Auto-clear notes | Off | Removes placed letters from notes |
+| Hints | On | Shows the Hint button |
+| Sol guide | On | Shows the selected letter's Solat |
+
+**Clear settings / data**, at the very bottom of Settings, erases everything the app stores: the game, settings, color, level, best times, and streaks. It takes two presses. The first press shows "Press again to clear" for 3 s, and a second press in that time clears everything and restarts on the READY screen.
+
+## Pause and READY
+
+- **Leaving the app:** leaving pauses the game, whether or not the grid is solved. It closes any open dialog right away, without its sound.
+- **Paused screen:** the grid is blurred, everything else is dimmed, and "PAUSED" and "Press anywhere to continue" are centered over the grid.
+- **READY screen:** when there's no saved game and the app makes the first grid on its own, it starts on a READY screen instead. It shows "READY", then "Fill every row, column, and 3×3 box with all nine symbols", then "Press anywhere to start".
+- **Continuing:** any press or key continues. That press only continues the game and doesn't act on anything under it, which lets it wake the audio before any other sound plays. The screen fades out in 0.2 s.
+- **Reloading:** a paused or READY screen stays up if the app reloads.
+- **Results:** the results reopen after you continue only if they were showing when you left, or if they hadn't come up yet. Other dialogs stay closed.
+
+## Dialogs
+
+- Dialogs are bottom sheets: New game, Reset grid, Settings, and Results.
+- They open and close in 0.2 s with matching sounds, and blur and dim everything behind them.
+- **Closing:** you can close a sheet by swiping it down, tapping its grabber, tapping outside it, pressing Escape, or using its own buttons. Tapping outside only closes it if the press also started outside.
+- **Scrolling:** a sheet's content scrolls when it doesn't fit, with soft fades at its edges.
+
+## Sounds
+
+- All sounds are made live with Web Audio, with no audio files. `sfx.js` holds them, and the game and the sound demo page both use it.
+- **Sounds:** clicks up and down for buttons and toggles, clacks for keys, write and erase for letters and notes, letter erase, undo, hint, mistake, dialog open and dismiss, reset, solved, and spark ticks.
+- **Variation:** each sound varies a little in pitch (±10%) and level (±25%), so repeats don't sound identical.
+- **Overlapping sounds:** when one action sets off several sounds, only the most important plays. Dialog sounds layer with button clicks.
+- **Timing:** a press plays the sound its release will make, so sounds are never late. Sounds more than 400 ms late are dropped.
+- **Backgrounding:** the audio shuts down when you leave the app and restarts on the next press. It doesn't interrupt other audio, like music.
+- **Sound demo page:** `sounds.html` plays every sound and has level sliders for tuning. It's on staging only.
+
+## Native-app behavior
+
+- **Zoom:** pinch zoom works, but double-tap zoom doesn't.
+- **No page behavior:** there's no text selection, callout menu, dragging, rubber-band scrolling, or pull to refresh.
+- **Release to act:** buttons act when you release them, not on the browser's delayed click. A press that turns into a scroll is canceled.
+- **Debounce:** a second press on the same control within 120 ms of releasing it is ignored.
+- **Held look:** keys and Notes show a held look while pressed, for at least 110 ms.
+- **Open dialogs:** while a dialog is open, the page behind it can't scroll.
+- **Home Screen sizing:** as a Home Screen app on iOS, it sizes itself to the full screen.
+- **Reduced motion:** if reduced motion is on, animations and sparks are turned off.
+
+## Saved data
+
+Everything is saved in the browser's local storage, under keys that start with `sudoku.`:
+
+| Key | Contents |
+|---|---|
+| `sudoku.v1` | The current game, including the selected key, eraser, Notes mode, and paused or READY state |
+| `sudoku.settings` | Settings |
+| `sudoku.hue` | Color |
+| `sudoku.level` | Last level played |
+| `sudoku.best` | Best time per level |
+| `sudoku.streak` | Flawless streak per level |
+| `sudoku.soundLevels` | Sound demo page levels |
+
+## Files
+
+| File | Purpose |
+|---|---|
+| `static/index.html` | Page markup and dialogs |
+| `static/style.css` | All styling and animation |
+| `static/app.js` | Game logic, input, dialogs, timer, pause, and updates |
+| `static/sudoku.js` | Grid generation, solving, and grading |
+| `static/sfx.js` | Synthesized sounds |
+| `static/sol.js` | Sol letter shapes, generated by `tools/make_sol.py` from the Sol font |
+| `static/sounds.html` | Sound demo page |
+| `static/version.json` | Current version, used for updates |
+| `server.py` | Local and staging server |
+| `tools/bump_version.sh` | Version stamping |
+| `make_icon.py` | Builds the Home Screen icon into `index.html` |
