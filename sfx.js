@@ -74,7 +74,7 @@ window.SFX = (() => {
   const api = {
     play,
     get enabled() { return on; },
-    set enabled(v) { on = v; syncHum(); },
+    set enabled(v) { on = v; },
     // How long a sound takes to reach the speaker, in ms, so visuals can wait for it.
     get latency() { return ctx ? ((ctx.outputLatency || 0) + (ctx.baseLatency || 0)) * 1000 : 0; },
     // How loud a sound seems as it builds, up to its loudest moment: levels 0–1 at times in seconds.
@@ -126,20 +126,8 @@ window.SFX = (() => {
       n.connect(sparkBus.f);
       src.start(ctx.currentTime + delay);
     },
-    // A low hum under the solved grid that swells as it brightens: loudest at atMs (a performance.now() time), then every HUM_PERIOD.
-    // depth 0 holds it steady. It starts once audio is running and comes back after audio restarts.
-    hum(want, atMs = performance.now(), depth = 0.8) {
-      humWant = want ? { atMs, depth } : null;
-      syncHum();
-    },
-    // Scales one sound's level (by name, or "spark" or "hum"), for tuning in the sound demo.
-    trim(name, k) {
-      trims[name] = k;
-      if (name === "hum" && hum?.ctx === ctx && ctx.state === "running" && humWant) {
-        hum.g.gain.cancelScheduledValues(ctx.currentTime);
-        hum.g.gain.setTargetAtTime(k, ctx.currentTime, 0.05);
-      }
-    },
+    // Scales one sound's level (by name, or "spark"), for tuning in the sound demo.
+    trim(name, k) { trims[name] = k; },
     // When a sound ends, in seconds, so visuals can follow it.
     shape(name) { return { end: Math.max(...SOUNDS[name].map((l) => (l.at || 0) + l.dur)) }; },
     get volume() { return vol; },
@@ -158,52 +146,6 @@ window.SFX = (() => {
       d[k] = (Math.random() * 2 - 1) * e;
     }
     return b;
-  }
-
-  // Tuned so the solved sweep ends (at 1300 Hz) an exact fifth above the hum.
-  const HUM_PERIOD = 4, HUM = [[1300 / 12, 0.16], [1300 / 6, 0.1], [1300 / 4, 0.04]];
-  let hum = null, humWant = null;
-  function syncHum() {
-    const play = humWant && on && ctx?.state === "running" && !document.hidden;
-    if (play && hum?.ctx === ctx && hum.atMs === humWant.atMs && hum.depth === humWant.depth) return;
-    if (hum) {
-      if (hum.ctx === ctx && ctx.state === "running") {
-        const t = ctx.currentTime;
-        hum.g.gain.cancelScheduledValues(t);
-        hum.g.gain.setValueAtTime(hum.g.gain.value, t);
-        hum.g.gain.linearRampToValueAtTime(0, t + 0.4);
-        hum.nodes.forEach((n) => n.stop(t + 0.41));
-      }
-      hum = null;
-    }
-    if (!play) return;
-    const { atMs, depth } = humWant, now = ctx.currentTime;
-    // The audio time heard at atMs, so the hum peaks with the glow on screen.
-    const peak = now + (atMs - performance.now()) / 1000 - api.latency / 1000;
-    const start = Math.max(now, peak);
-    const g = ctx.createGain(), swell = ctx.createGain(), lfo = ctx.createOscillator(), lg = ctx.createGain();
-    // Starting on time, it comes in at full strength on the peak; joining mid-pulse (after audio restarts), it fades in.
-    g.gain.setValueAtTime(0, start);
-    g.gain.linearRampToValueAtTime(trimOf("hum"), start + (peak >= now ? 0.05 : 1.5));
-    // A cosine at the pulse's rate, phased to peak at peak, starting now.
-    const ph = 2 * Math.PI * (now - peak) / HUM_PERIOD;
-    lfo.setPeriodicWave(ctx.createPeriodicWave(new Float32Array([0, Math.cos(ph)]), new Float32Array([0, -Math.sin(ph)]), { disableNormalization: true }));
-    lfo.frequency.value = 1 / HUM_PERIOD;
-    swell.gain.value = 1 - depth / 2;
-    lg.gain.value = depth / 2;
-    lfo.connect(lg).connect(swell.gain);
-    const f = ctx.createBiquadFilter();
-    f.type = "lowpass"; f.frequency.value = 600; f.Q.value = 0;
-    const nodes = [lfo];
-    for (const [hz, gain] of HUM) {
-      const o = ctx.createOscillator(), og = ctx.createGain();
-      o.frequency.value = hz; og.gain.value = gain;
-      o.connect(og).connect(f);
-      nodes.push(o);
-    }
-    f.connect(swell).connect(g).connect(out);
-    nodes.forEach((n) => n.start(now));
-    hum = { ctx, g, nodes, atMs, depth };
   }
 
   function buildGraph() {
@@ -252,7 +194,7 @@ window.SFX = (() => {
   }
   const GESTURES = ["pointerdown", "touchend", "click", "keydown"];
   GESTURES.forEach((t) => document.addEventListener(t, () => {
-    ensureAudio({ fromGesture: true }).then(syncHum);
+    ensureAudio({ fromGesture: true });
   }, { capture: true, passive: true }));
   // iOS can leave a context silent after backgrounding, so rebuild it on the next tap.
   const drop = () => { if (ctx) { ctx.close().catch(() => {}); ctx = null; } };
@@ -332,7 +274,6 @@ window.SFX = (() => {
   }
 
   const STALE_AFTER_MS = 400;
-  const SPEAKER_READY_AT = 0.2;
   function play(name) {
     if (!on || !SOUNDS[name]) return;
     // Dialog sounds have their own lane, so they layer with button taps instead of replacing them.
@@ -349,7 +290,7 @@ window.SFX = (() => {
       const requested = performance.now();
       if (!(await ensureAudio()) || document.hidden) return;
       if (performance.now() - requested > STALE_AFTER_MS) return;
-      const t0 = Math.max(ctx.currentTime + 0.005, SPEAKER_READY_AT);
+      const t0 = ctx.currentTime + 0.005;
       // Taps play instantly; a flutter paired with a tap waits its gap.
       const lag = main && sheet ? PAIR_GAP[sheet] : 0;
       if (main) dithered(SOUNDS[main], trimOf(main)).forEach((L) => layer(L, t0));

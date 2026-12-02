@@ -440,7 +440,6 @@
     } else if (!S.done && peak) {
       peak.remove();
       btnFlicker?.cancel();
-      SFX.hum(false);
     }
   }
 
@@ -456,7 +455,6 @@
     btnFlicker?.cancel();
     peak.getAnimations().forEach((a) => a.cancel());
     const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    SFX.hum(true, at, still ? 0 : 0.8);
     if (still) return 1;
     const frames = (low) => [1, low, 1].map((opacity) => ({ opacity, easing: "ease-in-out" }));
     const o = { duration: 4000, iterations: Infinity, fill: "backwards" };
@@ -473,7 +471,7 @@
   function glowUp(peak) {
     revUp = false;
     const { times, levels } = SFX.rise("solved"), ms = times.at(-1) * 1000;
-    // The pulse and hum start at their peak as the solved sound ends; the glow holds at full until then.
+    // The pulse starts at its peak as the solved sound ends; the glow holds at full until then.
     const start = performance.now() + SFX.latency, top = flicker(peak, start + SFX.shape("solved").end * 1000);
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const frames = levels.map((l, i) => ({ opacity: l * top, offset: times[i] * 1000 / ms }));
