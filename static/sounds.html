@@ -50,7 +50,10 @@
     ];
     let saved = {}, levels = {};
     try { saved = JSON.parse(localStorage.getItem("sudoku.settings")) || {}; } catch (e) {}
-    try { levels = JSON.parse(localStorage.getItem("sudoku.soundLevels")) || {}; } catch (e) {}
+    // Bump BAKE after baking pasted levels into sfx.js, so saved sliders start again at 50%.
+    const BAKE = 1;
+    try { const j = JSON.parse(localStorage.getItem("sudoku.soundLevels")); if (j?.bake === BAKE) levels = j.levels; } catch (e) {}
+    const store = () => localStorage.setItem("sudoku.soundLevels", JSON.stringify({ bake: BAKE, levels }));
     SFX.enabled = true;
     SFX.volume = typeof saved.volume === "number" ? saved.volume : 100;
     let version = "";
@@ -66,7 +69,7 @@
         return `${(name + ":").padEnd(12)}${String(pct).padStart(3)}%  gain ${k.toFixed(2)}  ${db} dB${pct === 50 ? "" : "  *"}  (${label})`;
       });
       document.getElementById("cfg").textContent =
-        `Sol-doku sound levels, v${version}, Volume setting ${SFX.volume}\n` +
+        `Sol-doku sound levels, v${version}, bake ${BAKE}, Volume setting ${SFX.volume}\n` +
         `50% = as tuned, gain = (level / 50)^2, * = changed\n` + rows.join("\n");
     }
     // Wraps a button with its own level slider.
@@ -80,7 +83,7 @@
       r.value = pct; v.textContent = pct + "%"; setLevel(name, pct);
       r.addEventListener("input", () => {
         const p = Number(r.value); v.textContent = p + "%"; setLevel(name, p);
-        localStorage.setItem("sudoku.soundLevels", JSON.stringify(levels)); showCfg();
+        store(); showCfg();
       });
       l.append("Level", r, v); c.append(b, l);
       sliders.push([name, label, r, v]);
@@ -217,7 +220,7 @@
     });
     document.getElementById("reset").addEventListener("click", () => {
       for (const [name, , r, v] of sliders) { r.value = 50; v.textContent = "50%"; setLevel(name, 50); }
-      localStorage.setItem("sudoku.soundLevels", JSON.stringify(levels)); showCfg();
+      store(); showCfg();
     });
     showCfg();
   </script>
