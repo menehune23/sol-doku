@@ -553,17 +553,21 @@
   }
 
   let winTimer = 0;
-  let sparkRun = 0;
+  // Sparks in flight carry over between runs, so reopening the results never cuts them off.
+  let sparkRun = 0, sparkWait = 0;
+  const ps = [];
   function sparks(sheet, continuous) {
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const cv = $("#sparks");
     if (!cv.showPopover) return;
+    // Lift sparks still in flight above the newly opened sheet, so its backdrop doesn't blur them.
+    if (cv.matches(":popover-open")) { cv.hidePopover(); cv.showPopover(); }
     // Wait for the sheet's opening slide, so sparks leave its resting top edge.
     const anims = sheet.getAnimations();
     if (anims.length) {
-      const wait = ++sparkRun;
+      const wait = ++sparkWait;
       Promise.all(anims.map((x) => x.finished)).then(() => {
-        if (wait === sparkRun && sheet.open) sparks(sheet, continuous);
+        if (wait === sparkWait && sheet.open) sparks(sheet, continuous);
       }, () => {});
       return;
     }
@@ -578,7 +582,6 @@
     ctx.scale(dpr, dpr);
     const color = getComputedStyle(sheet).getPropertyValue("--accent").trim();
     const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
-    const ps = [];
     const emit = (n) => {
       const r = sheet.getBoundingClientRect();
       for (let k = 0; k < n; k++) {
@@ -595,9 +598,9 @@
     };
     const burstMs = 1000, rate = continuous ? 15 : 22;
     const g = 0.018 * rem;
-    let t0 = 0, last = 0, next = 0, edge = 0, btns = 0;
+    let t0 = 0, last = 0, next = 0, edge = 0, btns = 0, ended = false;
     // Once the sheet starts closing, no new sparks launch, but those in flight finish.
-    const showing = () => sheet.open && !sheet.classList.contains("closing");
+    const showing = () => !ended && sheet.open && !sheet.classList.contains("closing");
     emit(8);
     const tick = (now) => {
       if (run !== sparkRun) return;
@@ -609,6 +612,7 @@
       }
       const dt = last ? Math.min((now - last) / (1000 / 60), 3) : 1;
       const live = showing();
+      ended = !live;
       const emitting = live && (continuous || now - t0 < burstMs);
       if (emitting && last) {
         // Sparks leave at random moments, averaging rate a second.
