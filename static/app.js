@@ -749,6 +749,8 @@
   };
   document.addEventListener("visibilitychange", () => { last = performance.now(); if (document.hidden) leave(); });
   window.addEventListener("pagehide", leave);
+  // Losing focus can come before the page is hidden, as when the iOS app switcher opens, so pause then too.
+  window.addEventListener("blur", leave);
 
   // Home Screen apps resume instead of reloading, so on launch and on each return, reload in place if the server has a newer version.
   // The service worker keeps the app on the device for offline play; offline, the check just fails and play goes on.
