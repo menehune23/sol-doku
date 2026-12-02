@@ -53,6 +53,7 @@
       ready = first;
       const label = document.querySelector(".pause-label");
       label.querySelector("b").textContent = first ? "Ready" : "Paused";
+      label.querySelector("p").hidden = !first;
       label.querySelector("small").textContent = `Press anywhere to ${first ? "start" : "continue"}`;
     }
     const root = document.documentElement;
@@ -81,7 +82,8 @@
     set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
   };
   // The lit key, the eraser, and Notes mode are saved with the grid, so a refresh keeps them.
-  const save = () => { if (S) S.ui = { brush, eraser, notes: notesMode, paused, ready: paused && ready }; store.set(KEY, S); };
+  let wiped = false;
+  const save = () => { if (wiped) return; if (S) S.ui = { brush, eraser, notes: notesMode, paused, ready: paused && ready }; store.set(KEY, S); };
   const savedSettings = store.get("sudoku.settings", {});
   // 50% used to be the tuned level; it's now 100%, so older saved volumes move to 100%.
   if (savedSettings.volumeTuned !== 100) Object.assign(savedSettings, { volume: 100, volumeTuned: 100 });
@@ -937,8 +939,26 @@
     $("#set-autonotes").checked = settings.autoNotes;
     $("#set-sound").checked = settings.sound;
     showVolume();
+    disarmClear();
     sfx("open");
     $("#hue-sheet").showModal();
+  });
+  // Clearing saved data takes two presses: the first arms the button for 3 s, the second erases and restarts.
+  let clearTimer = 0;
+  const clearBtn = $("#clear-data");
+  const disarmClear = () => { clearTimeout(clearTimer); clearBtn.classList.remove("armed"); clearBtn.textContent = "Clear saved data"; };
+  clearBtn.addEventListener("click", () => {
+    if (!clearBtn.classList.contains("armed")) {
+      clearBtn.classList.add("armed");
+      clearBtn.textContent = "Press again to clear";
+      clearTimer = setTimeout(disarmClear, 3000);
+      return;
+    }
+    wiped = true;
+    try {
+      for (const k of Object.keys(localStorage)) if (k.startsWith("sudoku.")) localStorage.removeItem(k);
+    } catch {}
+    location.reload();
   });
   [["#set-timer", "timer"], ["#set-errors", "errors"], ["#set-hints", "hints"], ["#set-sol", "sol"], ["#set-autonotes", "autoNotes"], ["#set-sound", "sound"]].forEach(([sel, key]) =>
     $(sel).addEventListener("change", (e) => {
