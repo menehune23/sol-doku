@@ -1213,3 +1213,19 @@ document.addEventListener("touchmove", (e) => {
   if (body && dlg.contains(body) && body.scrollHeight > body.clientHeight) return;
   e.preventDefault();
 }, { passive: false });
+
+// Browsers can't give a web app a minimum window size, so an installed app's window snaps back to the smallest size that fits without scrolling.
+if (matchMedia("(display-mode: standalone)").matches) {
+  let fitTimer = 0;
+  const fitWindow = () => {
+    const root = document.documentElement;
+    const dw = Math.max(0, root.scrollWidth - innerWidth);
+    const dh = Math.max(0, root.scrollHeight - innerHeight);
+    if (dw || dh) resizeTo(outerWidth + dw, outerHeight + dh);
+  };
+  addEventListener("resize", () => {
+    clearTimeout(fitTimer);
+    fitTimer = setTimeout(fitWindow, 150);
+  });
+  addEventListener("load", fitWindow);
+}
