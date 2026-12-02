@@ -19,11 +19,11 @@ Sol-doku is a sci-fi Sudoku game played with letters from [Sol](https://github.c
 
 From top to bottom, the app is centered vertically on every screen:
 
-1. **Top bar:** the `// Logic grid` kicker and the SOL-DOKU title, dimmed to 75%, on the left. On the right are three buttons: Settings, Reset grid, and New game.
+1. **Top bar:** the `// Logic grid` kicker and the SOL-DOKU title, dimmed to 75%, on the left. On the right are four buttons: Pause, Settings, Reset grid, and New game. The title never wraps; it shrinks to fit the room the buttons leave.
 2. **Status bar:** Level, Time (with the best time for the level under it), and Errors (with the flawless streak for the level under it). Time and Errors hide when their settings are off. The time sits in a fixed-width slot for mm:ss, which widens once for hh:mm:ss, so nothing shifts as it ticks.
 3. **Grid:** a 9×9 grid with thicker 3×3 box lines and corner brackets. It takes whatever height is left and stays square.
 4. **Tools:** Hint, Undo, and Notes. Hint hides when hints are off. On a solved grid, a "Solved · View results" button takes their place.
-5. **Keypad:** the grid's nine letters in Sol order, then the eraser. Keys are at least 50 px tall, or 44 px on screens narrower than 370 px.
+5. **Keypad:** the grid's nine letters in Sol order, then the eraser.
 6. **Footer:** the Sol guide, which shows the selected letter's Solat and an example word, like "as in **h**ot". With the Sol guide off, it shows "What is Sol?" instead. An info button next to it links to the Sol repository.
 7. **Version:** shown as plain text, like `v1.0.23`, pinned to the bottom of the screen above the home bar and lined up with the right edge of the keypad. It can't be tapped and doesn't block taps.
 
@@ -87,7 +87,7 @@ The selected key acts as a brush. Only one brush is active at a time: one of the
 
 ## Solving
 
-- When every cell is correct, the solved sound plays as a 2.8 s rising sweep. The grid's glow builds with it, then pulses slowly.
+- When every cell is correct, the solved sound plays as a 2.8 s rising sweep. The grid's glow builds with it, then pulses slowly. Pausing freezes the glow, and continuing picks it up where it was.
 - On a solved grid, tapping a cell only selects its letter. Hint, Undo, Notes, and the eraser are disabled.
 - The results dialog opens 3 s after solving. It shows the level, time, previous best, errors, hints used, and the flawless streak if there is one. A new record or a flawless solve gets a pulsing star.
 - The results title is "New record • Flawless", "New record", "Flawless", or "Grid solved". If hints were used, the results say "Hints used, so no record or flawless".
@@ -123,6 +123,7 @@ The selected key acts as a brush. Only one brush is active at a time: one of the
 
 ## Pause and READY
 
+- **Pause button:** pauses the game, just like leaving.
 - **Leaving the app:** leaving pauses the game, whether or not the grid is solved. It closes any open dialog right away, without its sound.
 - **Paused screen:** the grid is blurred, everything else is dimmed, and "PAUSED" and "Press anywhere to continue" are centered over the grid.
 - **READY screen:** when there's no saved game and the app makes the first grid on its own, it starts on a READY screen instead. It shows "READY", then "Fill every row, column, and 3×3 box with all nine symbols", then "Press anywhere to start".
@@ -149,14 +150,21 @@ The selected key acts as a brush. Only one brush is active at a time: one of the
 
 ## Native-app behavior
 
-- **Zoom:** pinch zoom works, but double-tap zoom doesn't.
 - **No page behavior:** there's no text selection, callout menu, dragging, rubber-band scrolling, or pull to refresh.
 - **Release to act:** buttons act when you release them, not on the browser's delayed click. A press that turns into a scroll is canceled.
 - **Debounce:** a second press on the same control within 120 ms of releasing it is ignored.
 - **Held look:** keys and Notes show a held look while pressed, for at least 110 ms.
 - **Open dialogs:** while a dialog is open, the page behind it can't scroll.
 - **Home Screen sizing:** as a Home Screen app on iOS, it sizes itself to the full screen.
+
+## Accessibility
+
+- **Touch targets:** every control is at least 44 px tall and wide, except the color swatches in Settings and the info button next to the Sol guide. Grid cells and keypad keys share the screen width, so they can be narrower. Keys are at least 50 px tall, or 44 px on screens narrower than 370 px.
+- **Text size:** text is at least 9 px.
+- **Contrast:** text has at least 4.5:1 contrast with its background (WCAG AA), except on disabled controls.
+- **Zoom:** pinch zoom works, but double-tap zoom doesn't.
 - **Reduced motion:** if reduced motion is on, animations and sparks are turned off.
+- **Screen readers:** the icon-only buttons have spoken names, such as "Pause" and "Settings".
 
 ## Saved data
 
