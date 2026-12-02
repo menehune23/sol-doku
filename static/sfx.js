@@ -182,8 +182,9 @@ window.SFX = (() => {
     const peak = now + (atMs - performance.now()) / 1000 - api.latency / 1000;
     const start = Math.max(now, peak);
     const g = ctx.createGain(), swell = ctx.createGain(), lfo = ctx.createOscillator(), lg = ctx.createGain();
+    // Starting on time, it comes in at full strength on the peak; joining mid-pulse (after audio restarts), it fades in.
     g.gain.setValueAtTime(0, start);
-    g.gain.linearRampToValueAtTime(trimOf("hum"), start + 1.5);
+    g.gain.linearRampToValueAtTime(trimOf("hum"), start + (peak >= now ? 0.05 : 1.5));
     // A cosine at the pulse's rate, phased to peak at peak, starting now.
     const ph = 2 * Math.PI * (now - peak) / HUM_PERIOD;
     lfo.setPeriodicWave(ctx.createPeriodicWave(new Float32Array([0, Math.cos(ph)]), new Float32Array([0, -Math.sin(ph)]), { disableNormalization: true }));

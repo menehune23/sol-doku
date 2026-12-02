@@ -49,7 +49,7 @@
       ["Clacks", [["keyOn", "Clack up", "Key or eraser selected"], ["keyOff", "Clack down", "Key deselected, tap away"]]],
       ["Grid", [["write", "Write", "Letter painted"], ["eraseVal", "Erase letter", "Letter cleared"], ["erase", "Undo", "Undo pressed"], ["hint", "Hint", "Hint fills a cell"], ["mistake", "Mistake", "Wrong letter"]]],
       ["Dialogs", [["open", "Open", "Dialog opens"], ["dismiss", "Dismiss", "Dialog closes"]]],
-      ["Events", [["reset", "Reset", "Grid power cycle"], ["solved", "Solved", "Grid finished"]]],
+      ["Events", [["reset", "Reset", "Grid power cycle"], ["solved", "Solved", "Grid finished, then the hum"]]],
     ];
     let saved = {}, levels = {};
     try { saved = JSON.parse(localStorage.getItem("sudoku.settings")) || {}; } catch (e) {}
@@ -109,6 +109,8 @@
     document.addEventListener("scroll", drop, true);
     const fire = (b, name) => {
       SFX.play(name);
+      // As at the end of a game, the hum starts at its peak as the solved sound ends.
+      if (name === "solved") setHum(true, performance.now() + SFX.latency + SFX.shape(name).end * 1000);
       b.classList.add("playing");
       setTimeout(() => b.classList.remove("playing"), Math.max(150, SFX.shape(name).end * 1000));
     };
@@ -142,18 +144,16 @@
     const hm = document.createElement("button"); hm.innerHTML = "Solved hum: off<small>Pulses with the solved grid's glow</small>";
     const glow = document.createElement("span"); glow.className = "glow"; hm.append(glow);
     let humming = false;
-    press(hm, () => {
-      humming = !humming;
-      hm.firstChild.textContent = "Solved hum: " + (humming ? "on" : "off");
+    // The glow peaks at at, then every 4 s, and the hum swells with it, as on the solved grid.
+    function setHum(on, at = performance.now() + 150) {
+      humming = on;
+      hm.firstChild.textContent = "Solved hum: " + (on ? "on" : "off");
       glow.getAnimations().forEach((a) => a.cancel());
-      if (humming) {
-        // The glow peaks at at, then every 4 s, and the hum swells with it, as on the solved grid.
-        const at = performance.now() + 150;
-        setTimeout(() => SFX.hum(true, at, 0.8), 150);
-        const anim = glow.animate([1, 0, 1].map((opacity) => ({ opacity, easing: "ease-in-out" })), { duration: 4000, iterations: Infinity });
-        anim.startTime = at;
-      } else SFX.hum(false);
-    });
+      if (!on) return SFX.hum(false);
+      setTimeout(() => { if (humming) SFX.hum(true, at, 0.8); }, 150);
+      glow.animate([1, 0, 1].map((opacity) => ({ opacity, easing: "ease-in-out" })), { duration: 4000, iterations: Infinity }).startTime = at;
+    }
+    press(hm, () => setHum(!humming));
     amb.append(cell(hm, "hum", "Solved hum", true));
 
     // A copy of the game's spark drawing, so the sample looks like the game.
