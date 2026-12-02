@@ -572,25 +572,30 @@
           vx: Math.cos(a) * v, vy: Math.sin(a) * v,
           life: 0, max: 70 + Math.random() * 50, w: 0.035 + Math.random() * 0.035,
         });
-        // A batch drawn in one frame ticks across that frame, or across 60 ms for the opening burst.
+        // Sparks drawn in one frame tick across that frame, or across 60 ms for the opening burst.
         if (sheet.open) SFX.spark((ps.at(-1).x) / W, Math.random() * (n > 2 ? 0.06 : 0.016));
       }
     };
-    const burstMs = 1000, rate = continuous ? 30 : 45;
+    const burstMs = 1000, rate = continuous ? 15 : 22;
     const g = 0.018 * rem;
-    let t0 = 0, last = 0, acc = 0;
-    emit(16);
+    let t0 = 0, last = 0, next = 0;
+    emit(8);
     const tick = (now) => {
       if (run !== sparkRun) return;
       t0 ||= now;
       // After a pause (tab hidden), pick up where it left off instead of catching up.
-      if (last && now - last > 100) { t0 += now - last - 1000 / 60; last = now - 1000 / 60; }
+      if (last && now - last > 100) {
+        const gap = now - last - 1000 / 60;
+        t0 += gap; if (next) next += gap; last = now - 1000 / 60;
+      }
       const dt = last ? Math.min((now - last) / (1000 / 60), 3) : 1;
       const emitting = continuous || now - t0 < burstMs;
       if (emitting && last) {
-        acc += rate * (now - last) / 1000;
-        emit(Math.floor(acc));
-        acc %= 1;
+        // Sparks leave at random moments, averaging rate a second.
+        next ||= now;
+        let n = 0;
+        for (; next <= now; n++) next += -Math.log(1 - Math.random()) / rate * 1000;
+        emit(n);
       }
       last = now;
       ctx.clearRect(0, 0, W, H);
