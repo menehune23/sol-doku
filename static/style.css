@@ -36,6 +36,8 @@
   /* One scrim for pausing and open sheets: the same darkness, and the same blur on whatever it hides. */
   --scrim-bg: rgba(0, 0, 0, 0.6);
   --scrim-blur: blur(0.375rem);
+  /* The paused grid is dimmed only as far as its label text needs to stay readable. */
+  --grid-scrim: 0.36;
   --held-mix: 35%;
   --held-solid: color-mix(in srgb, var(--accent) var(--press-keep), black);
   --grid-line: color-mix(in srgb, var(--neutral) 53%, var(--surface));
@@ -290,14 +292,15 @@ button:focus-visible, .cell:focus-visible { outline: 0.125rem solid var(--accent
 .frame i:first-child { top: -0.4375rem; left: -0.4375rem; border-right: 0; border-bottom: 0; }
 .frame i:last-child { bottom: -0.4375rem; right: -0.4375rem; border-left: 0; border-top: 0; }
 
-/* Paused after leaving the app, or READY before the first grid: the scrim dims everything, the grid is also blurred, only the label sits above the scrim, and any press continues. */
+/* Paused after leaving the app, or READY before the first grid: the scrim dims everything but the grid, which sits above it, blurred and dimmed less; the label sits above both, and any press continues. */
 .pause-label, .pause-scrim { display: none; }
 .paused .pause-scrim, .unpausing .pause-scrim { display: block; position: fixed; inset: 0; z-index: 20; background: var(--scrim-bg); }
 .paused .board-area { pointer-events: none; }
-.paused .board-wrap { filter: var(--scrim-blur); }
+.paused .board-wrap, .unpausing .board-wrap { z-index: 21; }
+.paused .board-wrap { filter: var(--scrim-blur) brightness(calc(1 - var(--grid-scrim))); }
 /* Continuing fades the scrim, blur, and label out together, quickly; nothing blocks taps meanwhile. */
 .unpausing .pause-scrim, .unpausing .pause-label { opacity: 0; pointer-events: none; transition: opacity 0.2s ease-out; }
-.unpausing .board-wrap { filter: blur(0); transition: filter 0.2s ease-out; }
+.unpausing .board-wrap { filter: blur(0) brightness(1); transition: filter 0.2s ease-out; }
 .paused .pause-label, .unpausing .pause-label {
   grid-area: 1 / 1; position: relative; z-index: 21;
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.5rem;
