@@ -34,7 +34,7 @@
   --press-keep: 72%;
   --pressed: brightness(var(--press-keep));
   /* One scrim for pausing and open sheets: the same darkness, and the same blur on whatever it hides. */
-  --scrim-bg: rgba(0, 0, 0, 0.45);
+  --scrim-bg: rgba(0, 0, 0, 0.6);
   --scrim-blur: blur(0.375rem);
   --held-mix: 35%;
   --held-solid: color-mix(in srgb, var(--accent) var(--press-keep), black);
