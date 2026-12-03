@@ -351,7 +351,7 @@ button:focus-visible, .cell:focus-visible { outline: 0.125rem solid var(--accent
   position: absolute;
   top: 0; right: 0;
   width: 0; height: 0;
-  border-top: 0.5859375rem solid var(--box-line);
+  border-top: 0.5859375rem solid var(--grid-line);
   border-left: 0.5859375rem solid transparent;
 }
 /* A hinted cell's border glows in fast, holds until 0.6s, then eases out over 0.8s. */
