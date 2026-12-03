@@ -342,7 +342,7 @@ button:focus-visible, .cell:focus-visible { outline: 0.125rem solid var(--accent
 }
 .cell.same { background: rgba(var(--accent-rgb), 0.18); }
 /* While a letter is lit, all other letters dim to the starting letters' color so its matches stand out; errors keep their style. */
-.board.matching .cell:not(.same, .wrong, .was-wrong) .v { opacity: 0.74; }
+.board.matching .cell:not(.same, .wrong, .was-wrong) .v { opacity: 0.7; }
 .cell.same::before { content: ""; position: absolute; z-index: 3; pointer-events: none; --line-c: var(--box-line); }
 .cell.wrong { color: var(--negative); background-image: repeating-linear-gradient(-45deg, rgba(var(--negative-rgb), var(--wrong-fill, 0.24)) 0 0.125rem, transparent 0.125rem 0.375rem); }
 /* Notes are hidden outside Notes mode, so a filled corner marks cells that have them. */
