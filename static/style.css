@@ -33,6 +33,9 @@
   /* One darkening amount for every control whose pressed look goes darker. */
   --press-keep: 72%;
   --pressed: brightness(var(--press-keep));
+  /* One scrim for pausing and open sheets: the same darkness, and the same blur on whatever it hides. */
+  --scrim-bg: rgba(0, 0, 0, 0.7);
+  --scrim-blur: blur(0.375rem);
   --held-mix: 35%;
   --held-solid: color-mix(in srgb, var(--accent) var(--press-keep), black);
   --grid-line: color-mix(in srgb, var(--neutral) 53%, var(--surface));
@@ -287,12 +290,14 @@ button:focus-visible, .cell:focus-visible { outline: 0.125rem solid var(--accent
 .frame i:first-child { top: -0.4375rem; left: -0.4375rem; border-right: 0; border-bottom: 0; }
 .frame i:last-child { bottom: -0.4375rem; right: -0.4375rem; border-left: 0; border-top: 0; }
 
-/* Paused after leaving the app, or READY before the first grid: the shared scrim covers everything, grid included, with only the label above it, and any press continues. */
+/* Paused after leaving the app, or READY before the first grid: the scrim dims everything, the grid is also blurred, only the label sits above the scrim, and any press continues. */
 .pause-label, .pause-scrim { display: none; }
-.paused .pause-scrim, .unpausing .pause-scrim { display: block; position: fixed; inset: 0; z-index: 20; }
+.paused .pause-scrim, .unpausing .pause-scrim { display: block; position: fixed; inset: 0; z-index: 20; background: var(--scrim-bg); }
 .paused .board-area { pointer-events: none; }
-/* Continuing fades the scrim and label out together, quickly; nothing blocks taps meanwhile. */
+.paused .board-wrap { filter: var(--scrim-blur); }
+/* Continuing fades the scrim, blur, and label out together, quickly; nothing blocks taps meanwhile. */
 .unpausing .pause-scrim, .unpausing .pause-label { opacity: 0; pointer-events: none; transition: opacity 0.2s ease-out; }
+.unpausing .board-wrap { filter: blur(0); transition: filter 0.2s ease-out; }
 .paused .pause-label, .unpausing .pause-label {
   grid-area: 1 / 1; position: relative; z-index: 21;
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.5rem;
@@ -580,8 +585,8 @@ dialog.sheet {
   --text-muted: color-mix(in srgb, var(--neutral) 81%, transparent);
   color: var(--text);
 }
-/* One scrim for pausing and open sheets: everything behind is blurred as well as dimmed, and the blur fades with it. */
-.pause-scrim, dialog.sheet::backdrop { background: rgba(0, 0, 0, 0.7); -webkit-backdrop-filter: blur(0.375rem); backdrop-filter: blur(0.375rem); }
+/* Everything behind an open sheet is blurred as well as dimmed; the blur fades with the scrim. */
+dialog.sheet::backdrop { background: var(--scrim-bg); -webkit-backdrop-filter: var(--scrim-blur); backdrop-filter: var(--scrim-blur); }
 #sparks { position: fixed; inset: 0; width: 100vw; height: 100vh; margin: 0; padding: 0; border: 0; background: none; pointer-events: none; overflow: visible; }
 /* Sheets open the way they close: sliding their full height, as the scrim fades. */
 dialog.sheet[open] { animation: rise 0.2s ease-out; }
