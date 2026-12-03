@@ -126,7 +126,7 @@ The selected key acts as a brush. Only one brush is active at a time: one of the
 
 - **Pause button:** pauses the game, just like leaving.
 - **Leaving the app:** leaving pauses the game, whether or not the grid is solved. It closes any open dialog right away, without its sound.
-- **Paused screen:** the grid is blurred, everything else is dimmed, and "PAUSED" and "Press anywhere to continue" are centered over the grid.
+- **Paused screen:** everything else is dimmed, and the grid is blurred and dimmed less, with "PAUSED" and "Press anywhere to continue" centered over it.
 - **READY screen:** when there's no saved game and the app makes the first grid on its own, it starts on a READY screen instead. It shows "READY", then "Fill every row, column, and 3×3 box with all nine symbols", then "Press anywhere to start".
 - **Continuing:** any press or key continues. That press only continues the game and doesn't act on anything under it, which lets it wake the audio before any other sound plays. The screen fades out in 0.2 s.
 - **Reloading:** a paused or READY screen stays up if the app reloads.
@@ -156,7 +156,7 @@ The selected key acts as a brush. Only one brush is active at a time: one of the
 - **Debounce:** a second press on the same control within 120 ms of releasing it is ignored.
 - **Held look:** keys and Notes show a held look while pressed, for at least 110 ms.
 - **Open dialogs:** while a dialog is open, the page behind it can't scroll.
-- **Home Screen sizing:** as a Home Screen app on iOS, it sizes itself to the full screen.
+- **Home Screen sizing:** as a full-screen Home Screen app on iPhone or iPad, it sizes itself to the full screen. iPad Split View and Stage Manager windows size it to the window.
 
 ## Accessibility
 
