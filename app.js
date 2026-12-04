@@ -386,10 +386,17 @@
     writeIn(i);
   }
 
-  const snapshot = () => ({ v: S.values.slice(), n: S.notes.slice() });
+  // A step saves only the cells it changed, as [cell, letter, notes] from before, so a long game's history stays small.
+  let before = null;
   function pushHistory() {
-    S.history.push(snapshot());
-    if (S.history.length > 300) S.history.shift();
+    before = { v: S.values.slice(), n: S.notes.slice() };
+  }
+  function commitHistory() {
+    if (!before) return;
+    const c = [];
+    for (let k = 0; k < 81; k++) if (S.values[k] !== before.v[k] || S.notes[k] !== before.n[k]) c.push([k, before.v[k], before.n[k]]);
+    if (c.length) S.history.push({ c });
+    before = null;
   }
 
   function clearPeerNotes(i, d) {
@@ -400,11 +407,26 @@
 
   function undo() {
     if (!S || S.done || !S.history.length) return;
-    const h = S.history.pop();
+    const step = S.history.pop();
+    // Grids saved before steps held only their changes keep whole copies of the letters and notes.
+    const h = step.c ? { v: S.values.slice(), n: S.notes.slice() } : step;
+    if (step.c) for (const [k, v, n] of step.c) { h.v[k] = v; h.n[k] = n; }
     // Undo glows like a hint on the cells whose letter it changed, or on the cells whose notes it changed when no letter did.
     const range = [...Array(81).keys()];
     let changed = range.filter((k) => S.values[k] !== h.v[k]);
     if (!changed.length) changed = range.filter((k) => S.notes[k] !== h.n[k]);
+    // Undo lights the key of the letter or note it puts back or takes away, so you can see what changed even when it leaves the grid.
+    // Erasing a cell's several notes has no one letter, so undo leaves every key unlit.
+    const notesOnly = !range.some((k) => S.values[k] !== h.v[k]);
+    const letters = new Set();
+    for (const k of changed) {
+      if (notesOnly) for (let d = 1; d <= 9; d++) { if ((S.notes[k] ^ h.n[k]) & (1 << (d - 1))) letters.add(d); }
+      else letters.add(h.v[k] || S.values[k]);
+    }
+    brush = letters.size === 1 ? [...letters][0] : 0;
+    eraser = false;
+    notesMode = notesOnly;
+    $("#notes").setAttribute("aria-pressed", String(notesMode));
     S.values = h.v;
     S.notes = h.n;
     sfx("erase");
@@ -480,6 +502,7 @@
   }
 
   function afterMove() {
+    commitHistory();
     if (S.values.every((v, i) => v === S.solution[i])) win();
     save();
     render();
