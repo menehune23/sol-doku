@@ -386,7 +386,8 @@
     writeIn(i);
   }
 
-  const snapshot = () => ({ v: S.values.slice(), n: S.notes.slice() });
+  // Each step also keeps the lit key, the eraser, and Notes mode, so undo puts them back as they were.
+  const snapshot = () => ({ v: S.values.slice(), n: S.notes.slice(), b: brush, e: eraser, m: notesMode });
   function pushHistory() {
     S.history.push(snapshot());
     if (S.history.length > 300) S.history.shift();
@@ -405,6 +406,12 @@
     const range = [...Array(81).keys()];
     let changed = range.filter((k) => S.values[k] !== h.v[k]);
     if (!changed.length) changed = range.filter((k) => S.notes[k] !== h.n[k]);
+    if ("b" in h) {
+      brush = h.b;
+      eraser = h.e;
+      notesMode = h.m;
+      $("#notes").setAttribute("aria-pressed", String(notesMode));
+    }
     S.values = h.v;
     S.notes = h.n;
     sfx("erase");
