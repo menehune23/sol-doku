@@ -66,7 +66,8 @@ The selected key acts as a brush. Only one brush is active at a time: one of the
 
 ### Undo
 
-- Undo steps back through letters and notes, up to 300 steps. The cells it changed glow briefly.
+- Undo steps back through every letter and note change in the current grid, and a new grid starts with none. The cells it changed glow briefly.
+- Undo selects the key of the letter or note it adds or removes, and turns Notes mode on for a note or off for a letter. When it changes several letters' notes at once, no key is selected.
 - Undo is disabled when there's nothing to undo and on a solved grid.
 
 ### Hints
