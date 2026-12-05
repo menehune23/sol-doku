@@ -864,6 +864,9 @@
     dlg.addEventListener("cancel", (e) => { e.preventDefault(); closeSheet(dlg); });
     const body = document.createElement("div");
     body.className = "sheet-body";
+    // Opening a sheet focuses its list, not its first button, which Safari would outline and scroll to.
+    body.tabIndex = -1;
+    body.autofocus = true;
     dlg.querySelector(".sheet-head").after(body);
     while (body.nextElementSibling && !body.nextElementSibling.matches(".sheet-actions")) body.append(body.nextElementSibling);
     const fit = () => {
