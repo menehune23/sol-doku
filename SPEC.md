@@ -104,7 +104,7 @@ The selected key acts as a brush. Only one brush is active at a time: one of the
 
 ## New game and Reset
 
-- **New game:** opens a level picker that shows each level's best time and flawless streak. Generate grid starts a new grid at the chosen level.
+- **New game:** opens a level picker that shows each level's best time and flawless streak. The current grid's level starts selected and is scrolled into view. Generate grid starts a new grid at the chosen level.
 - **Reset grid:** asks "Reset grid?" first. Reset clears your letters, notes, hints, errors, and time, and keeps the same starting grid.
 - **Power cycle:** both play the reset sound while the grid collapses to a scan line and powers back on.
 - **Clean slate:** both start with no key selected, the eraser off, and Notes off.
