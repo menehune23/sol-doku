@@ -928,6 +928,11 @@
     renderLevels();
     sfx("open");
     $("#new-sheet").showModal();
+    // The current level starts selected, so scroll it fully into view, clear of the fade at the list's edges.
+    const body = $("#new-sheet .sheet-body"), fade = parseFloat(getComputedStyle(body).paddingTop);
+    const r = $("#levels [aria-checked=true]").getBoundingClientRect(), q = body.getBoundingClientRect();
+    if (r.bottom > q.bottom - fade) body.scrollTop += r.bottom - q.bottom + fade;
+    else if (r.top < q.top + fade) body.scrollTop -= q.top + fade - r.top;
   }
   $("#open-new").addEventListener("click", openNew);
   $("#pause").addEventListener("click", () => { if (S && $("#loading").hidden) { setPaused(true); save(); } });
