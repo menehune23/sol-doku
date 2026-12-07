@@ -172,6 +172,7 @@
       el.classList.toggle("hint", given && !puzzle[i]);
       el.classList.toggle("noted", !v && Boolean(notes[i]));
       el.classList.toggle("same", hiVal !== 0 && v === hiVal);
+      el.classList.toggle("note-match", hiVal !== 0 && !v && Boolean(notes[i] & (1 << (hiVal - 1))));
       if (el.firstChild.dataset.v !== String(v)) {
         el.firstChild.dataset.v = v;
         el.firstChild.innerHTML = v ? symSVG(v) : "";
