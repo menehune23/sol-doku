@@ -36,7 +36,7 @@
     ["ion", "Ion", "#5B9EE6"],
     ["nebula", "Nebula", "#A57BE8"],
     ["flare", "Flare", "#E56BAA"],
-    ["steel", "Lunar", "#A1A1A1"],
+    ["steel", "Lunar", "#FFFFFF"],
   ];
   const levelName = (id) => (LEVELS.find((l) => l[0] === id) || LEVELS[1])[1];
 
