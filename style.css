@@ -121,7 +121,7 @@ button:focus-visible, .cell:focus-visible { outline: 0.125rem solid var(--accent
 }
 
 .topbar { display: flex; align-items: flex-end; justify-content: space-between; gap: 0.75rem; }
-.brand .kicker, .label, .tool span, .footer, .sheet .kicker, .level-option small, .stat dt {
+.brand .kicker, .label, .tool span, .footer, .sheet .kicker, .stat dt {
   font-family: var(--mono);
   text-transform: uppercase;
   letter-spacing: 0.16em;
@@ -168,18 +168,19 @@ button:focus-visible, .cell:focus-visible { outline: 0.125rem solid var(--accent
 .status > div { flex: 1 1 auto; display: grid; grid-template-columns: 1fr auto auto 1fr; align-items: baseline; align-content: center; gap: 0.125rem 0.5rem; min-width: 0; }
 .status > div:first-child { flex-grow: 1.3; }
 .status > div > :first-child { grid-column: 2; }
-.status .sub { grid-row: 2; grid-column: 1 / -1; text-align: center; white-space: nowrap; font-family: var(--mono); font-size: 0.5625rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--neutral-muted); font-variant-numeric: tabular-nums; }
+.status .sub { grid-row: 2; grid-column: 1 / -1; text-align: center; white-space: nowrap; font-family: var(--mono); font-size: 0.6875rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--neutral-muted); font-variant-numeric: tabular-nums; }
 .status > div[hidden] { display: none; }
 @media (max-width: 360px) {
   .status { padding: 0.375rem 0.5rem; }
   .status > div { column-gap: 0.3125rem; }
-  .status > div + div { padding-left: 0.375rem; margin-left: 0.375rem; }
+  .status > div + div { padding-left: 0.25rem; margin-left: 0.25rem; }
   .status .readout { letter-spacing: 0; font-size: 0.875rem; }
   .status .label { letter-spacing: 0.12em; }
+  .status .sub { letter-spacing: 0; }
   .status #stat-level { letter-spacing: 0.06em; }
 }
 .status > div + div { border-left: 1px dashed var(--border); padding-left: 0.625rem; margin-left: 0.625rem; }
-.label { color: var(--neutral-muted); font-size: 0.625rem; }
+.label { color: var(--neutral-muted); font-size: 0.6875rem; }
 
 .readout { font-family: var(--mono); font-size: 0.9375rem; letter-spacing: 0.04em; font-variant-numeric: tabular-nums; }
 /* A fixed slot for mm:ss, widened once for hh:mm:ss, so the status bar never shifts as the time ticks. */
@@ -308,9 +309,9 @@ button:focus-visible, .cell:focus-visible { outline: 0.125rem solid var(--accent
   font-family: var(--mono); text-transform: uppercase; text-align: center;
   color: var(--neutral-dim);
 }
-.pause-label b { font-size: 1.5rem; font-weight: 700; letter-spacing: 0.16em; }
-.pause-label p { max-width: 16rem; margin: 0.25rem 0 0.5rem; text-transform: none; font-size: 0.8125rem; letter-spacing: 0.06em; line-height: 1.5; color: color-mix(in srgb, var(--neutral-dim) 80%, var(--surface)); }
-.pause-label small { font-size: 0.6875rem; letter-spacing: 0.16em; color: color-mix(in srgb, var(--neutral-dim) 80%, var(--surface)); }
+.pause-label b { font-family: var(--font); font-size: 1.5rem; font-weight: 700; letter-spacing: 0.1em; }
+.pause-label p { max-width: 16rem; margin: 0.25rem 0 0.5rem; color: color-mix(in srgb, var(--neutral-dim) 80%, var(--surface)); }
+.pause-label small { color: color-mix(in srgb, var(--neutral-dim) 80%, var(--surface)); }
 
 .cell {
   position: relative;
@@ -372,8 +373,9 @@ button:focus-visible, .cell:focus-visible { outline: 0.125rem solid var(--accent
   100% { border-color: var(--line-c, transparent); box-shadow: 0 0 0 0 rgba(var(--accent-rgb), 0), inset 0 0 0 rgba(var(--accent-rgb), 0); }
 }
 
-.sym { display: block; width: 100%; height: 100%; fill: currentColor; overflow: visible; }
-.cell .v { display: block; width: 40%; aspect-ratio: 1; }
+/* A stroke over the fill thickens the Sol glyphs by a quarter. */
+.sym { display: block; width: 100%; height: 100%; fill: currentColor; stroke: currentColor; stroke-width: 18; stroke-linejoin: round; overflow: visible; }
+.cell .v { display: block; width: 46%; aspect-ratio: 1; }
 .cell:not(.given):not(.wrong):not(.was-wrong) .v { color: var(--letter); }
 /* Letters matching the lit key brighten so they stand out from the rest. */
 .cell.same:not(.given):not(.wrong):not(.was-wrong) .v { color: color-mix(in srgb, var(--accent) 50%, white); }
@@ -460,7 +462,7 @@ button:focus-visible, .cell:focus-visible { outline: 0.125rem solid var(--accent
   background: var(--fill);
   color: var(--text);
 }
-.tool span { text-box: trim-both cap alphabetic; font-size: 0.625rem; letter-spacing: 0.14em; color: var(--neutral-dim-text); }
+.tool span { text-box: trim-both cap alphabetic; font-size: 0.6875rem; letter-spacing: 0.14em; color: var(--neutral-dim-text); }
 .tool svg { color: var(--neutral-dim); }
 .tool[aria-pressed="true"] svg { color: var(--accent); }
 /* On, a tool matches the notes-mode key fill: stripes over the tint. Pressed, a tool that isn't on takes the tint and border without the stripes, since it has none at rest. */
@@ -508,11 +510,12 @@ button:focus-visible, .cell:focus-visible { outline: 0.125rem solid var(--accent
     drop-shadow(0 0 0.625rem rgba(var(--accent-rgb), 0.5));
 }
 
-.pad { display: grid; grid-template-columns: repeat(10, 1fr); gap: 0.3125rem; }
+.pad { display: grid; grid-template-columns: repeat(10, 1fr); gap: 0.3125rem; container-type: inline-size; }
 .key {
   display: flex; flex-direction: column; align-items: center; justify-content: center;
   /* Never wider than 3:4, so the completed checkmark keeps clear of the letter on wide screens. */
-  min-width: 0; min-height: 3.125rem; aspect-ratio: 3 / 4;
+  /* The column sets the width, so a tall key on a narrow screen never spills into its neighbors. */
+  width: 100%; min-width: 0; min-height: 3.125rem; aspect-ratio: 3 / 4;
   padding: 0;
   --key-border: color-mix(in srgb, var(--accent) 60%, var(--surface-2));
   border: 1px solid var(--key-border);
@@ -521,7 +524,8 @@ button:focus-visible, .cell:focus-visible { outline: 0.125rem solid var(--accent
   clip-path: polygon(var(--chamfer) 0, 100% 0, 100% calc(100% - var(--chamfer)), calc(100% - var(--chamfer)) 100%, 0 100%, 0 var(--chamfer));
   color: var(--neutral-dim);
 }
-.key b { display: block; width: min(50%, 1.375rem); aspect-ratio: 1; }
+/* The pad is as wide as the grid, so this matches a grid symbol: 46% of a cell, after the grid's borders and lines. */
+.key b { display: block; width: calc((100cqw - 0.8125rem) * 0.46 / 9); aspect-ratio: 1; }
 #erase svg { display: block; width: 100%; height: 100%; }
 .key { position: relative; }
 .key.complete::after {
@@ -559,7 +563,7 @@ button:focus-visible, .cell:focus-visible { outline: 0.125rem solid var(--accent
 .key.held.was-on { background-color: var(--held-solid); --key-border: var(--held-solid); --key-mark: var(--accent-fg); color: var(--accent-fg); }
 .key.held.was-on::before { opacity: 0; }
 
-.footer { display: flex; justify-content: space-between; gap: 0.75rem; color: var(--text-muted); font-size: 0.625rem; padding-top: 0.25rem; }
+.footer { display: flex; justify-content: space-between; gap: 0.75rem; color: var(--text-muted); font-size: 0.6875rem; padding-top: 0.25rem; }
 .footer { align-items: center; }
 .footer a { color: inherit; }
 /* The version is only a label: it takes no taps, so a tap on it is a tap away. */
@@ -570,7 +574,7 @@ button:focus-visible, .cell:focus-visible { outline: 0.125rem solid var(--accent
 .sol-guide[hidden] { display: none; }
 .sol-guide .readout { font-size: 0.875rem; color: var(--text); text-transform: none; letter-spacing: 0.04em; }
 .sol-ex { font-size: 0.875rem; color: var(--text); text-transform: none; letter-spacing: 0.04em; }
-.sol-ex i { font-style: normal; font-size: 0.625rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.16em; }
+.sol-ex i { font-style: normal; font-size: 0.6875rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.16em; }
 .sol-ex b { font-weight: 400; color: var(--accent); }
 .footer .info { display: flex; align-items: center; gap: 0.5rem; color: var(--text-muted); }
 .footer .info svg { width: 1.125rem; height: 1.125rem; flex: none; }
@@ -641,7 +645,7 @@ dialog.sheet.closing::backdrop { opacity: 0; }
 .level-option .pips i { width: 0.3125rem; height: 1rem; background: var(--surface-3); transform: skewX(-15deg); }
 .level-option .pips i.on { background: var(--accent); }
 .level-option strong { display: block; font-size: 1rem; letter-spacing: 0.06em; text-transform: uppercase; }
-.level-option small { display: block; color: var(--text); letter-spacing: 0.08em; font-size: 0.625rem; margin-top: 0.125rem; }
+.level-option small { display: block; color: var(--text); margin-top: 0.125rem; }
 .level-option .best { min-width: 6ch; font-family: var(--mono); font-size: 0.75rem; text-align: right; }
 .level-option .best { grid-column: 2; display: grid; grid-template-columns: auto auto; justify-content: start; gap: 0.25rem 0.75rem; margin: -0.25rem 0 0; text-align: left; }
 .level-option .best, .level-option .best dd { color: color-mix(in srgb, var(--neutral) 73%, var(--surface)); }
@@ -665,7 +669,11 @@ dialog.sheet.closing::backdrop { opacity: 0; }
   clip-path: polygon(var(--chamfer) 0, 100% 0, 100% calc(100% - var(--chamfer)), calc(100% - var(--chamfer)) 100%, 0 100%, 0 var(--chamfer));
 }
 .btn.danger { background-color: var(--negative); color: #141414; }
-.sheet-note { margin: -0.25rem 0 1.125rem; color: var(--text-muted); font-size: 0.875rem; line-height: 1.45; }
+.sheet-note { margin: -0.25rem 0 1.125rem; color: var(--text-muted); }
+/* Descriptions and instructions all share the reset description's font. */
+.sheet-note, .level-option small, .toggle small, .win-note, .pause-label p, .pause-label small {
+  font-family: var(--font); font-size: 0.875rem; font-weight: 400; line-height: 1.45; letter-spacing: 0; text-transform: none;
+}
 .btn.ghost { background-color: rgba(255, 255, 255, 0.07); color: var(--text); margin-top: 0.5rem; }
 #clear-data { margin: 1.5rem 0 1rem; color: var(--negative); }
 #clear-data.armed { background-color: var(--negative); color: #141414; }
@@ -683,7 +691,7 @@ dialog.sheet.closing::backdrop { opacity: 0; }
   padding: 0;
 }
 .hue[aria-checked="true"] { border-color: var(--base-text); box-shadow: inset 0 0 0 0.1875rem var(--surface); }
-.setting-label { font-family: var(--mono); font-size: 0.625rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--neutral-muted); margin-bottom: 0.5rem; }
+.setting-label { font-family: var(--mono); font-size: 0.6875rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--neutral-muted); margin-bottom: 0.5rem; }
 .toggles { display: grid; gap: 0.5rem; margin-bottom: 1rem; }
 .toggle {
   display: flex; align-items: center; justify-content: space-between; gap: 0.75rem;
@@ -693,7 +701,7 @@ dialog.sheet.closing::backdrop { opacity: 0; }
   cursor: pointer;
 }
 .toggle strong { display: block; font-size: 0.9375rem; letter-spacing: 0.06em; text-transform: uppercase; }
-.toggle small { display: block; margin-top: 0.125rem; font-family: var(--mono); font-size: 0.625rem; letter-spacing: 0.06em; color: var(--text-muted); }
+.toggle small { display: block; margin-top: 0.125rem; color: var(--text-muted); }
 .toggle input { position: absolute; opacity: 0; pointer-events: none; }
 .toggle i {
   position: relative; flex: none;
@@ -720,7 +728,7 @@ dialog.sheet.closing::backdrop { opacity: 0; }
 }
 .volume span { flex: none; min-width: 4.5rem; }
 .volume strong { display: block; font-size: 0.9375rem; letter-spacing: 0.06em; text-transform: uppercase; }
-.volume small { display: block; margin-top: 0.125rem; font-family: var(--mono); font-size: 0.625rem; letter-spacing: 0.06em; color: var(--accent); }
+.volume small { display: block; margin-top: 0.125rem; font-family: var(--mono); font-size: 0.6875rem; letter-spacing: 0.06em; color: var(--accent); }
 .volume input {
   flex: 1; min-width: 0; margin: 0; height: 2.75rem; touch-action: none;
   appearance: none; -webkit-appearance: none; background: none; cursor: pointer;
@@ -764,7 +772,7 @@ dialog.sheet.closing::backdrop { opacity: 0; }
 .sound-box { border: 1px solid var(--border); background: var(--surface-2); }
 .sound-box .toggle, .sound-box .volume { border: 0; background: none; }
 .sound-box .volume { touch-action: none; cursor: pointer; padding-top: 0; padding-bottom: 0.25rem; margin-top: -0.5rem; }
-.sound-box .volume strong { font-family: var(--mono); font-size: 0.625rem; font-weight: normal; letter-spacing: 0.16em; color: var(--neutral-muted); }
+.sound-box .volume strong { font-family: var(--mono); font-size: 0.6875rem; font-weight: normal; letter-spacing: 0.16em; color: var(--neutral-muted); }
 .sound-box .volume small { margin-top: 0; }
 .volume input:focus-visible { outline: 0.125rem solid var(--accent); outline-offset: 0.125rem; }
 .hue-name { font-family: var(--mono); font-size: 0.75rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent); margin: 0.25rem 0 1rem; }
@@ -777,7 +785,7 @@ dialog.sheet.closing::backdrop { opacity: 0; }
 .stat dt, .stat dd > span { text-box: trim-both cap alphabetic; }
 .stat dt { color: var(--neutral-soft); font-size: 0.6875rem; }
 .stat dd { display: flex; align-items: center; margin: 0; font-family: var(--mono); font-size: 1.125rem; }
-.win-note { margin: -0.375rem 0 1rem; font-family: var(--mono); font-size: 0.625rem; letter-spacing: 0.06em; color: var(--text-muted); }
+.win-note { margin: -0.375rem 0 1rem; color: var(--text-muted); }
 .stat dd.record { color: var(--accent); }
 .stat dd .star { width: 0.95em; height: 0.95em; margin-block: calc((1cap - 0.95em) / 2); margin-left: 0.4em; fill: currentColor; }
 .star { overflow: visible; animation: star-pulse 2.4s ease-in-out infinite; }
@@ -815,7 +823,6 @@ dialog.sheet.closing::backdrop { opacity: 0; }
 @media (max-width: 370px) {
   html { --app-pad: 0.625; }
   .key { min-height: 2.75rem; }
-  .key b { width: min(50%, 1.125rem); }
   .pad { gap: 0.25rem; }
 }
 @media (prefers-reduced-motion: reduce) {
