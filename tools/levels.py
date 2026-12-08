@@ -134,6 +134,10 @@ def theme(accent):
     for ctx, bgs in CONTEXTS.items():
         for f in FAMILIES:
             bg = max(bgs(a) + ([RED_BG] if f == "r" else []), key=lum)
+            if f == "t":
+                # Tinted levels share level 2's chroma, the most sRGB allows that bright, so they read as one color.
+                L0, C0, h0 = oklch(a)
+                bases[f] = from_oklch(L0, min(C0, oklch(level(a, bg, TARGETS[2]))[1]), h0)
             for n, t in TARGETS.items():
                 out[f"{f}{n}" + (f"-{ctx}" if ctx else "")] = hexc(level(bases[f], bg, t))
     out["press-keep"] = press_keep(a)
