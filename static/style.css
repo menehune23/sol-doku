@@ -22,7 +22,7 @@
   --border: var(--t1);
   /* Shared pieces of the button looks: the stripe pattern, the faint on tint, the on border, and the held fills. */
   --stripes: repeating-linear-gradient(-45deg, rgba(0, 0, 0, 0.35) 0 0.125rem, transparent 0.125rem 0.375rem);
-  --stripes-on: repeating-linear-gradient(-45deg, rgba(0, 0, 0, 0.45) 0 0.125rem, transparent 0.125rem 0.375rem);
+  --stripes-on: repeating-linear-gradient(-45deg, rgba(0, 0, 0, 0.6) 0 0.125rem, transparent 0.125rem 0.375rem);
   --tint: linear-gradient(rgba(var(--accent-rgb), 0.1), rgba(var(--accent-rgb), 0.1));
   --border-on: var(--t2);
   /* One darkening amount for every control whose pressed look goes darker: each color's --press-keep keeps the ink on it at level 1. */
