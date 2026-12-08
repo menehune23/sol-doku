@@ -542,7 +542,7 @@ button:focus-visible, .cell:focus-visible { outline: 0.125rem solid var(--t3); o
 #erase::before { display: none; }
 #erase:disabled { color: var(--b1); cursor: default; }
 /* Lit: solid, at once. */
-.key.preview { background-color: var(--accent); --key-border: var(--t3); --key-mark: var(--accent-fg); color: var(--accent-fg); transition: none; }
+.key.preview { background-color: var(--accent); --key-border: var(--accent); --key-mark: var(--accent-fg); color: var(--accent-fg); transition: none; }
 .key.preview::before { opacity: 0; transition: none; }
 /* Held: an in-between look until release switches the key. An unlit key keeps its fill and stripes under a see-through layer of the lit color; a lit key stays solid, a shade darker. */
 .key.held { background-color: color-mix(in srgb, var(--accent) var(--held-mix), var(--key-tone)); --key-border: var(--accent); --key-mark: var(--b3); color: var(--b3); transition: none; }
