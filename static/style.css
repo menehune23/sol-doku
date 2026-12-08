@@ -16,16 +16,20 @@
   --accent: #DE8A33;
   --accent-rgb: 222, 138, 51;
   --accent-fg: #111111;
-  --neutral: color-mix(in srgb, var(--accent) 10%, #DEDEDE);
-  --neutral-muted: color-mix(in srgb, var(--neutral) 75%, transparent);
-  --neutral-dim: color-mix(in srgb, var(--neutral) 77%, var(--surface));
-  --neutral-soft: color-mix(in srgb, var(--neutral) 83%, var(--surface));
-  --neutral-dim-text: color-mix(in srgb, var(--neutral) 70%, var(--surface));
+  --neutral-base: #DEDEDE;
+  --neutral: color-mix(in srgb, var(--accent) 10%, var(--neutral-base));
   --primary-action: var(--accent);
   --primary-action-fg: var(--accent-fg);
   --text: color-mix(in srgb, var(--accent) 30%, var(--base-text));
-  --text-muted: color-mix(in srgb, var(--text) 81%, transparent);
-  --border: rgba(var(--accent-rgb), 0.6);
+  /* Three text levels, set by contrast against the lightest surface behind text: level 1 is full strength, level 2 at least 7:1, and level 3 at least 4.5:1. Each color sets the mixes that reach them. */
+  --n2: 78%; --n3: 59%; --t2: 78%; --t3: 59%;
+  --neutral-2: color-mix(in srgb, var(--neutral) var(--n2), var(--surface));
+  --neutral-3: color-mix(in srgb, var(--neutral) var(--n3), var(--surface));
+  --text-2: color-mix(in srgb, var(--text) var(--t2), var(--surface));
+  --text-3: color-mix(in srgb, var(--text) var(--t3), var(--surface));
+  /* What highlights mix toward: white on dark colors, deep ink on X-ray. */
+  --hi: white;
+  --border: rgba(var(--accent-rgb), 0.85);
   /* Shared pieces of the button looks: the stripe pattern, the faint on tint, the on border, and the held fills. */
   --stripes: repeating-linear-gradient(-45deg, rgba(0, 0, 0, 0.35) 0 0.125rem, transparent 0.125rem 0.375rem);
   --tint: linear-gradient(rgba(var(--accent-rgb), 0.1), rgba(var(--accent-rgb), 0.1));
@@ -40,7 +44,7 @@
   --grid-scrim: 0.36;
   --held-mix: 35%;
   --held-solid: color-mix(in srgb, var(--accent) var(--press-keep), black);
-  --grid-line: color-mix(in srgb, var(--neutral) 53%, var(--surface));
+  --grid-line: color-mix(in srgb, var(--neutral) 65%, var(--surface));
   --grid-major: rgba(var(--accent-rgb), 0.6);
   --negative: #FF5C4D;
   --negative-rgb: 255, 92, 77;
@@ -52,15 +56,29 @@
   --safe-bottom: env(safe-area-inset-bottom, 0px);
   color-scheme: dark;
 }
-[data-hue="ember"] { --accent: #DE8A33; --accent-rgb: 222, 138, 51; }
-[data-hue="patina"] { --accent: #4FB89F; --accent-rgb: 79, 184, 159; }
-[data-hue="signal"] { --accent: #E5533D; --accent-rgb: 229, 83, 61; }
-[data-hue="sand"] { --accent: #C9B58C; --accent-rgb: 201, 181, 140; }
-[data-hue="lime"] { --accent: #A9BA35; --accent-rgb: 169, 186, 53; }
-[data-hue="ion"] { --accent: #5B9EE6; --accent-rgb: 91, 158, 230; }
-[data-hue="nebula"] { --accent: #A57BE8; --accent-rgb: 165, 123, 232; }
-[data-hue="flare"] { --accent: #E56BAA; --accent-rgb: 229, 107, 170; }
-[data-hue="steel"] { --accent: #A1A1A1; --accent-rgb: 161, 161, 161; }
+[data-hue="ember"] { --accent: #DE8A33; --accent-rgb: 222, 138, 51; --n2: 78%; --n3: 59%; --t2: 78%; --t3: 59%; }
+[data-hue="patina"] { --accent: #4FB89F; --accent-rgb: 79, 184, 159; --n2: 77%; --n3: 58%; --t2: 76%; --t3: 58%; }
+[data-hue="signal"] { --accent: #E5533D; --accent-rgb: 229, 83, 61; --n2: 79%; --n3: 60%; --t2: 82%; --t3: 62%; }
+[data-hue="sand"] { --accent: #C9B58C; --accent-rgb: 201, 181, 140; --n2: 76%; --n3: 58%; --t2: 74%; --t3: 56%; }
+[data-hue="lime"] { --accent: #A9BA35; --accent-rgb: 169, 186, 53; --n2: 77%; --n3: 58%; --t2: 75%; --t3: 57%; }
+[data-hue="ion"] { --accent: #5B9EE6; --accent-rgb: 91, 158, 230; --n2: 78%; --n3: 59%; --t2: 78%; --t3: 59%; }
+[data-hue="nebula"] { --accent: #A57BE8; --accent-rgb: 165, 123, 232; --n2: 78%; --n3: 59%; --t2: 79%; --t3: 60%; }
+[data-hue="flare"] { --accent: #E56BAA; --accent-rgb: 229, 107, 170; --n2: 78%; --n3: 59%; --t2: 79%; --t3: 60%; }
+[data-hue="steel"] { --accent: #A1A1A1; --accent-rgb: 161, 161, 161; --n2: 77%; --n3: 58%; --t2: 76%; --t3: 58%; }
+/* X-ray is Lunar inverted: deep indigo ink on a pale lavender ground. */
+[data-hue="xray"] {
+  --bg: #E9E7F4; --surface: #F4F3FA; --surface-2: #DFDCEE; --surface-3: #D3CFE6;
+  --fill: rgba(40, 30, 110, 0.04); --fill-2: rgba(40, 30, 110, 0.08);
+  --base-text: #15103C; --neutral-base: #120E33; --hi: #0B0828;
+  --accent: #4A3D9E; --accent-rgb: 74, 61, 158; --accent-fg: #F4F3FA;
+  --stripes: repeating-linear-gradient(-45deg, rgba(40, 30, 110, 0.1) 0 0.125rem, transparent 0.125rem 0.375rem);
+  --scrim-bg: rgba(233, 231, 244, 0.6);
+  --board-edge: rgba(40, 30, 110, 0.15);
+  --negative: #B42318; --negative-rgb: 180, 35, 24;
+  --n2: 79%; --n3: 66%; --t2: 85%; --t3: 71%;
+  color-scheme: light;
+  background-color: #E9E7F4;
+}
 
 * { box-sizing: border-box; }
 /* 0 = rest, 1 = peak of the solved-grid pulse; the peak copy of the board fades in over the rest state (0.31 over 0.35 composites to the 0.55 outer glow). */
@@ -145,7 +163,7 @@ button:focus-visible, .cell:focus-visible { outline: 0.125rem solid var(--accent
   border: 1px solid var(--border);
   border-radius: 0.125rem;
   background: var(--fill);
-  color: var(--neutral-dim);
+  color: var(--neutral);
   clip-path: polygon(0.5rem 0, 100% 0, 100% calc(100% - 0.5rem), calc(100% - 0.5rem) 100%, 0 100%, 0 0.5rem);
 }
 .icon-btn.pressing:not(:disabled) { background: var(--fill-2); }
@@ -168,7 +186,7 @@ button:focus-visible, .cell:focus-visible { outline: 0.125rem solid var(--accent
 .status > div { flex: 1 1 auto; display: grid; grid-template-columns: 1fr auto auto 1fr; align-items: baseline; align-content: center; gap: 0.125rem 0.5rem; min-width: 0; }
 .status > div:first-child { flex-grow: 1.3; }
 .status > div > :first-child { grid-column: 2; }
-.status .sub { grid-row: 2; grid-column: 1 / -1; text-align: center; white-space: nowrap; font-family: var(--mono); font-size: 0.5625rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--neutral-muted); font-variant-numeric: tabular-nums; }
+.status .sub { grid-row: 2; grid-column: 1 / -1; text-align: center; white-space: nowrap; font-family: var(--mono); font-size: 0.5625rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--neutral-2); font-variant-numeric: tabular-nums; }
 .status > div[hidden] { display: none; }
 @media (max-width: 360px) {
   .status { padding: 0.375rem 0.5rem; }
@@ -179,14 +197,14 @@ button:focus-visible, .cell:focus-visible { outline: 0.125rem solid var(--accent
   .status #stat-level { letter-spacing: 0.06em; }
 }
 .status > div + div { border-left: 1px dashed var(--border); padding-left: 0.625rem; margin-left: 0.625rem; }
-.label { color: var(--neutral-muted); font-size: 0.625rem; }
+.label { color: var(--neutral-2); font-size: 0.625rem; }
 
 .readout { font-family: var(--mono); font-size: 0.9375rem; letter-spacing: 0.04em; font-variant-numeric: tabular-nums; }
 /* A fixed slot for mm:ss, widened once for hh:mm:ss, so the status bar never shifts as the time ticks. */
 #stat-time { display: inline-block; width: 5.5ch; text-align: left; white-space: nowrap; }
 #stat-time.hours { width: 8.75ch; }
 #stat-level { color: var(--accent); text-transform: uppercase; letter-spacing: 0.1em; }
-#stat-time, #stat-mistakes { color: color-mix(in srgb, var(--text) 83%, var(--surface)); }
+#stat-time, #stat-mistakes { color: var(--text); }
 #stat-mistakes.bad { color: var(--negative); }
 
 /* Square slot that takes the space left by the rest of the UI; the board fills its shorter side. */
@@ -243,7 +261,7 @@ button:focus-visible, .cell:focus-visible { outline: 0.125rem solid var(--accent
 }
 .board {
   --box-line: var(--border-on);
-  --letter: color-mix(in srgb, var(--accent) 80%, white);
+  --letter: color-mix(in srgb, var(--accent) 80%, var(--hi));
   position: relative;
   display: grid;
   grid-template-columns: repeat(9, 1fr);
@@ -251,7 +269,7 @@ button:focus-visible, .cell:focus-visible { outline: 0.125rem solid var(--accent
   aspect-ratio: 1;
   border: 0.125rem solid var(--box-line);
   background: transparent;
-  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.6);
+  box-shadow: 0 0 0 1px var(--board-edge, rgba(0, 0, 0, 0.6));
   touch-action: manipulation;
   user-select: none;
   -webkit-user-select: none;
@@ -287,7 +305,7 @@ button:focus-visible, .cell:focus-visible { outline: 0.125rem solid var(--accent
 .frame i {
   position: absolute;
   width: 1.125rem; height: 1.125rem;
-  border: 0.125rem solid var(--neutral-dim);
+  border: 0.125rem solid var(--neutral-2);
 }
 .frame i:first-child { top: -0.4375rem; left: -0.4375rem; border-right: 0; border-bottom: 0; }
 .frame i:last-child { bottom: -0.4375rem; right: -0.4375rem; border-left: 0; border-top: 0; }
@@ -298,6 +316,8 @@ button:focus-visible, .cell:focus-visible { outline: 0.125rem solid var(--accent
 .paused .board-area { pointer-events: none; }
 .paused .board-wrap, .unpausing .board-wrap { z-index: 21; }
 .paused .board-wrap { filter: var(--scrim-blur) brightness(calc(1 - var(--grid-scrim))); }
+/* On a light ground the paused grid fades toward the background instead of darkening, and letters drop their glow. */
+[data-hue="xray"].paused .board-wrap { filter: var(--scrim-blur) opacity(calc(1 - var(--grid-scrim))); }
 /* Continuing fades the scrim, blur, and label out together, quickly; nothing blocks taps meanwhile. */
 .unpausing .pause-scrim, .unpausing .pause-label { opacity: 0; pointer-events: none; transition: opacity 0.2s ease-out; }
 .unpausing .board-wrap { filter: blur(0) brightness(1); transition: filter 0.2s ease-out; }
@@ -306,11 +326,11 @@ button:focus-visible, .cell:focus-visible { outline: 0.125rem solid var(--accent
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.5rem;
   width: min(100cqw, 100cqh); aspect-ratio: 1;
   font-family: var(--mono); text-transform: uppercase; text-align: center;
-  color: var(--neutral-dim);
+  color: var(--neutral);
 }
 .pause-label b { font-size: 1.5rem; font-weight: 700; letter-spacing: 0.16em; }
-.pause-label p { max-width: 16rem; margin: 0.25rem 0 0.5rem; text-transform: none; font-size: 0.8125rem; letter-spacing: 0.06em; line-height: 1.5; color: color-mix(in srgb, var(--neutral-dim) 80%, var(--surface)); }
-.pause-label small { font-size: 0.6875rem; letter-spacing: 0.16em; color: color-mix(in srgb, var(--neutral-dim) 80%, var(--surface)); }
+.pause-label p { max-width: 16rem; margin: 0.25rem 0 0.5rem; text-transform: none; font-size: 0.8125rem; letter-spacing: 0.06em; line-height: 1.5; color: var(--neutral-2); }
+.pause-label small { font-size: 0.6875rem; letter-spacing: 0.16em; color: var(--neutral-2); }
 
 .cell {
   position: relative;
@@ -330,7 +350,7 @@ button:focus-visible, .cell:focus-visible { outline: 0.125rem solid var(--accent
 }
 .cell.c8 { border-right: 0; }
 .cell.r8 { border-bottom: 0; }
-.cell.given { color: var(--neutral-dim); }
+.cell.given { color: var(--neutral); }
 .cell.given.same { color: var(--neutral); }
 /* Cell outlines sit 1px thick on the cell's surrounding lines: over thin lines, on the inside edge of thick ones. */
 .cell { --ot: 1px; --or: 1px; --ob: 1px; --ol: 1px; }
@@ -361,25 +381,27 @@ button:focus-visible, .cell:focus-visible { outline: 0.125rem solid var(--accent
 @keyframes hint-glow {
   0% { border-color: var(--line-c, transparent); box-shadow: 0 0 0 0 rgba(var(--accent-rgb), 0), inset 0 0 0 rgba(var(--accent-rgb), 0); }
   4.29% {
-    border-color: color-mix(in srgb, var(--accent) 60%, white);
+    border-color: color-mix(in srgb, var(--accent) 60%, var(--hi));
     box-shadow: 0 0 0.75rem 0.1875rem rgba(var(--accent-rgb), 1), inset 0 0 0.5rem rgba(var(--accent-rgb), 0.9);
   }
   42.86% {
-    border-color: color-mix(in srgb, var(--accent) 60%, white);
+    border-color: color-mix(in srgb, var(--accent) 60%, var(--hi));
     box-shadow: 0 0 0.75rem 0.1875rem rgba(var(--accent-rgb), 1), inset 0 0 0.5rem rgba(var(--accent-rgb), 0.9);
     animation-timing-function: cubic-bezier(0.3, 0, 0.5, 1);
   }
   100% { border-color: var(--line-c, transparent); box-shadow: 0 0 0 0 rgba(var(--accent-rgb), 0), inset 0 0 0 rgba(var(--accent-rgb), 0); }
 }
 
-.sym { display: block; width: 100%; height: 100%; fill: currentColor; overflow: visible; }
-.cell .v { display: block; width: 40%; aspect-ratio: 1; }
+/* A stroke over the fill thickens the Sol glyphs by a quarter. */
+.sym { display: block; width: 100%; height: 100%; fill: currentColor; stroke: currentColor; stroke-width: 18; stroke-linejoin: round; overflow: visible; }
+.cell .v { display: block; width: 46%; aspect-ratio: 1; }
 .cell:not(.given):not(.wrong):not(.was-wrong) .v { color: var(--letter); }
 /* Letters matching the lit key brighten so they stand out from the rest. */
-.cell.same:not(.given):not(.wrong):not(.was-wrong) .v { color: color-mix(in srgb, var(--accent) 50%, white); }
+.cell.same:not(.given):not(.wrong):not(.was-wrong) .v { color: color-mix(in srgb, var(--accent) 50%, var(--hi)); }
 /* Placed after the letter colors so lit-key dimming overrides them. */
-.board.matching .cell:not(.same, .given, .wrong, .was-wrong) .v { color: var(--neutral-dim); }
+.board.matching .cell:not(.same, .given, .wrong, .was-wrong) .v { color: var(--neutral); }
 .board.matching .cell:not(.same, .wrong, .was-wrong) .v .sym { filter: none; }
+[data-hue="xray"] .cell .v .sym { filter: none !important; }
 .cell:not(.given) .v .sym { filter: drop-shadow(0 0 0.125rem rgba(var(--glow-rgb, var(--accent-rgb)), 0.9)) drop-shadow(0 0 0.3125rem rgba(var(--glow-rgb, var(--accent-rgb)), 0.6)); }
 .cell.wrong { --glow-rgb: var(--negative-rgb); }
 /* An erased wrong letter stays red as it collapses, while its stripes flicker out. */
@@ -400,7 +422,7 @@ button:focus-visible, .cell:focus-visible { outline: 0.125rem solid var(--accent
   grid-template-rows: repeat(3, 1fr);
   font-size: 3.8cqi;
   line-height: 1;
-  color: color-mix(in srgb, var(--text) 90%, transparent);
+  color: var(--text-2);
 }
 .notes span { display: grid; place-items: center; }
 .notes .sym { width: 72%; height: 72%; }
@@ -460,8 +482,8 @@ button:focus-visible, .cell:focus-visible { outline: 0.125rem solid var(--accent
   background: var(--fill);
   color: var(--text);
 }
-.tool span { text-box: trim-both cap alphabetic; font-size: 0.625rem; letter-spacing: 0.14em; color: var(--neutral-dim-text); }
-.tool svg { color: var(--neutral-dim); }
+.tool span { text-box: trim-both cap alphabetic; font-size: 0.625rem; letter-spacing: 0.14em; color: var(--neutral); }
+.tool svg { color: var(--neutral); }
 .tool[aria-pressed="true"] svg { color: var(--accent); }
 /* On, a tool matches the notes-mode key fill: stripes over the tint. Pressed, a tool that isn't on takes the tint and border without the stripes, since it has none at rest. */
 .tool[aria-pressed="true"], .tool.pressing:not(:disabled, .held), .tool.held { background-color: var(--fill-2); background-image: var(--tint); border-color: var(--border-on); }
@@ -470,20 +492,20 @@ button:focus-visible, .cell:focus-visible { outline: 0.125rem solid var(--accent
 /* Held, a toggle tool goes plain with the resting label; held while on, it keeps its stripes but not its tint. */
 .tool.held { background-image: none; }
 .tool.held.was-on { background-image: var(--stripes); }
-.tool.held span { color: var(--neutral-dim-text); }
-.tool.held svg { color: var(--neutral-dim); }
+.tool.held span { color: var(--neutral); }
+.tool.held svg { color: var(--neutral); }
 .tool:disabled { opacity: 0.4; cursor: default; }
 #solved-btn { display: none; }
 .solved .tools > .tool:not(#solved-btn) { visibility: hidden; }
 .solved #solved-btn { position: absolute; inset: 0; display: flex; flex-direction: row; justify-content: center; gap: 0.625rem; border-color: var(--accent); background: rgba(var(--accent-rgb), 0.16); }
 .solved #solved-btn { border-color: rgba(var(--accent-rgb), 0.55); }
 .solved #solved-btn::after { content: ""; position: absolute; inset: -1px; border: 1px solid var(--accent); border-radius: inherit; box-shadow: 0 0 0.625rem rgba(var(--accent-rgb), 0.55); pointer-events: none; }
-.solved #solved-btn svg, .solved #solved-btn span { color: color-mix(in srgb, var(--neutral) 90%, var(--surface)); }
+.solved #solved-btn svg, .solved #solved-btn span { color: var(--neutral); }
 .solved #solved-btn span { font-size: 0.6875rem; }
 /* Full solved glow; app.js builds it up over the solved sound. */
 .board.peak { --pulse: 1; pointer-events: none; }
 .solved .board { --box-line: color-mix(in srgb, var(--accent) calc(80% + 20% * var(--pulse)), var(--surface)); }
-.solved .cell.given { color: color-mix(in srgb, var(--letter) calc(100% * var(--pulse)), var(--neutral-dim)); }
+.solved .cell.given { color: color-mix(in srgb, var(--letter) calc(100% * var(--pulse)), var(--neutral)); }
 .solved .board {
   box-shadow:
     0 0 0.1875rem rgba(var(--accent-rgb), calc(0.9 * var(--pulse))),
@@ -500,7 +522,7 @@ button:focus-visible, .cell:focus-visible { outline: 0.125rem solid var(--accent
     drop-shadow(0 0 0.625rem rgba(var(--accent-rgb), 0.7));
 }
 /* At the peak every letter shares one color and glow, a step brighter than the grid lines. */
-.solved .board.peak .cell .v { color: color-mix(in srgb, var(--accent) 55%, white); }
+.solved .board.peak .cell .v { color: color-mix(in srgb, var(--accent) 55%, var(--hi)); }
 .board.peak .cell .v .sym {
   filter:
     drop-shadow(0 0 0.125rem rgba(var(--accent-rgb), 0.9))
@@ -514,12 +536,12 @@ button:focus-visible, .cell:focus-visible { outline: 0.125rem solid var(--accent
   /* Never wider than 3:4, so the completed checkmark keeps clear of the letter on wide screens. */
   min-width: 0; min-height: 3.125rem; aspect-ratio: 3 / 4;
   padding: 0;
-  --key-border: color-mix(in srgb, var(--accent) 60%, var(--surface-2));
+  --key-border: color-mix(in srgb, var(--accent) 85%, var(--surface-2));
   border: 1px solid var(--key-border);
   border-radius: 0;
   --chamfer: 0.625rem;
   clip-path: polygon(var(--chamfer) 0, 100% 0, 100% calc(100% - var(--chamfer)), calc(100% - var(--chamfer)) 100%, 0 100%, 0 var(--chamfer));
-  color: var(--neutral-dim);
+  color: var(--neutral);
 }
 .key b { display: block; width: min(50%, 1.375rem); aspect-ratio: 1; }
 #erase svg { display: block; width: 100%; height: 100%; }
@@ -559,20 +581,20 @@ button:focus-visible, .cell:focus-visible { outline: 0.125rem solid var(--accent
 .key.held.was-on { background-color: var(--held-solid); --key-border: var(--held-solid); --key-mark: var(--accent-fg); color: var(--accent-fg); }
 .key.held.was-on::before { opacity: 0; }
 
-.footer { display: flex; justify-content: space-between; gap: 0.75rem; color: var(--text-muted); font-size: 0.625rem; padding-top: 0.25rem; }
+.footer { display: flex; justify-content: space-between; gap: 0.75rem; color: var(--text-2); font-size: 0.625rem; padding-top: 0.25rem; }
 .footer { align-items: center; }
 .footer a { color: inherit; }
 /* The version is only a label: it takes no taps, so a tap on it is a tap away. */
 /* Pinned to the bottom of the screen, lined up with the app's right edge, out of the layout; taps pass through it. */
-.footer .version { position: fixed; left: 0; right: 0; bottom: calc(var(--safe-bottom) + 0.375rem); max-width: calc(var(--app-w) * 1rem); margin: 0 auto; padding: 0 calc(var(--app-pad) * 1rem); text-align: right; letter-spacing: 0.08em; opacity: 0.7; white-space: nowrap; text-transform: none; pointer-events: none; }
+.footer .version { position: fixed; left: 0; right: 0; bottom: calc(var(--safe-bottom) + 0.375rem); max-width: calc(var(--app-w) * 1rem); margin: 0 auto; padding: 0 calc(var(--app-pad) * 1rem); text-align: right; letter-spacing: 0.08em; color: var(--text-3); white-space: nowrap; text-transform: none; pointer-events: none; }
 .footer-left { display: flex; align-items: center; gap: 0.625rem; min-width: 0; }
 .sol-guide { display: flex; align-items: baseline; gap: 0.5rem; white-space: nowrap; }
 .sol-guide[hidden] { display: none; }
 .sol-guide .readout { font-size: 0.875rem; color: var(--text); text-transform: none; letter-spacing: 0.04em; }
 .sol-ex { font-size: 0.875rem; color: var(--text); text-transform: none; letter-spacing: 0.04em; }
-.sol-ex i { font-style: normal; font-size: 0.625rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.16em; }
+.sol-ex i { font-style: normal; font-size: 0.625rem; color: var(--text-2); text-transform: uppercase; letter-spacing: 0.16em; }
 .sol-ex b { font-weight: 400; color: var(--accent); }
-.footer .info { display: flex; align-items: center; gap: 0.5rem; color: var(--text-muted); }
+.footer .info { display: flex; align-items: center; gap: 0.5rem; color: var(--text-2); }
 .footer .info svg { width: 1.125rem; height: 1.125rem; flex: none; }
 .footer .info span { text-decoration: underline; }
 .footer .info span[hidden] { display: none; }
@@ -589,7 +611,8 @@ dialog.sheet {
   border-radius: 0;
   background: linear-gradient(180deg, rgba(var(--accent-rgb), 0.07), transparent 8.75rem), var(--surface);
   --text: var(--neutral);
-  --text-muted: color-mix(in srgb, var(--neutral) 81%, transparent);
+  --text-2: var(--neutral-2);
+  --text-3: var(--neutral-3);
   color: var(--text);
 }
 /* Everything behind an open sheet is blurred as well as dimmed; the blur fades with the scrim. */
@@ -614,9 +637,9 @@ dialog.sheet[open]::backdrop { animation: scrim-in 0.2s ease-out; }
 .sheet-body > :first-child { margin-top: 0; text-box: trim-start cap alphabetic; }
 .sheet-body > :not(:has(~ :not([hidden], [popover]))) { margin-bottom: 0; }
 .sheet-head::after, .sheet-actions::after { content: ""; position: absolute; pointer-events: none; opacity: 0; transition: opacity 0.15s; }
-.sheet-head::after { left: 50%; top: calc(100% + 0.875rem); width: 0.5rem; height: 0.5rem; border: solid var(--neutral-dim); border-width: 0.125rem 0 0 0.125rem; transform: translateX(-50%) rotate(45deg); }
+.sheet-head::after { left: 50%; top: calc(100% + 0.875rem); width: 0.5rem; height: 0.5rem; border: solid var(--neutral-2); border-width: 0.125rem 0 0 0.125rem; transform: translateX(-50%) rotate(45deg); }
 .sheet.scrolled .sheet-head::after { opacity: 1; }
-.sheet-actions::after { left: 50%; bottom: calc(100% + 0.875rem); width: 0.5rem; height: 0.5rem; border: solid var(--neutral-dim); border-width: 0 0.125rem 0.125rem 0; transform: translateX(-50%) rotate(45deg); }
+.sheet-actions::after { left: 50%; bottom: calc(100% + 0.875rem); width: 0.5rem; height: 0.5rem; border: solid var(--neutral-2); border-width: 0 0.125rem 0.125rem 0; transform: translateX(-50%) rotate(45deg); }
 .sheet.more .sheet-actions::after { opacity: 1; }
 dialog.sheet { transition: transform 0.2s ease-out; }
 dialog.sheet.closing { transform: translateY(100%); }
@@ -641,12 +664,12 @@ dialog.sheet.closing::backdrop { opacity: 0; }
 .level-option .pips i { width: 0.3125rem; height: 1rem; background: var(--surface-3); transform: skewX(-15deg); }
 .level-option .pips i.on { background: var(--accent); }
 .level-option strong { display: block; font-size: 1rem; letter-spacing: 0.06em; text-transform: uppercase; }
-.level-option small { display: block; color: var(--text); letter-spacing: 0.08em; font-size: 0.625rem; margin-top: 0.125rem; }
+.level-option small { display: block; color: var(--text-2); letter-spacing: 0.08em; font-size: 0.625rem; margin-top: 0.125rem; }
 .level-option .best { min-width: 6ch; font-family: var(--mono); font-size: 0.75rem; text-align: right; }
 .level-option .best { grid-column: 2; display: grid; grid-template-columns: auto auto; justify-content: start; gap: 0.25rem 0.75rem; margin: -0.25rem 0 0; text-align: left; }
-.level-option .best, .level-option .best dd { color: color-mix(in srgb, var(--neutral) 73%, var(--surface)); }
+.level-option .best, .level-option .best dd { color: var(--neutral-2); }
 .level-option .best dd { margin: 0; }
-.level-option[aria-checked="true"] .best, .level-option[aria-checked="true"] .best dd { color: var(--text-muted); }
+.level-option[aria-checked="true"] .best, .level-option[aria-checked="true"] .best dd { color: var(--text-2); }
 .level-option[aria-checked="true"] { border-color: var(--accent); background: rgba(var(--accent-rgb), 0.16); }
 
 .btn {
@@ -665,7 +688,7 @@ dialog.sheet.closing::backdrop { opacity: 0; }
   clip-path: polygon(var(--chamfer) 0, 100% 0, 100% calc(100% - var(--chamfer)), calc(100% - var(--chamfer)) 100%, 0 100%, 0 var(--chamfer));
 }
 .btn.danger { background-color: var(--negative); color: #141414; }
-.sheet-note { margin: -0.25rem 0 1.125rem; color: var(--text-muted); font-size: 0.875rem; line-height: 1.45; }
+.sheet-note { margin: -0.25rem 0 1.125rem; color: var(--text-2); font-size: 0.875rem; line-height: 1.45; }
 .btn.ghost { background-color: rgba(255, 255, 255, 0.07); color: var(--text); margin-top: 0.5rem; }
 #clear-data { margin: 1.5rem 0 1rem; color: var(--negative); }
 #clear-data.armed { background-color: var(--negative); color: #141414; }
@@ -674,7 +697,7 @@ dialog.sheet.closing::backdrop { opacity: 0; }
 .volume input:active:not(:disabled)::-webkit-slider-thumb { filter: var(--pressed); }
 .volume input:active:not(:disabled)::-moz-range-thumb { filter: var(--pressed); }
 
-.hues { display: grid; grid-template-columns: repeat(9, 1fr); gap: 0.375rem; margin-bottom: 0.5rem; }
+.hues { display: grid; grid-template-columns: repeat(10, 1fr); gap: 0.375rem; margin-bottom: 0.5rem; }
 .hue {
   aspect-ratio: 1;
   border: 0.125rem solid transparent;
@@ -683,7 +706,7 @@ dialog.sheet.closing::backdrop { opacity: 0; }
   padding: 0;
 }
 .hue[aria-checked="true"] { border-color: var(--base-text); box-shadow: inset 0 0 0 0.1875rem var(--surface); }
-.setting-label { font-family: var(--mono); font-size: 0.625rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--neutral-muted); margin-bottom: 0.5rem; }
+.setting-label { font-family: var(--mono); font-size: 0.625rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--neutral-2); margin-bottom: 0.5rem; }
 .toggles { display: grid; gap: 0.5rem; margin-bottom: 1rem; }
 .toggle {
   display: flex; align-items: center; justify-content: space-between; gap: 0.75rem;
@@ -693,7 +716,7 @@ dialog.sheet.closing::backdrop { opacity: 0; }
   cursor: pointer;
 }
 .toggle strong { display: block; font-size: 0.9375rem; letter-spacing: 0.06em; text-transform: uppercase; }
-.toggle small { display: block; margin-top: 0.125rem; font-family: var(--mono); font-size: 0.625rem; letter-spacing: 0.06em; color: var(--text-muted); }
+.toggle small { display: block; margin-top: 0.125rem; font-family: var(--mono); font-size: 0.625rem; letter-spacing: 0.06em; color: var(--text-2); }
 .toggle input { position: absolute; opacity: 0; pointer-events: none; }
 .toggle i {
   position: relative; flex: none;
@@ -706,7 +729,7 @@ dialog.sheet.closing::backdrop { opacity: 0; }
 .toggle i::after {
   content: ""; position: absolute; top: 0.1875rem; left: 0.1875rem;
   width: 1.125rem; height: 1.125rem;
-  background: var(--neutral-dim);
+  background: var(--neutral-2);
   transition: transform 0.15s, background 0.15s;
 }
 .toggle input:checked + i { background: rgba(var(--accent-rgb), 0.3); border-color: var(--accent); }
@@ -757,14 +780,14 @@ dialog.sheet.closing::backdrop { opacity: 0; }
   --vol-fill: color-mix(in srgb, var(--neutral) 57%, var(--surface));
   --vol-line: color-mix(in srgb, var(--neutral) 57%, var(--surface));
 }
-.volume input:disabled::-webkit-slider-thumb { background: var(--neutral-dim); }
-.volume input:disabled::-moz-range-thumb { background: var(--neutral-dim); }
+.volume input:disabled::-webkit-slider-thumb { background: var(--neutral-2); }
+.volume input:disabled::-moz-range-thumb { background: var(--neutral-2); }
 .sound-box .volume:has(input:disabled) { cursor: default; }
-.volume:has(input:disabled) small { color: var(--text-muted); }
+.volume:has(input:disabled) small { color: var(--text-3); }
 .sound-box { border: 1px solid var(--border); background: var(--surface-2); }
 .sound-box .toggle, .sound-box .volume { border: 0; background: none; }
 .sound-box .volume { touch-action: none; cursor: pointer; padding-top: 0; padding-bottom: 0.25rem; margin-top: -0.5rem; }
-.sound-box .volume strong { font-family: var(--mono); font-size: 0.625rem; font-weight: normal; letter-spacing: 0.16em; color: var(--neutral-muted); }
+.sound-box .volume strong { font-family: var(--mono); font-size: 0.625rem; font-weight: normal; letter-spacing: 0.16em; color: var(--neutral-2); }
 .sound-box .volume small { margin-top: 0; }
 .volume input:focus-visible { outline: 0.125rem solid var(--accent); outline-offset: 0.125rem; }
 .hue-name { font-family: var(--mono); font-size: 0.75rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent); margin: 0.25rem 0 1rem; }
@@ -775,9 +798,9 @@ dialog.sheet.closing::backdrop { opacity: 0; }
 .stat + .stat { border-top: 1px dashed color-mix(in srgb, var(--neutral) 41%, transparent); }
 .stat-div { height: 1px; margin: 0.25rem 0; background: var(--border); }
 .stat dt, .stat dd > span { text-box: trim-both cap alphabetic; }
-.stat dt { color: var(--neutral-soft); font-size: 0.6875rem; }
+.stat dt { color: var(--neutral-2); font-size: 0.6875rem; }
 .stat dd { display: flex; align-items: center; margin: 0; font-family: var(--mono); font-size: 1.125rem; }
-.win-note { margin: -0.375rem 0 1rem; font-family: var(--mono); font-size: 0.625rem; letter-spacing: 0.06em; color: var(--text-muted); }
+.win-note { margin: -0.375rem 0 1rem; font-family: var(--mono); font-size: 0.625rem; letter-spacing: 0.06em; color: var(--text-2); }
 .stat dd.record { color: var(--accent); }
 .stat dd .star { width: 0.95em; height: 0.95em; margin-block: calc((1cap - 0.95em) / 2); margin-left: 0.4em; fill: currentColor; }
 .star { overflow: visible; animation: star-pulse 2.4s ease-in-out infinite; }
