@@ -324,7 +324,7 @@ button:focus-visible, .cell:focus-visible { outline: 0.125rem solid var(--t3); o
 }
 .cell.c8 { border-right: 0; }
 .cell.r8 { border-bottom: 0; }
-.cell.given { color: var(--b3); }
+.cell.given { color: var(--b2); }
 /* Cell outlines sit 1px thick on the cell's surrounding lines: over thin lines, on the inside edge of thick ones. */
 .cell { --ot: 1px; --or: 1px; --ob: 1px; --ol: 1px; }
 .cell.c3, .cell.c6 { --ol: 0px; }
@@ -474,7 +474,7 @@ button:focus-visible, .cell:focus-visible { outline: 0.125rem solid var(--t3); o
 /* Full solved glow; app.js builds it up over the solved sound. */
 .board.peak { --pulse: 1; pointer-events: none; }
 .solved .board { --box-line: color-mix(in srgb, var(--t3) calc(100% * var(--pulse)), var(--t2)); }
-.solved .cell.given { color: color-mix(in srgb, var(--t3) calc(100% * var(--pulse)), var(--b3)); }
+.solved .cell.given { color: color-mix(in srgb, var(--t3) calc(100% * var(--pulse)), var(--b2)); }
 .solved .board {
   box-shadow:
     0 0 0.1875rem rgba(var(--accent-rgb), calc(0.9 * var(--pulse))),
