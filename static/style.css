@@ -564,6 +564,8 @@ button:focus-visible, .cell:focus-visible { outline: 0.125rem solid var(--t3); o
 .sol-ex { font-size: 0.875rem; color: var(--b2); text-transform: none; letter-spacing: 0.04em; }
 .sol-ex i { font-style: normal; font-size: 0.6875rem; text-transform: uppercase; letter-spacing: 0.16em; }
 .sol-ex b { font-weight: 400; color: var(--t2); }
+/* In Lunar, the guide's labels and example dim to level 1, so its gray Solat and matching letters stand out at level 2. */
+[data-hue="steel"] .sol-guide > span:first-child, [data-hue="steel"] .sol-ex, [data-hue="steel"] .footer .info { color: var(--b1); }
 .footer .info { display: flex; align-items: center; gap: 0.5rem; }
 .footer .info svg { width: 1.125rem; height: 1.125rem; flex: none; }
 .footer .info span { text-decoration: underline; }
