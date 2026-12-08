@@ -143,6 +143,15 @@ def theme(accent):
     held = 35
     while contrast(rgb(out["b3"][1:]), mix(a, rgb("252525"), held / 100)) < TARGETS[2]: held -= 1
     out["held-mix"] = f"{held}%"
+    # Notes mode: whiter level 3 ink lets its fill take more accent; its border lightens just enough to stay level 2 on it.
+    white = [255] * 3
+    for k in ("b3", "t3"): out[f"{k}-on"] = hexc(mix(rgb(out[k][1:]), white, 0.5))
+    on = 0
+    while on < 40 and all(contrast(rgb(out[k][1:]), mix(a, SURFACE, (on + 1) / 100)) >= 12.1 for k in ("b3-on", "t3-on")): on += 1
+    out["lift-on"] = f"{on}%"
+    fill, t2, w = mix(a, SURFACE, on / 100), rgb(out["t2"][1:]), 0
+    while contrast(mix(white, t2, w / 100), fill) < 7.1: w += 1
+    out["t2-on"] = hexc(mix(white, t2, w / 100))
     return out
 
 

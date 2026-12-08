@@ -189,6 +189,8 @@ async def run():
             await m("notes tool on", 3, "#notes span")
             await m("notes tool border on", 2, "#notes", "borderTopColor", "border")
             await m("notes-mode key borders", 2, ".key:not(.preview)", "borderTopColor", "border")
+            await m("notes-mode key symbols", 3, ".pad .key:not(.preview):not(#erase) b")
+            await m("notes tool icon on", 3, "#notes svg")
             g = await page.evaluate("JSON.parse(localStorage.getItem('sudoku.v1'))")
             empties = [await page.query_selector(f'.cell[data-i="{i}"]') for i in range(81) if not g["values"][i]][:6]
             for k in (1, 2):
