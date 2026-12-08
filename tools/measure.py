@@ -135,7 +135,7 @@ async def run():
             await m("status labels", 2, ".status .label")
             await m("status sub labels", 2, ".status .sub")
             await m("status sub values", 3, ".status .sub b")
-            await m("level name", 2, "#stat-level")
+            await m("level name", 3, "#stat-level")
             await m("time/errors", 3, "#stat-time, #stat-mistakes:not(.bad)")
             await m("status border", 1, ".status", "borderTopColor", "border")
             await m("divider", 1, ".status > div + div", "borderLeftColor", "border")

@@ -179,7 +179,7 @@ button:focus-visible, .cell:focus-visible { outline: 0.125rem solid var(--t3); o
 /* A fixed slot for mm:ss, widened once for hh:mm:ss, so the status bar never shifts as the time ticks. */
 #stat-time { display: inline-block; width: 5.5ch; text-align: left; white-space: nowrap; }
 #stat-time.hours { width: 8.75ch; }
-#stat-level { color: var(--t2); text-transform: uppercase; letter-spacing: 0.1em; }
+#stat-level { color: var(--b3); text-transform: uppercase; letter-spacing: 0.1em; }
 #stat-time, #stat-mistakes { color: var(--b3); }
 #stat-mistakes.bad { color: var(--r2); }
 
