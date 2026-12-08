@@ -4,8 +4,7 @@
 Level 3 is at least 12:1, level 2 at least 7:1, and level 1 at least 4.5:1, against the lightest background
 the text can sit on. Each level comes bone (b: the accent's 10% tint on #DEDEDE), tinted (t: the accent's hue),
 and red (r: errors). Each is the base color at the OKLCH lightness that just clears its level, keeping as much
-chroma as sRGB allows. Lighter or darker parts of the app (CONTEXTS) get their own copies, which their
-selectors swap in.
+chroma as sRGB allows. Each level is one color per theme; only letters in lit cells get their own copy.
 """
 import math
 
@@ -98,23 +97,22 @@ def press_keep(fill):
 
 FAMILIES = ("b", "t", "r")
 ALIASES = {"border": "t1", "border-on": "t2", "grid-line": "b1", "letter": "t3"}
+# The lightest neutral fill, a button or key at rest: every level is one color, set against it, so it holds on
+# anything no lighter.
+REF = rgb("2A2A2A")
+BLACK = [0, 0, 0]
 CONTEXTS = {
     # Selector: the backgrounds text in it can sit on.
-    "": lambda a: [rgb("1F1F1F"), mix(a, rgb("1C1C1C"), 0.1)],
-    # Raised controls include a pressed button's lighter, tinted fill.
-    "raised": lambda a: [rgb("2A2A2A"), mix(a, rgb("2E2E2E"), 0.1)],
-    "lit": lambda a: [mix(a, rgb("1E1E1E"), 0.19), mix(a, rgb("222222"), 0.1)],
-    "sel": lambda a: [mix(a, rgb("252525"), 0.16)],
-    "sheet": lambda a: [rgb("1B1B1B"), mix(a, rgb("1B1B1B"), 0.07)],
+    "": lambda a: [REF, mix(a, BLACK, 0.1)],
+    # Letters in lit cells, the one place a level may be paler, on the cells' 18% accent fill over the black page.
+    "lit": lambda a: [mix(a, BLACK, 0.18)],
 }
 # Wrong letters also sit on red stripes.
-RED_BG = mix(rgb(NEGATIVE), rgb("171717"), 0.24)
-SELECTORS = {
-    "raised": ".key, .tool, .icon-btn.pressing, .level-option, .toggle, .volume, .sound-box, .btn.ghost",
-    "lit": ".cell.same, .solved #solved-btn",
-    "sel": ".level-option[aria-checked=\"true\"]",
-    "sheet": "dialog.sheet",
-}
+RED_BG = mix(rgb(NEGATIVE), BLACK, 0.24)
+# The lit letters pick their copy in style.css, so the cells' outlines keep the shared colors.
+SELECTORS = {}
+
+
 
 
 def theme(accent):
@@ -129,7 +127,7 @@ def theme(accent):
     out["press-keep"] = press_keep(a)
     # Held: as much accent under a bone level 3 symbol as keeps it at level 2.
     held = 35
-    while contrast(rgb(out["b3-raised"][1:]), mix(a, rgb("252525"), held / 100)) < TARGETS[2]: held -= 1
+    while contrast(rgb(out["b3"][1:]), mix(a, rgb("252525"), held / 100)) < TARGETS[2]: held -= 1
     out["held-mix"] = f"{held}%"
     return out
 
