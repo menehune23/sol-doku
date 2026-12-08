@@ -302,7 +302,7 @@ button:focus-visible, .cell:focus-visible { outline: 0.125rem solid var(--t3); o
   font-family: var(--mono); text-transform: uppercase; text-align: center;
   color: var(--b3);
 }
-.pause-label b { font-size: 1.5rem; font-weight: 700; letter-spacing: 0.16em; }
+.pause-label b { font-family: var(--font); font-size: 1.5rem; font-weight: 700; letter-spacing: 0.1em; }
 .pause-label p { max-width: 16rem; margin: 0.25rem 0 0.5rem; color: var(--b2); }
 .pause-label small { color: var(--b2); }
 
@@ -390,7 +390,7 @@ button:focus-visible, .cell:focus-visible { outline: 0.125rem solid var(--t3); o
   grid-template-rows: repeat(3, 1fr);
   font-size: 3.8cqi;
   line-height: 1;
-  color: var(--t2);
+  color: var(--b2);
 }
 .notes span { display: grid; place-items: center; }
 .notes .sym { width: 72%; height: 72%; }
@@ -701,8 +701,8 @@ dialog.sheet.closing::backdrop { opacity: 0; }
   background: var(--b2);
   transition: transform 0.15s, background 0.15s;
 }
-.toggle input:checked + i { background: rgba(var(--accent-rgb), 0.3); border-color: var(--t3); }
-.toggle input:checked + i::after { transform: translateX(1.375rem); background: var(--t3); }
+.toggle input:checked + i { background: rgba(var(--accent-rgb), 0.3); border-color: var(--t2); }
+.toggle input:checked + i::after { transform: translateX(1.375rem); background: var(--t2); }
 .toggle input:focus-visible + i { outline: 0.125rem solid var(--t3); outline-offset: 0.125rem; }
 .volume {
   display: flex; align-items: center; gap: 1rem;

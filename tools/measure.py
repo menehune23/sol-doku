@@ -252,7 +252,7 @@ async def run():
             await m("swatch ring", 3, ".hue[aria-checked=true]", "borderTopColor", "border", side="out")
             await m("toggle names", 3, ".toggle strong")
             await m("toggle descriptions", 2, ".toggle small")
-            await m("toggle on border", 3, ".toggle input:checked + i", "borderTopColor", "border", side="out")
+            await m("toggle on border", 2, ".toggle input:checked + i", "borderTopColor", "border", side="out")
             await m("focus ring", 3, ".toggle input:focus-visible + i", "outlineColor", "none")
             await m("toggle off border", 1, ".toggle input:not(:checked) + i", "borderTopColor", "border")
             await m("VOLUME label", 2, ".sound-box .volume strong")
