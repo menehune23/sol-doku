@@ -4,7 +4,7 @@
 Level 3 is at least 12:1, level 2 at least 7:1, and level 1 at least 4.5:1, against the lightest background
 the text can sit on. Each level comes bone (b: the accent's 10% tint on #DEDEDE), tinted (t: the accent's hue),
 and red (r: errors). Each is the base color at the OKLCH lightness that just clears its level, keeping as much
-chroma as sRGB allows. Each level is one color per theme; only letters in lit cells get their own copy.
+chroma as sRGB allows. Each level is one color per theme.
 """
 import math
 
@@ -98,21 +98,33 @@ def press_keep(fill):
 FAMILIES = ("b", "t", "r")
 ALIASES = {"border": "t1", "border-on": "t2", "grid-line": "b1", "letter": "t3"}
 # The lightest neutral fill, a button or key at rest: every level is one color, set against it, so it holds on
-# anything no lighter.
+# anything no lighter. Tinted fills (pressed, selected) use LIFT, the most accent over the surface that stays as dark as REF.
 REF = rgb("2A2A2A")
-BLACK = [0, 0, 0]
+SURFACE = rgb("1B1B1B")
 CONTEXTS = {
     # Selector: the backgrounds text in it can sit on.
-    "": lambda a: [REF, mix(a, BLACK, 0.1)],
-    # Letters in lit cells, the one place a level may be paler, on the cells' 18% accent fill over the black page.
-    "lit": lambda a: [mix(a, BLACK, 0.18)],
+    "": lambda a: [REF, mix(a, rgb("1C1C1C"), 0.1), mix(a, rgb("1B1B1B"), 0.07)],
 }
 # Wrong letters also sit on red stripes.
-RED_BG = mix(rgb(NEGATIVE), BLACK, 0.24)
-# The lit letters pick their copy in style.css, so the cells' outlines keep the shared colors.
+RED_BG = mix(rgb(NEGATIVE), rgb("171717"), 0.24)
 SELECTORS = {}
+# Lit cells: the most accent, up to 18%, over the grid's lightest pixel, that keeps their letters and outlines at their levels.
+GRID_BG = rgb("1C1C1C")
+LIT_NEEDS = {"t3": 12.1, "b3": 12.1, "r3": 12.1, "t2": 7.1}
 
 
+
+
+def lift(a):
+    p = 0
+    while lum(mix(a, SURFACE, (p + 1) / 100)) <= lum(REF): p += 1
+    return f"{p}%"
+
+
+def lit_alpha(a, out):
+    p = 18
+    while p > 1 and any(contrast(rgb(out[k][1:]), mix(a, GRID_BG, p / 100)) < t for k, t in LIT_NEEDS.items()): p -= 1
+    return f"{p / 100:.2f}"
 
 
 def theme(accent):
@@ -125,6 +137,8 @@ def theme(accent):
             for n, t in TARGETS.items():
                 out[f"{f}{n}" + (f"-{ctx}" if ctx else "")] = hexc(level(bases[f], bg, t))
     out["press-keep"] = press_keep(a)
+    out["lift"] = lift(a)
+    out["lit-a"] = lit_alpha(a, out)
     # Held: as much accent under a bone level 3 symbol as keeps it at level 2.
     held = 35
     while contrast(rgb(out["b3"][1:]), mix(a, rgb("252525"), held / 100)) < TARGETS[2]: held -= 1
