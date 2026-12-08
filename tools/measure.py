@@ -164,7 +164,7 @@ async def run():
             for i in [i for i in empty if g["solution"][i] == d][:3]:
                 await page.click(f'.cell[data-i="{i}"]'); await page.wait_for_timeout(150)
             await page.wait_for_timeout(1200)
-            await m("your letters (matching)", 3, ".cell.same:not(.given) .v")
+            await m("your letters (matching)", 2, ".cell.same:not(.given) .v")
             await m("matching starting letters", 3, ".cell.same.given .v")
             await m("other letters dimmed", 1, ".board.matching .cell:not(.same) .v")
             await m("lit cell outline", 2, ".cell.same", "borderTopColor", "border", pseudo="::before")
@@ -175,7 +175,7 @@ async def run():
             await m("undo enabled", 3, "#undo span")
             await m("lit key symbol", 1, ".key.preview b")
             await page.click(".key.preview"); await page.wait_for_timeout(300)
-            await m("your letters", 3, ".cell:not(.given):not(.wrong) .v .sym")
+            await m("your letters", 2, ".cell:not(.given):not(.wrong) .v .sym")
             await m("eraser", 3, "#erase:not(:disabled) svg")
             wrong = next(i for i in empty if g["solution"][i] != d and not any(g["solution"][j] == d for j in range(81) if j // 9 == i // 9 and False))
             await page.click(f'.key[aria-label="Enter {names[str(d)]}"]'); await page.wait_for_timeout(150)

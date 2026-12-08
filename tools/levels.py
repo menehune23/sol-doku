@@ -96,7 +96,7 @@ def press_keep(fill):
 
 
 FAMILIES = ("b", "t", "r")
-ALIASES = {"border": "t1", "border-on": "t2", "grid-line": "b1", "letter": "t3"}
+ALIASES = {"border": "t1", "border-on": "t2", "grid-line": "b1", "letter": "t2"}
 # The lightest neutral fill, a button or key at rest: every level is one color, set against it, so it holds on
 # anything no lighter. Tinted fills (pressed, selected) use LIFT, the most accent over the surface that stays as dark as REF.
 REF = rgb("2A2A2A")
