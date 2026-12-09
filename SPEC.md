@@ -48,7 +48,7 @@ The layout is sized in rem, and the root font size scales between 16 px and 1.62
 
 The selected key acts as a brush. Only one brush is active at a time: one of the letters or the eraser.
 
-- **Keys:** tapping a key selects it, and tapping it again deselects it. Cells holding the selected letter are highlighted, other letters dim, and matching notes are highlighted while other notes dim further.
+- **Keys:** tapping a key selects it, and tapping it again deselects it. Cells holding the selected letter, or whose notes include it, are highlighted, other letters dim, and matching notes are highlighted while other notes dim further.
 - **Writing:** with a letter selected, tapping an empty cell writes that letter and clears that cell's notes. A filled cell is never overwritten.
 - **Picking up:** tapping a filled cell with a different letter selects that cell's letter.
 - **Erasing by tap:** tapping a letter you wrote while its own key is selected erases it.
@@ -115,7 +115,7 @@ The selected key acts as a brush. Only one brush is active at a time: one of the
 
 | Setting | Default | What it does |
 |---|---|---|
-| Color | Oxide | Sets the accent color: Signal, Oxide, Dune, Phosphor, Aurora, Ion, Nebula, Flare, Lunar, or X-ray |
+| Color | Oxide | Sets the accent color: Signal, Oxide, Dune, Phosphor, Aurora, Ion, Nebula, Flare, or Lunar |
 | Sound | On | Plays sound effects |
 | Volume | 100% | Sets sound volume, from 5% to 100% in 5% steps. The whole row responds to a drag, not just the thumb |
 | Timer | On | Shows the elapsed time |
