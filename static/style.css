@@ -70,7 +70,7 @@
 [data-hue="flare"] { --accent: #E56BAA; --accent-rgb: 229, 107, 170; }
 [data-hue="steel"] { --accent: #A1A1A1; --accent-rgb: 161, 161, 161; }
 /* Little or no hue to set matched note triangles apart, so box lines are brighter. */
-[data-hue="steel"] .board { --box-base: #C8C8C8; --box-peak: var(--neutral-hi); }
+[data-hue="steel"] .board { --box-base: #C8C8C8; --box-peak: var(--neutral-hi); --letter: #FFFFFF; --letter-match: #FFFFFF; }
 [data-hue="sand"] .board { --box-base: #D9C49A; --box-peak: var(--neutral-hi); }
 
 * { box-sizing: border-box; }
@@ -258,6 +258,7 @@ button:focus-visible, .cell:focus-visible { outline: 0.125rem solid var(--accent
   --box-peak: var(--accent);
   --box-line: var(--box-base);
   --letter: color-mix(in srgb, var(--accent) 50%, white);
+  --letter-match: color-mix(in srgb, var(--accent) 35%, white);
   position: relative;
   display: grid;
   grid-template-columns: repeat(9, 1fr);
@@ -390,7 +391,7 @@ button:focus-visible, .cell:focus-visible { outline: 0.125rem solid var(--accent
 .cell .v { display: block; width: 40%; aspect-ratio: 1; }
 .cell:not(.given):not(.wrong):not(.was-wrong) .v { color: var(--letter); }
 /* Letters matching the lit key brighten so they stand out from the rest. */
-.cell.same:not(.given):not(.wrong):not(.was-wrong) .v { color: color-mix(in srgb, var(--accent) 35%, white); }
+.cell.same:not(.given):not(.wrong):not(.was-wrong) .v { color: var(--letter-match); }
 /* Placed after the letter colors so lit-key dimming overrides them. */
 .board.matching .cell:not(.same, .given, .wrong, .was-wrong) .v { color: var(--unmatched); }
 .board.matching .cell:not(.same, .wrong, .was-wrong) .v .sym { filter: none; }
