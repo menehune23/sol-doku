@@ -95,7 +95,7 @@ The selected key acts as a brush. Only one brush is active at a time: one of the
 - When every cell is correct, the solved sound plays as a 2.8 s rising sweep. The grid's glow builds with it, then pulses slowly. Pausing freezes the glow, and continuing picks it up where it was.
 - On a solved grid, tapping a cell only selects its letter. Hint, Undo, Notes, and the eraser are disabled.
 - The results dialog opens 3 s after solving. It shows the level, time, previous best, errors, hints used, and the flawless streak if there is one. A new record or a flawless solve gets a pulsing star.
-- The results title is "New record • Flawless", "New record", "Flawless", or "Grid solved". If hints were used, the results say "Hints used, so no record or flawless".
+- The results title is "New record • Flawless", "New record", "Flawless", or "Grid solved". If hints were used, the results say "Hints used — time record disabled and flawless streak reset".
 - Sparks rise from the top edge of the results, each with a soft tick panned to where it leaves. Flawless solves keep sparking while the results are open, and other solves get a 1 s burst. Closing the results stops new sparks, but those already flying finish. Sparks stay sharp above the results if they're reopened quickly.
 - The results have New game, which opens the level picker, and View grid, which closes them. "Solved · View results" opens them again.
 
