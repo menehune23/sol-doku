@@ -26,8 +26,8 @@
   /* Level options sit on a lighter fill, so their secondary text takes a little more bone to match. */
   --option-2: color-mix(in srgb, var(--neutral-hi) 86%, var(--surface));
   --neutral-2: color-mix(in srgb, var(--neutral-hi) 76%, var(--surface));
-  /* While a key is selected, letters and notes that don't match fade to about 2:1, like disabled text. */
-  --unmatched: color-mix(in srgb, var(--neutral-hi) 22%, var(--surface));
+  /* While a key is selected, letters and notes that don't match fade to 3:1, enough to notice without drawing the eye. */
+  --unmatched: color-mix(in srgb, var(--neutral-hi) 36%, var(--surface));
   --primary-action: var(--accent);
   --primary-action-fg: var(--accent-fg);
   --text: color-mix(in srgb, var(--accent) 30%, var(--base-text));
