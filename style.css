@@ -195,8 +195,8 @@ button:focus-visible, .cell:focus-visible { outline: 0.125rem solid var(--accent
 
 .readout { font-family: var(--mono); font-size: 0.9375rem; letter-spacing: 0.04em; font-variant-numeric: tabular-nums; }
 /* A fixed slot for mm:ss, widened once for hh:mm:ss, so the status bar never shifts as the time ticks. */
-#stat-time { display: inline-block; width: 5.5ch; text-align: left; white-space: nowrap; }
-#stat-time.hours { width: 8.75ch; }
+#stat-time { display: inline-block; width: 6ch; text-align: left; white-space: nowrap; }
+#stat-time.hours { width: 9.25ch; }
 #stat-level { color: var(--accent); text-transform: uppercase; letter-spacing: 0.1em; }
 #stat-time, #stat-mistakes { color: var(--neutral-hi); }
 #stat-mistakes.bad { color: var(--negative-text); }
