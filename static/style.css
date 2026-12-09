@@ -21,6 +21,11 @@
   --neutral-dim: color-mix(in srgb, var(--neutral) 77%, var(--surface));
   --neutral-soft: color-mix(in srgb, var(--neutral) 83%, var(--surface));
   --neutral-dim-text: color-mix(in srgb, var(--neutral) 70%, var(--surface));
+  /* Primary text is near-white bone; secondary text is a step down from it. */
+  --neutral-hi: color-mix(in srgb, var(--accent) 5%, #F5F5F5);
+  /* Level options sit on a lighter fill, so their secondary text takes a little more bone to match. */
+  --option-2: color-mix(in srgb, var(--neutral-hi) 86%, var(--surface));
+  --neutral-2: color-mix(in srgb, var(--neutral-hi) 76%, var(--surface));
   --primary-action: var(--accent);
   --primary-action-fg: var(--accent-fg);
   --text: color-mix(in srgb, var(--accent) 30%, var(--base-text));
@@ -44,6 +49,7 @@
   --grid-major: rgba(var(--accent-rgb), 0.6);
   --negative: #FF5C4D;
   --negative-rgb: 255, 92, 77;
+  --negative-text: #FF8A7E;
   --radius: 0.25rem;
   --chamfer: 0.75rem;
   --font: "Chakra Petch", "Rajdhani", system-ui, sans-serif;
@@ -129,7 +135,7 @@ button:focus-visible, .cell:focus-visible { outline: 0.125rem solid var(--accent
 }
 .brand .kicker { color: var(--accent); }
 .brand .kicker b { font-weight: 400; color: var(--text); }
-.brand h1 { margin: 0.125rem 0 0; color: color-mix(in srgb, var(--neutral) 75%, var(--surface)); font-size: 1.875rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; line-height: 1; }
+.brand h1 { margin: 0.125rem 0 0; color: color-mix(in srgb, var(--neutral-hi) 75%, var(--surface)); font-size: 1.875rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; line-height: 1; }
 /* The title never wraps: it takes the room the buttons leave and shrinks to fit it. */
 .brand { flex: 1 1 auto; min-width: 0; container-type: inline-size; }
 .brand .kicker, .brand h1 { white-space: nowrap; }
@@ -145,7 +151,7 @@ button:focus-visible, .cell:focus-visible { outline: 0.125rem solid var(--accent
   border: 1px solid var(--border);
   border-radius: 0.125rem;
   background: var(--fill);
-  color: var(--neutral-dim);
+  color: var(--neutral-hi);
   clip-path: polygon(0.5rem 0, 100% 0, 100% calc(100% - 0.5rem), calc(100% - 0.5rem) 100%, 0 100%, 0 0.5rem);
 }
 .icon-btn.pressing:not(:disabled) { background: var(--fill-2); }
@@ -168,7 +174,7 @@ button:focus-visible, .cell:focus-visible { outline: 0.125rem solid var(--accent
 .status > div { flex: 1 1 auto; display: grid; grid-template-columns: 1fr auto auto 1fr; align-items: baseline; align-content: center; gap: 0.125rem 0.5rem; min-width: 0; }
 .status > div:first-child { flex-grow: 1.3; }
 .status > div > :first-child { grid-column: 2; }
-.status .sub { grid-row: 2; grid-column: 1 / -1; text-align: center; white-space: nowrap; font-family: var(--mono); font-size: 0.6875rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--neutral-muted); font-variant-numeric: tabular-nums; }
+.status .sub { grid-row: 2; grid-column: 1 / -1; text-align: center; white-space: nowrap; font-family: var(--mono); font-size: 0.6875rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--neutral-2); font-variant-numeric: tabular-nums; }
 .status > div[hidden] { display: none; }
 @media (max-width: 360px) {
   .status { padding: 0.375rem 0.5rem; }
@@ -180,15 +186,15 @@ button:focus-visible, .cell:focus-visible { outline: 0.125rem solid var(--accent
   .status #stat-level { letter-spacing: 0.06em; }
 }
 .status > div + div { border-left: 1px dashed var(--border); padding-left: 0.625rem; margin-left: 0.625rem; }
-.label { color: var(--neutral-muted); font-size: 0.6875rem; }
+.label { color: var(--neutral-2); font-size: 0.6875rem; }
 
 .readout { font-family: var(--mono); font-size: 0.9375rem; letter-spacing: 0.04em; font-variant-numeric: tabular-nums; }
 /* A fixed slot for mm:ss, widened once for hh:mm:ss, so the status bar never shifts as the time ticks. */
 #stat-time { display: inline-block; width: 5.5ch; text-align: left; white-space: nowrap; }
 #stat-time.hours { width: 8.75ch; }
 #stat-level { color: var(--accent); text-transform: uppercase; letter-spacing: 0.1em; }
-#stat-time, #stat-mistakes { color: color-mix(in srgb, var(--text) 83%, var(--surface)); }
-#stat-mistakes.bad { color: var(--negative); }
+#stat-time, #stat-mistakes { color: var(--neutral-hi); }
+#stat-mistakes.bad { color: var(--negative-text); }
 
 /* Square slot that takes the space left by the rest of the UI; the board fills its shorter side. */
 .board-area {
@@ -307,11 +313,11 @@ button:focus-visible, .cell:focus-visible { outline: 0.125rem solid var(--accent
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.5rem;
   width: min(100cqw, 100cqh); aspect-ratio: 1;
   font-family: var(--mono); text-transform: uppercase; text-align: center;
-  color: var(--neutral-dim);
+  color: var(--neutral-hi);
 }
 .pause-label b { font-family: var(--font); font-size: 1.5rem; font-weight: 700; letter-spacing: 0.1em; }
-.pause-label p { max-width: 16rem; margin: 0.25rem 0 0.5rem; color: color-mix(in srgb, var(--neutral-dim) 80%, var(--surface)); }
-.pause-label small { color: color-mix(in srgb, var(--neutral-dim) 80%, var(--surface)); }
+.pause-label p { max-width: 16rem; margin: 0.25rem 0 0.5rem; color: var(--neutral-2); }
+.pause-label small { color: var(--neutral-2); }
 
 .cell {
   position: relative;
@@ -331,8 +337,8 @@ button:focus-visible, .cell:focus-visible { outline: 0.125rem solid var(--accent
 }
 .cell.c8 { border-right: 0; }
 .cell.r8 { border-bottom: 0; }
-.cell.given { color: var(--neutral-dim); }
-.cell.given.same { color: var(--neutral); }
+.cell.given { color: var(--neutral-hi); }
+.cell.given.same { color: #FFFFFF; }
 /* Cell outlines sit 1px thick on the cell's surrounding lines: over thin lines, on the inside edge of thick ones. */
 .cell { --ot: 1px; --or: 1px; --ob: 1px; --ol: 1px; }
 .cell.c3, .cell.c6 { --ol: 0px; }
@@ -345,7 +351,7 @@ button:focus-visible, .cell:focus-visible { outline: 0.125rem solid var(--accent
 /* While a letter is lit, all other letters dim to the starting letters' color so its matches stand out; errors keep their style. */
 .board.matching .cell:not(.same, .wrong, .was-wrong) .v { opacity: 0.7; }
 .cell.same::before { content: ""; position: absolute; z-index: 3; pointer-events: none; --line-c: var(--box-line); }
-.cell.wrong { color: var(--negative); background-image: repeating-linear-gradient(-45deg, rgba(var(--negative-rgb), var(--wrong-fill, 0.24)) 0 0.125rem, transparent 0.125rem 0.375rem); }
+.cell.wrong { color: var(--negative-text); background-image: repeating-linear-gradient(-45deg, rgba(var(--negative-rgb), var(--wrong-fill, 0.24)) 0 0.125rem, transparent 0.125rem 0.375rem); }
 /* Notes are hidden outside Notes mode, so a filled corner marks cells that have them. */
 .board:not(.notes-shown) .cell.noted::after {
   content: "";
@@ -384,7 +390,7 @@ button:focus-visible, .cell:focus-visible { outline: 0.125rem solid var(--accent
 .cell:not(.given) .v .sym { filter: drop-shadow(0 0 0.125rem rgba(var(--glow-rgb, var(--accent-rgb)), 0.9)) drop-shadow(0 0 0.3125rem rgba(var(--glow-rgb, var(--accent-rgb)), 0.6)); }
 .cell.wrong { --glow-rgb: var(--negative-rgb); }
 /* An erased wrong letter stays red as it collapses, while its stripes flicker out. */
-.cell.was-wrong { color: var(--negative); --glow-rgb: var(--negative-rgb); }
+.cell.was-wrong { color: var(--negative-text); --glow-rgb: var(--negative-rgb); }
 .cell.was-wrong::after {
   content: ""; position: absolute; inset: 0; pointer-events: none;
   background-image: repeating-linear-gradient(-45deg, rgba(var(--negative-rgb), 0.24) 0 0.125rem, transparent 0.125rem 0.375rem);
@@ -401,7 +407,7 @@ button:focus-visible, .cell:focus-visible { outline: 0.125rem solid var(--accent
   grid-template-rows: repeat(3, 1fr);
   font-size: 3.8cqi;
   line-height: 1;
-  color: color-mix(in srgb, var(--text) 90%, transparent);
+  color: var(--neutral-hi);
 }
 .notes span { display: grid; place-items: center; }
 .notes .sym { width: 72%; height: 72%; }
@@ -461,8 +467,8 @@ button:focus-visible, .cell:focus-visible { outline: 0.125rem solid var(--accent
   background: var(--fill);
   color: var(--text);
 }
-.tool span { text-box: trim-both cap alphabetic; font-size: 0.6875rem; letter-spacing: 0.14em; color: var(--neutral-dim-text); }
-.tool svg { color: var(--neutral-dim); }
+.tool span { text-box: trim-both cap alphabetic; font-size: 0.6875rem; letter-spacing: 0.14em; color: var(--neutral-hi); }
+.tool svg { color: var(--neutral-hi); }
 .tool[aria-pressed="true"] svg { color: var(--accent); }
 /* On, a tool matches the notes-mode key fill: stripes over the tint. Pressed, a tool that isn't on takes the tint and border without the stripes, since it has none at rest. */
 .tool[aria-pressed="true"], .tool.pressing:not(:disabled, .held), .tool.held { background-color: var(--fill-2); background-image: var(--tint); border-color: var(--border-on); }
@@ -473,7 +479,7 @@ button:focus-visible, .cell:focus-visible { outline: 0.125rem solid var(--accent
 .tool.held.was-on { background-image: var(--stripes); }
 .tool.held span { color: var(--neutral-dim-text); }
 .tool.held svg { color: var(--neutral-dim); }
-.tool:disabled { opacity: 0.4; cursor: default; }
+.tool:disabled { opacity: 0.27; cursor: default; }
 #solved-btn { display: none; }
 .solved .tools > .tool:not(#solved-btn) { visibility: hidden; }
 .solved #solved-btn { position: absolute; inset: 0; display: flex; flex-direction: row; justify-content: center; gap: 0.625rem; border-color: var(--accent); background: rgba(var(--accent-rgb), 0.16); }
@@ -484,7 +490,7 @@ button:focus-visible, .cell:focus-visible { outline: 0.125rem solid var(--accent
 /* Full solved glow; app.js builds it up over the solved sound. */
 .board.peak { --pulse: 1; pointer-events: none; }
 .solved .board { --box-line: color-mix(in srgb, var(--accent) calc(80% + 20% * var(--pulse)), var(--surface)); }
-.solved .cell.given { color: color-mix(in srgb, var(--letter) calc(100% * var(--pulse)), var(--neutral-dim)); }
+.solved .cell.given { color: color-mix(in srgb, var(--letter) calc(100% * var(--pulse)), var(--neutral-hi)); }
 .solved .board {
   box-shadow:
     0 0 0.1875rem rgba(var(--accent-rgb), calc(0.9 * var(--pulse))),
@@ -521,7 +527,7 @@ button:focus-visible, .cell:focus-visible { outline: 0.125rem solid var(--accent
   border-radius: 0;
   --chamfer: 0.625rem;
   clip-path: polygon(var(--chamfer) 0, 100% 0, 100% calc(100% - var(--chamfer)), calc(100% - var(--chamfer)) 100%, 0 100%, 0 var(--chamfer));
-  color: var(--neutral-dim);
+  color: var(--neutral-hi);
 }
 .key b { display: block; width: min(50%, 1.375rem); aspect-ratio: 1; }
 #erase svg { display: block; width: 100%; height: 100%; }
@@ -551,7 +557,7 @@ button:focus-visible, .cell:focus-visible { outline: 0.125rem solid var(--accent
 /* The eraser key shares the tool buttons' plain fill, in Notes mode too. */
 #erase { --key-fill: var(--fill); --key-tone: var(--surface); }
 #erase::before { display: none; }
-#erase:disabled { opacity: 0.4; cursor: default; }
+#erase:disabled { opacity: 0.28; cursor: default; }
 /* Lit: solid, at once. */
 .key.preview { background-color: var(--accent); --key-border: var(--accent); --key-mark: var(--accent-fg); color: var(--accent-fg); transition: none; }
 .key.preview::before { opacity: 0; transition: none; }
@@ -570,8 +576,8 @@ button:focus-visible, .cell:focus-visible { outline: 0.125rem solid var(--accent
 .footer-left { display: flex; align-items: center; gap: 0.625rem; min-width: 0; }
 .sol-guide { display: flex; align-items: baseline; gap: 0.5rem; white-space: nowrap; }
 .sol-guide[hidden] { display: none; }
-.sol-guide .readout { font-size: 0.875rem; color: var(--text); text-transform: none; letter-spacing: 0.04em; }
-.sol-ex { font-size: 0.875rem; color: var(--text); text-transform: none; letter-spacing: 0.04em; }
+.sol-guide .readout { font-size: 0.875rem; color: var(--neutral-hi); text-transform: none; letter-spacing: 0.04em; }
+.sol-ex { font-size: 0.875rem; color: var(--neutral-hi); text-transform: none; letter-spacing: 0.04em; }
 .sol-ex i { font-style: normal; font-size: 0.6875rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.16em; }
 .sol-ex b { font-weight: 400; color: var(--accent); }
 .footer .info { display: flex; align-items: center; gap: 0.5rem; color: var(--text-muted); }
@@ -590,8 +596,8 @@ dialog.sheet {
   box-shadow: -1px 0 var(--border), 1px 0 var(--border);
   border-radius: 0;
   background: linear-gradient(180deg, rgba(var(--accent-rgb), 0.07), transparent 8.75rem), var(--surface);
-  --text: var(--neutral);
-  --text-muted: color-mix(in srgb, var(--neutral) 81%, transparent);
+  --text: var(--neutral-hi);
+  --text-muted: var(--neutral-2);
   color: var(--text);
 }
 /* Everything behind an open sheet is blurred as well as dimmed; the blur fades with the scrim. */
@@ -640,13 +646,13 @@ dialog.sheet.closing::backdrop { opacity: 0; }
   background: var(--surface-2);
 }
 .level-option .pips { display: flex; gap: 0.1875rem; }
-.level-option .pips i { width: 0.3125rem; height: 1rem; background: var(--surface-3); transform: skewX(-15deg); }
+.level-option .pips i { width: 0.3125rem; height: 1rem; background: #5A5A5A; transform: skewX(-15deg); }
 .level-option .pips i.on { background: var(--accent); }
 .level-option strong { display: block; font-size: 1rem; letter-spacing: 0.06em; text-transform: uppercase; }
-.level-option small { display: block; color: var(--text); margin-top: 0.125rem; }
+.level-option small { display: block; color: var(--option-2); margin-top: 0.125rem; }
 .level-option .best { min-width: 6ch; font-family: var(--mono); font-size: 0.75rem; text-align: right; }
 .level-option .best { grid-column: 2; display: grid; grid-template-columns: auto auto; justify-content: start; gap: 0.25rem 0.75rem; margin: -0.25rem 0 0; text-align: left; }
-.level-option .best, .level-option .best dd { color: color-mix(in srgb, var(--neutral) 73%, var(--surface)); }
+.level-option .best, .level-option .best dd { color: var(--option-2); }
 .level-option .best dd { margin: 0; }
 .level-option[aria-checked="true"] .best, .level-option[aria-checked="true"] .best dd { color: var(--text-muted); }
 .level-option[aria-checked="true"] { border-color: var(--accent); background: rgba(var(--accent-rgb), 0.16); }
@@ -673,7 +679,7 @@ dialog.sheet.closing::backdrop { opacity: 0; }
   font-family: var(--font); font-size: 0.875rem; font-weight: 400; line-height: 1.45; letter-spacing: 0; text-transform: none;
 }
 .btn.ghost { background-color: rgba(255, 255, 255, 0.07); color: var(--text); margin-top: 0.5rem; }
-#clear-data { margin: 1.5rem 0 1rem; color: var(--negative); }
+#clear-data { margin: 1.5rem 0 1rem; color: var(--negative-text); }
 #clear-data.armed { background-color: var(--negative); color: #141414; }
 /* Pressed, dialog controls go a shade darker until release, or until the press turns into a scroll. */
 .btn.pressing:not(:disabled), .toggle.pressing:not(:has(input:disabled)) i { filter: var(--pressed); }
@@ -689,7 +695,7 @@ dialog.sheet.closing::backdrop { opacity: 0; }
   padding: 0;
 }
 .hue[aria-checked="true"] { border-color: var(--base-text); box-shadow: inset 0 0 0 0.1875rem var(--surface); }
-.setting-label { font-family: var(--mono); font-size: 0.6875rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--neutral-muted); margin-bottom: 0.5rem; }
+.setting-label { font-family: var(--mono); font-size: 0.6875rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--neutral-2); margin-bottom: 0.5rem; }
 .toggles { display: grid; gap: 0.5rem; margin-bottom: 1rem; }
 .toggle {
   display: flex; align-items: center; justify-content: space-between; gap: 0.75rem;
@@ -770,7 +776,7 @@ dialog.sheet.closing::backdrop { opacity: 0; }
 .sound-box { border: 1px solid var(--border); background: var(--surface-2); }
 .sound-box .toggle, .sound-box .volume { border: 0; background: none; }
 .sound-box .volume { touch-action: none; cursor: pointer; padding-top: 0; padding-bottom: 0.25rem; margin-top: -0.5rem; }
-.sound-box .volume strong { font-family: var(--mono); font-size: 0.6875rem; font-weight: normal; letter-spacing: 0.16em; color: var(--neutral-muted); }
+.sound-box .volume strong { font-family: var(--mono); font-size: 0.6875rem; font-weight: normal; letter-spacing: 0.16em; color: var(--neutral-2); }
 .sound-box .volume small { margin-top: 0; }
 .volume input:focus-visible { outline: 0.125rem solid var(--accent); outline-offset: 0.125rem; }
 .hue-name { font-family: var(--mono); font-size: 0.75rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent); margin: 0.25rem 0 1rem; }
@@ -781,7 +787,7 @@ dialog.sheet.closing::backdrop { opacity: 0; }
 .stat + .stat { border-top: 1px dashed color-mix(in srgb, var(--neutral) 41%, transparent); }
 .stat-div { height: 1px; margin: 0.25rem 0; background: var(--border); }
 .stat dt, .stat dd > span { text-box: trim-both cap alphabetic; }
-.stat dt { color: var(--neutral-soft); font-size: 0.6875rem; }
+.stat dt { color: var(--neutral-2); font-size: 0.6875rem; }
 .stat dd { display: flex; align-items: center; margin: 0; font-family: var(--mono); font-size: 1.125rem; }
 .win-note { margin: -0.375rem 0 1rem; color: var(--text-muted); }
 .stat dd.record { color: var(--accent); }
