@@ -69,6 +69,9 @@
 [data-hue="nebula"] { --accent: #A57BE8; --accent-rgb: 165, 123, 232; }
 [data-hue="flare"] { --accent: #E56BAA; --accent-rgb: 229, 107, 170; }
 [data-hue="steel"] { --accent: #A1A1A1; --accent-rgb: 161, 161, 161; }
+/* Little or no hue to set matched note triangles apart, so box lines are brighter. */
+[data-hue="steel"] .board { --box-base: #C8C8C8; --box-peak: var(--neutral-hi); }
+[data-hue="sand"] .board { --box-base: #D9C49A; --box-peak: var(--neutral-hi); }
 
 * { box-sizing: border-box; }
 /* 0 = rest, 1 = peak of the solved-grid pulse; the peak copy of the board fades in over the rest state (0.31 over 0.35 composites to the 0.55 outer glow). */
@@ -251,7 +254,9 @@ button:focus-visible, .cell:focus-visible { outline: 0.125rem solid var(--accent
   50%, 100% { opacity: 0; transform: none; }
 }
 .board {
-  --box-line: var(--border-on);
+  --box-base: var(--border-on);
+  --box-peak: var(--accent);
+  --box-line: var(--box-base);
   --letter: color-mix(in srgb, var(--accent) 80%, white);
   position: relative;
   display: grid;
@@ -493,7 +498,7 @@ button:focus-visible, .cell:focus-visible { outline: 0.125rem solid var(--accent
 .solved #solved-btn span { font-size: 0.6875rem; }
 /* Full solved glow; app.js builds it up over the solved sound. */
 .board.peak { --pulse: 1; pointer-events: none; }
-.solved .board { --box-line: color-mix(in srgb, var(--accent) calc(80% + 20% * var(--pulse)), var(--surface)); }
+.solved .board { --box-line: color-mix(in srgb, var(--box-peak) calc(100% * var(--pulse)), var(--box-base)); }
 .solved .cell.given { color: color-mix(in srgb, var(--letter) calc(100% * var(--pulse)), var(--neutral-hi)); }
 .solved .board {
   box-shadow:
