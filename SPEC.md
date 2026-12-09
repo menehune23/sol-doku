@@ -115,7 +115,7 @@ The selected key acts as a brush. Only one brush is active at a time: one of the
 
 | Setting | Default | What it does |
 |---|---|---|
-| Color | Oxide | Sets the accent color: Signal, Oxide, Dune, Phosphor, Aurora, Ion, Nebula, Flare, or Lunar |
+| Color | Oxide | Sets the accent color: Signal, Oxide, Dune, Phosphor, Aurora, Ion, Nebula, Flare, Lunar, or X-ray |
 | Sound | On | Plays sound effects |
 | Volume | 100% | Sets sound volume, from 5% to 100% in 5% steps. The whole row responds to a drag, not just the thumb |
 | Timer | On | Shows the elapsed time |
