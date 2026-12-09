@@ -38,6 +38,8 @@
     ["flare", "Flare", "#E56BAA"],
     ["steel", "Lunar", "#A1A1A1"],
   ];
+  // A stored color that is no longer offered falls back to the default.
+  if (!COLORS.some((c) => c[0] === document.documentElement.dataset.hue)) delete document.documentElement.dataset.hue;
   const levelName = (id) => (LEVELS.find((l) => l[0] === id) || LEVELS[1])[1];
 
   let S = null;
