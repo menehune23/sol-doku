@@ -53,7 +53,7 @@
 [data-hue="ion"] { --accent: #5B9EE6; --accent-rgb: 91, 158, 230; --b1: #8C9399; --b2: #B3B9C0; --b3: #E7EEF6; --t1: #5A95D5; --t2: #80BDFF; --t3: #E1EFFF; --r1: #FF6D5D; --r2: #FFB0A4; --r3: #FFFAF9; --press-keep: 84%; --lift: 12%; --lit-a: 0.12; --held-mix: 34%; --b3-on: #F3F6FA; --t3-on: #F0F7FF; --lift-on: 17%; --t2-on: #8BC3FF; }
 [data-hue="nebula"] { --accent: #A57BE8; --accent-rgb: 165, 123, 232; --b1: #94909A; --b2: #BBB7C1; --b3: #F0ECF7; --t1: #A183D5; --t2: #C8AAFF; --t3: #F1EAFF; --r1: #FF6D5D; --r2: #FFB0A4; --r3: #FFFAF9; --press-keep: 89%; --lift: 13%; --lit-a: 0.13; --held-mix: 35%; --b3-on: #F8F6FB; --t3-on: #F8F4FF; --lift-on: 18%; --t2-on: #CCB1FF; }
 [data-hue="flare"] { --accent: #E56BAA; --accent-rgb: 229, 107, 170; --b1: #9A8F95; --b2: #C1B5BB; --b3: #F7EAF1; --t1: #D472A3; --t2: #FF98CA; --t3: #FFE7F1; --r1: #FF6D5D; --r2: #FFB0A4; --r3: #FFFAF9; --press-keep: 86%; --lift: 13%; --lit-a: 0.13; --held-mix: 35%; --b3-on: #FBF4F8; --t3-on: #FFF3F8; --lift-on: 18%; --t2-on: #FFA2CF; }
-[data-hue="steel"] { --accent: #FFFFFF; --accent-rgb: 255, 255, 255; --b1: #929292; --b2: #B8B8B8; --b3: #EDEDED; --t1: #929292; --t2: #B8B8B8; --t3: #EDEDED; --r1: #FF6D5D; --r2: #FFB0A4; --r3: #FFFAF9; --press-keep: 80%; --lift: 6.5%; --lit-a: 0.065; --held-mix: 19%; --b3-on: #F6F6F6; --t3-on: #F6F6F6; --lift-on: 9.5%; --t2-on: #BFBFBF; }
+[data-hue="steel"] { --accent: #FFFFFF; --accent-rgb: 255, 255, 255; --b1: #929292; --b2: #B8B8B8; --b3: #EDEDED; --t1: #929292; --t2: #B8B8B8; --t3: #EDEDED; --r1: #FF6D5D; --r2: #FFB0A4; --r3: #FFFAF9; --press-keep: 80%; --lift: 6.5%; --lit-a: 0.10; --held-mix: 19%; --b3-on: #F6F6F6; --t3-on: #F6F6F6; --lift-on: 9.5%; --t2-on: #BFBFBF; }
 
 * { box-sizing: border-box; }
 /* 0 = rest, 1 = peak of the solved-grid pulse; the peak copy of the board fades in over the rest state (0.31 over 0.35 composites to the 0.55 outer glow). */
@@ -397,8 +397,9 @@ button:focus-visible, .cell:focus-visible { outline: 0.125rem solid var(--t3); o
 .notes span:not(.on) .sym, .board:not(.notes-shown) .notes .sym { visibility: hidden; }
 .notes span.match { color: var(--t2); }
 /* Lunar's tint is bone's gray, so its matches stand out by level instead: level 3. */
-[data-hue="steel"] .notes span.match, [data-hue="steel"] .cell.same:not(.wrong):not(.was-wrong) .v { color: var(--t3); }
+[data-hue="steel"] .notes span.match, [data-hue="steel"] .cell.same:not(.wrong):not(.was-wrong) .v { color: var(--accent); }
 [data-hue="steel"] .board { --box-line: var(--t3); }
+[data-hue="steel"] .cell.same::before { --line-c: #C2C2C2; }
 /* Erased letters collapse to a glowing line like the grid does on reset. The line spans 80% of the cell and starts at the collapsed letter's width. */
 .cell .v.fade-out .sym { animation: blip-out 212ms linear forwards; }
 .cell .v.fade-out { position: relative; }
