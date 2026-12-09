@@ -47,7 +47,7 @@
   --grid-scrim: 0.36;
   --held-mix: 35%;
   --held-solid: color-mix(in srgb, var(--accent) var(--press-keep), black);
-  --grid-line: color-mix(in srgb, var(--neutral) 53%, var(--surface));
+  --grid-line: var(--unmatched);
   --grid-major: rgba(var(--accent-rgb), 0.6);
   --negative: #FF5C4D;
   --negative-rgb: 255, 92, 77;
@@ -370,7 +370,6 @@ button:focus-visible, .cell:focus-visible { outline: 0.125rem solid var(--accent
 }
 /* Outside Notes mode, a corner lights up when its hidden notes hold the selected letter. */
 .board:not(.notes-shown) .cell.noted.note-match::after { border-top-color: var(--box-line); }
-.board.matching:not(.notes-shown) .cell.noted:not(.note-match)::after { border-top-color: var(--unmatched); }
 /* A hinted cell's border glows in fast, holds until 0.6s, then eases out over 0.8s. */
 .cell.flash::before { content: ""; position: absolute; z-index: 4; pointer-events: none; animation: hint-glow 1.4s linear forwards; }
 @keyframes hint-glow {
