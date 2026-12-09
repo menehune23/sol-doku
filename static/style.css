@@ -575,20 +575,20 @@ button:focus-visible, .cell:focus-visible { outline: 0.125rem solid var(--accent
 .key.held.was-on { background-color: var(--held-solid); --key-border: var(--held-solid); --key-mark: var(--accent-fg); color: var(--accent-fg); }
 .key.held.was-on::before { opacity: 0; }
 
-.footer { display: flex; justify-content: space-between; gap: 0.75rem; color: var(--text-muted); font-size: 0.6875rem; padding-top: 0.25rem; }
+.footer { --footer-muted: #ADADAD; display: flex; justify-content: space-between; gap: 0.75rem; color: var(--footer-muted); font-size: 0.6875rem; padding-top: 0.25rem; }
 .footer { align-items: center; }
 .footer a { color: inherit; }
 /* The version is only a label: it takes no taps, so a tap on it is a tap away. */
 /* Pinned to the bottom of the screen, lined up with the app's right edge, out of the layout; taps pass through it. */
-.footer .version { position: fixed; left: 0; right: 0; bottom: calc(var(--safe-bottom) + 0.375rem); max-width: calc(var(--app-w) * 1rem); margin: 0 auto; padding: 0 calc(var(--app-pad) * 1rem); text-align: right; letter-spacing: 0.08em; opacity: 0.7; white-space: nowrap; text-transform: none; pointer-events: none; }
+.footer .version { position: fixed; left: 0; right: 0; bottom: calc(var(--safe-bottom) + 0.375rem); max-width: calc(var(--app-w) * 1rem); margin: 0 auto; padding: 0 calc(var(--app-pad) * 1rem); text-align: right; letter-spacing: 0.08em; color: #3C3C3C; white-space: nowrap; text-transform: none; pointer-events: none; }
 .footer-left { display: flex; align-items: center; gap: 0.625rem; min-width: 0; }
 .sol-guide { display: flex; align-items: baseline; gap: 0.5rem; white-space: nowrap; }
 .sol-guide[hidden] { display: none; }
-.sol-guide .readout { font-size: 0.875rem; color: var(--neutral-hi); text-transform: none; letter-spacing: 0.04em; }
-.sol-ex { font-size: 0.875rem; color: var(--neutral-hi); text-transform: none; letter-spacing: 0.04em; }
-.sol-ex i { font-style: normal; font-size: 0.6875rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.16em; }
+.sol-guide .readout { font-size: 0.875rem; color: #F5F5F5; text-transform: none; letter-spacing: 0.04em; }
+.sol-ex { font-size: 0.875rem; color: #F5F5F5; text-transform: none; letter-spacing: 0.04em; }
+.sol-ex i { font-style: normal; font-size: 0.6875rem; color: var(--footer-muted); text-transform: uppercase; letter-spacing: 0.16em; }
 .sol-ex b { font-weight: 400; color: var(--accent); }
-.footer .info { display: flex; align-items: center; gap: 0.5rem; color: var(--text-muted); }
+.footer .info { display: flex; align-items: center; gap: 0.5rem; color: var(--footer-muted); }
 .footer .info svg { width: 1.125rem; height: 1.125rem; flex: none; }
 .footer .info span { text-decoration: underline; }
 .footer .info span[hidden] { display: none; }
