@@ -370,8 +370,8 @@ button:focus-visible, .cell:focus-visible { outline: 0.125rem solid var(--accent
   position: absolute;
   top: 0; right: 0;
   width: 0; height: 0;
-  border-top: 0.62255859375rem solid var(--grid-line);
-  border-left: 0.62255859375rem solid transparent;
+  border-top: 0.498046875rem solid var(--grid-line);
+  border-left: 0.498046875rem solid transparent;
 }
 /* Outside Notes mode, a corner lights up when its hidden notes hold the selected letter. */
 .board:not(.notes-shown) .cell.noted.note-match::after { border-top-color: var(--box-line); }
