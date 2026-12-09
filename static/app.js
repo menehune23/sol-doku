@@ -36,7 +36,7 @@
     ["ion", "Ion", "#5B9EE6"],
     ["nebula", "Nebula", "#A57BE8"],
     ["flare", "Flare", "#E56BAA"],
-    ["steel", "Lunar", "#FFFFFF"],
+    ["steel", "Lunar", "#A1A1A1"],
   ];
   const levelName = (id) => (LEVELS.find((l) => l[0] === id) || LEVELS[1])[1];
 
@@ -198,9 +198,8 @@
     mEl.textContent = S.mistakes;
     mEl.classList.toggle("bad", S.mistakes > 0);
     const best = store.get(BEST_KEY, {})[S.level];
-    const sub = (label, value) => { const b = document.createElement("b"); b.textContent = value; return [label + " ", b]; };
-    $("#stat-best").replaceChildren(...sub("Best", best ? fmt(best) : "—"));
-    $("#stat-streak").replaceChildren(...sub("Flawless", store.get(STREAK_KEY, {})[S.level] || 0));
+    $("#stat-best").textContent = "Best " + (best ? fmt(best) : "—");
+    $("#stat-streak").textContent = "Flawless " + (store.get(STREAK_KEY, {})[S.level] || 0);
     $("#time-block").hidden = !settings.timer;
     $("#err-block").hidden = !settings.errors;
     const solKey = settings.sol && hiVal ? S.sym[hiVal] : null;

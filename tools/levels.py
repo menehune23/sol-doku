@@ -140,8 +140,6 @@ def theme(accent):
                 bases[f] = from_oklch(L0, min(C0, oklch(level(a, bg, TARGETS[2]))[1]), h0)
             for n, t in TARGETS.items():
                 out[f"{f}{n}" + (f"-{ctx}" if ctx else "")] = hexc(level(bases[f], bg, t))
-    # Grid level 1: bone level 1 against the grid's darker background, for its minor lines and dimmed letters and notes.
-    out["g1"] = hexc(level(bases["b"], GRID_BG, TARGETS[1]))
     out["press-keep"] = press_keep(a)
     out["lift"] = lift(a)
     out["lit-a"] = lit_alpha(a, out)
