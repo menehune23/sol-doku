@@ -63,7 +63,7 @@ The selected key acts as a brush. Only one brush is active at a time: one of the
 - Notes mode makes the brush add or remove small notes in empty cells instead of writing letters.
 - Outside Notes mode, notes are hidden, and a small triangle in the top-right corner marks each cell that has them:
   - **Default:** the triangle is the color of the minor grid lines.
-  - **Match:** when the cell's notes include the selected letter, the triangle is the accent color.
+  - **Match:** when the cell's notes include the selected letter, the triangle is the color of the 3×3 box lines.
 - With Auto-clear notes on, writing a letter, by hand or by hint, also removes it from the notes in its row, column, and 3×3 box.
 
 ### Undo
@@ -166,7 +166,7 @@ The selected key acts as a brush. Only one brush is active at a time: one of the
 
 - **Touch targets:** every control is at least 44 px tall and wide, except the color swatches in Settings and the info button next to the Sol guide. Grid cells and keypad keys share the screen width, so they can be narrower. Keys are at least 50 px tall, or 44 px on screens narrower than 370 px.
 - **Text size:** text is at least 11 px.
-- **Contrast:** text has at least 4.5:1 contrast with its background (WCAG AA), except on disabled controls.
+- **Contrast:** text has at least 4.5:1 contrast with its background (WCAG AA), except on disabled controls and on unmatched letters and notes while a key is selected.
 - **Zoom:** pinch zoom works, but double-tap zoom doesn't.
 - **Reduced motion:** if reduced motion is on, animations and sparks are turned off.
 - **Screen readers:** the icon-only buttons have spoken names, such as "Pause" and "Settings".
