@@ -627,7 +627,11 @@
     cv.width = W * dpr; cv.height = H * dpr;
     const ctx = cv.getContext("2d");
     ctx.scale(dpr, dpr);
-    const color = getComputedStyle(sheet).getPropertyValue("--accent").trim();
+    const cs = getComputedStyle(sheet);
+    const color = cs.getPropertyValue("--accent").trim();
+    // Dark colors add light, so sparks glow with a white core; X-ray paints a solid ink core instead.
+    const core = cs.getPropertyValue("--spark-core").trim() || "#fff";
+    const blend = cs.getPropertyValue("--spark-blend").trim() || "lighter";
     const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
     const emit = (n) => {
       const r = sheet.getBoundingClientRect();
@@ -680,7 +684,7 @@
       const above = new Path2D();
       above.rect(0, 0, W, edge);
       const fadeBelow = Math.max(rem, Math.min(8 * rem, (btns || Infinity) - edge - rem));
-      ctx.globalCompositeOperation = "lighter";
+      ctx.globalCompositeOperation = blend;
       ctx.lineCap = "round";
       for (const q of ps) {
         const px = q.x, py = q.y;
@@ -696,14 +700,14 @@
         ctx.strokeStyle = color;
         ctx.lineWidth = q.w * rem * 3;
         ctx.beginPath(); ctx.moveTo(px - q.vx * 0.8, py - q.vy * 0.8); ctx.lineTo(q.x, q.y); ctx.stroke();
-        ctx.strokeStyle = "#fff";
+        ctx.strokeStyle = core;
         ctx.globalAlpha = f * f;
         ctx.lineWidth = q.w * rem;
         ctx.stroke();
-        // A white flash at the head for its first 6 frames, so each spark pops as it appears.
+        // A core-colored flash at the head for its first 6 frames, so each spark pops as it appears.
         if (q.life < 6) {
           ctx.globalAlpha = 1 - q.life / 6;
-          ctx.fillStyle = "#fff";
+          ctx.fillStyle = core;
           ctx.beginPath(); ctx.arc(q.x, q.y, q.w * rem * 3.5, 0, 2 * Math.PI); ctx.fill();
         }
         if (clip) ctx.restore();
