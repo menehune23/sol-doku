@@ -12,6 +12,9 @@
   /* See-through fills for the buttons on the page: white over the textured background lands near the solid surfaces above, which stay for blends and dialogs. */
   --fill: rgba(255, 255, 255, 0.034);
   --fill-2: rgba(255, 255, 255, 0.076);
+  /* Panel corner rivets and the faint sheen across a panel's top. */
+  --rivet: rgba(255, 255, 255, 0.2);
+  --sheen: rgba(255, 255, 255, 0.025);
   --base-text: #F2F2F2;
   --accent: #DE8A33;
   --accent-rgb: 222, 138, 51;
@@ -76,43 +79,42 @@
 [data-hue="sand"] .board { --box-base: #D9C49A; --box-peak: var(--neutral-hi); }
 /* X-ray is Lunar inverted: deep indigo ink on a pale lavender ground. */
 [data-hue="xray"] {
-  --bg: #D6D3E6; --surface: #E2DFEE; --surface-2: #CCC8DF; --surface-3: #C0BBD6;
+  --bg: #C9C5DC; --surface: #D6D3E6; --surface-2: #C0BBD6; --surface-3: #B4AECD;
   --fill: rgba(48, 42, 88, 0.04); --fill-2: rgba(48, 42, 88, 0.08);
-  --base-text: #2B2744; --hi: #231F3C;
-  --neutral: color-mix(in srgb, var(--accent) 10%, #3A3752);
-  --neutral-hi: color-mix(in srgb, var(--accent) 5%, #29253F);
+  --base-text: #3F3D52; --hi: #2F2D42;
+  --neutral: #3F3D52;
+  --neutral-hi: #3F3D52;
   --accent: #3C3669; --accent-rgb: 60, 54, 105; --accent-fg: #F4F3FA;
   --stripes: repeating-linear-gradient(-45deg, rgba(48, 42, 88, 0.1) 0 0.125rem, transparent 0.125rem 0.375rem);
-  --scrim-bg: rgba(214, 211, 230, 0.6);
-  --negative: #B42318; --negative-rgb: 180, 35, 24; --negative-text: #7A140B;
-  --neutral-2: color-mix(in srgb, var(--neutral-hi) 88%, var(--surface));
-  --unmatched: color-mix(in srgb, var(--neutral-hi) 62%, var(--surface));
+  --scrim-bg: rgba(201, 197, 220, 0.6);
+  --negative: #A01F15; --negative-rgb: 160, 31, 21; --negative-text: #66100A;
+  --neutral-2: #423F55;
+  --option-2: #423F55;
+  --rivet: rgba(48, 46, 70, 0.45); --sheen: rgba(255, 255, 255, 0.22);
+  --unmatched: color-mix(in srgb, var(--neutral-hi) 72%, var(--surface));
   color-scheme: light;
-  background-color: #D3D0E4;
+  background-color: #C6C2DA;
   background-image:
     radial-gradient(120% 60% at 50% -10%, rgba(var(--accent-rgb), 0.16), transparent 60%),
     url("noise-ink.png"),
     linear-gradient(var(--bg), var(--bg));
 }
-[data-hue="xray"] .brand h1 { color: color-mix(in srgb, var(--neutral-hi) 86%, var(--surface)); }
-[data-hue="xray"] .board .notes span:not(.match) { opacity: 0.85; }
-[data-hue="xray"] .board { box-shadow: 0 0 0 1px rgba(48, 42, 88, 0.15); }
-/* On a light ground the wide solved halo darkens the page around the grid, so the grid reads as white; X-ray keeps only the line glows. */
-[data-hue="xray"] .solved .board {
-  box-shadow:
-    0 0 0.1875rem rgba(var(--accent-rgb), calc(0.9 * var(--pulse))),
-    0 0 0.625rem rgba(var(--accent-rgb), calc(0.7 * var(--pulse))),
-    inset 0 0 0.1875rem rgba(var(--accent-rgb), calc(0.9 * var(--pulse))),
-    inset 0 0 0.625rem rgba(var(--accent-rgb), calc(0.7 * var(--pulse)));
-}
+[data-hue="xray"] .brand h1 { color: color-mix(in srgb, var(--neutral-hi) 94%, var(--surface)); }
+[data-hue="xray"] .board .notes span:not(.match) { opacity: 1; }
+[data-hue="xray"] .key, [data-hue="xray"] .solved #solved-btn svg, [data-hue="xray"] .solved #solved-btn span { color: var(--hi); }
+/* Dark glows read as smudges on a light ground, so X-ray's solved pulse is the line and letter colors alone. */
+[data-hue="xray"] .solved .board { box-shadow: none; }
+[data-hue="xray"] .board.peak::before, [data-hue="xray"] .board.peak::after { filter: none; }
 /* On a light ground letters drop their glow, and the paused grid fades toward the background instead of darkening. */
 [data-hue="xray"] .cell .v .sym { filter: none !important; }
 [data-hue="xray"].paused .board-wrap { filter: var(--scrim-blur) opacity(calc(1 - var(--grid-scrim))); }
-[data-hue="xray"] .footer { --footer-muted: #514C6E; }
+[data-hue="xray"] .footer { --footer-muted: #444257; }
 [data-hue="xray"] .sol-guide .readout, [data-hue="xray"] .sol-ex { color: var(--hi); }
-[data-hue="xray"] .footer .version { color: #A5A0C0; }
+[data-hue="xray"] .footer .version { color: #928DAE; }
+/* The tint and stripes under an on tool darken it, so its label takes the darkest ink. */
+[data-hue="xray"] .tool[aria-pressed="true"] span, [data-hue="xray"] .tool[aria-pressed="true"] svg { color: var(--hi); }
 [data-hue="xray"] .btn.ghost { background-color: rgba(48, 42, 88, 0.07); }
-[data-hue="xray"] { --spark-core: #231F3C; --spark-blend: source-over; }
+[data-hue="xray"] { --spark-core: #2F2D42; --spark-blend: source-over; }
 [data-hue="xray"] .btn.danger, [data-hue="xray"] #clear-data.armed { color: #FFFFFF; }
 
 * { box-sizing: border-box; }
@@ -209,11 +211,11 @@ button:focus-visible, .cell:focus-visible { outline: 0.125rem solid var(--accent
 .panel {
   border: 1px solid var(--border);
   background:
-    radial-gradient(circle at 0.4375rem 0.4375rem, rgba(255, 255, 255, 0.2) 0.09375rem, transparent 0.125rem),
-    radial-gradient(circle at calc(100% - 0.4375rem) 0.4375rem, rgba(255, 255, 255, 0.2) 0.09375rem, transparent 0.125rem),
-    radial-gradient(circle at 0.4375rem calc(100% - 0.4375rem), rgba(255, 255, 255, 0.2) 0.09375rem, transparent 0.125rem),
-    radial-gradient(circle at calc(100% - 0.4375rem) calc(100% - 0.4375rem), rgba(255, 255, 255, 0.2) 0.09375rem, transparent 0.125rem),
-    linear-gradient(180deg, rgba(255, 255, 255, 0.025), transparent 40%),
+    radial-gradient(circle at 0.4375rem 0.4375rem, var(--rivet) 0.09375rem, transparent 0.125rem),
+    radial-gradient(circle at calc(100% - 0.4375rem) 0.4375rem, var(--rivet) 0.09375rem, transparent 0.125rem),
+    radial-gradient(circle at 0.4375rem calc(100% - 0.4375rem), var(--rivet) 0.09375rem, transparent 0.125rem),
+    radial-gradient(circle at calc(100% - 0.4375rem) calc(100% - 0.4375rem), var(--rivet) 0.09375rem, transparent 0.125rem),
+    linear-gradient(180deg, var(--sheen), transparent 40%),
     var(--fill);
 }
 
@@ -308,7 +310,6 @@ button:focus-visible, .cell:focus-visible { outline: 0.125rem solid var(--accent
   aspect-ratio: 1;
   border: 0.125rem solid var(--box-line);
   background: transparent;
-  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.6);
   touch-action: manipulation;
   user-select: none;
   -webkit-user-select: none;
@@ -842,7 +843,9 @@ dialog.sheet.closing::backdrop { opacity: 0; }
 .stat dt { color: var(--neutral-2); font-size: 0.6875rem; }
 .stat dd { display: flex; align-items: center; margin: 0; font-family: var(--mono); font-size: 1.125rem; }
 .win-note { margin: -0.375rem 0 1rem; font-size: 0.6875rem; color: color-mix(in srgb, var(--neutral-hi) 50%, var(--surface)); }
-[data-hue="xray"] .win-note { color: color-mix(in srgb, var(--neutral-hi) 74%, var(--surface)); }
+/* Sheets get the page's grain under a stronger top tint, since a faint dark tint barely shows on lavender. */
+[data-hue="xray"] dialog.sheet { background: linear-gradient(180deg, rgba(var(--accent-rgb), 0.14), transparent 8.75rem), url("noise-ink.png"), var(--surface); }
+[data-hue="xray"] .win-note { color: color-mix(in srgb, var(--neutral-hi) 86%, var(--surface)); }
 .stat dd.record { color: var(--accent); }
 #win-stats .stat:first-child dd { text-transform: uppercase; }
 .stat dd .star { width: 0.95em; height: 0.95em; margin-block: calc((1cap - 0.95em) / 2); margin-left: 0.4em; fill: currentColor; }
