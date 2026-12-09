@@ -165,7 +165,7 @@ The selected key acts as a brush. Only one brush is active at a time: one of the
 ## Accessibility
 
 - **Touch targets:** every control is at least 44 px tall and wide, except the color swatches in Settings and the info button next to the Sol guide. Grid cells and keypad keys share the screen width, so they can be narrower. Keys are at least 50 px tall, or 44 px on screens narrower than 370 px.
-- **Text size:** text is at least 9 px.
+- **Text size:** text is at least 11 px.
 - **Contrast:** text has at least 4.5:1 contrast with its background (WCAG AA), except on disabled controls.
 - **Zoom:** pinch zoom works, but double-tap zoom doesn't.
 - **Reduced motion:** if reduced motion is on, animations and sparks are turned off.
