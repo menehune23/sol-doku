@@ -257,7 +257,7 @@ button:focus-visible, .cell:focus-visible { outline: 0.125rem solid var(--accent
   --box-base: var(--border-on);
   --box-peak: var(--accent);
   --box-line: var(--box-base);
-  --letter: color-mix(in srgb, var(--accent) 80%, white);
+  --letter: color-mix(in srgb, var(--accent) 50%, white);
   position: relative;
   display: grid;
   grid-template-columns: repeat(9, 1fr);
@@ -390,7 +390,7 @@ button:focus-visible, .cell:focus-visible { outline: 0.125rem solid var(--accent
 .cell .v { display: block; width: 40%; aspect-ratio: 1; }
 .cell:not(.given):not(.wrong):not(.was-wrong) .v { color: var(--letter); }
 /* Letters matching the lit key brighten so they stand out from the rest. */
-.cell.same:not(.given):not(.wrong):not(.was-wrong) .v { color: color-mix(in srgb, var(--accent) 50%, white); }
+.cell.same:not(.given):not(.wrong):not(.was-wrong) .v { color: color-mix(in srgb, var(--accent) 35%, white); }
 /* Placed after the letter colors so lit-key dimming overrides them. */
 .board.matching .cell:not(.same, .given, .wrong, .was-wrong) .v { color: var(--unmatched); }
 .board.matching .cell:not(.same, .wrong, .was-wrong) .v .sym { filter: none; }
