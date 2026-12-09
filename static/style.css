@@ -485,7 +485,8 @@ button:focus-visible, .cell:focus-visible { outline: 0.125rem solid var(--accent
 .solved #solved-btn { position: absolute; inset: 0; display: flex; flex-direction: row; justify-content: center; gap: 0.625rem; border-color: var(--accent); background: rgba(var(--accent-rgb), 0.16); }
 .solved #solved-btn { border-color: rgba(var(--accent-rgb), 0.55); }
 .solved #solved-btn::after { content: ""; position: absolute; inset: -1px; border: 1px solid var(--accent); border-radius: inherit; box-shadow: 0 0 0.625rem rgba(var(--accent-rgb), 0.55); pointer-events: none; }
-.solved #solved-btn svg, .solved #solved-btn span { color: color-mix(in srgb, var(--neutral) 90%, var(--surface)); }
+.solved #solved-btn svg, .solved #solved-btn span { color: var(--neutral-hi); }
+.solved #solved-btn.pressing { filter: var(--pressed); }
 .solved #solved-btn span { font-size: 0.6875rem; }
 /* Full solved glow; app.js builds it up over the solved sound. */
 .board.peak { --pulse: 1; pointer-events: none; }
