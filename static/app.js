@@ -37,8 +37,9 @@
     ["nebula", "Nebula", "#A57BE8"],
     ["flare", "Flare", "#E56BAA"],
     ["steel", "Lunar", "#A1A1A1"],
-    ["xray", "X-ray", "#C6C2DA"],
   ];
+  // A stored color that is no longer offered falls back to the default.
+  if (!COLORS.some((c) => c[0] === document.documentElement.dataset.hue)) delete document.documentElement.dataset.hue;
   const levelName = (id) => (LEVELS.find((l) => l[0] === id) || LEVELS[1])[1];
 
   let S = null;
@@ -627,11 +628,7 @@
     cv.width = W * dpr; cv.height = H * dpr;
     const ctx = cv.getContext("2d");
     ctx.scale(dpr, dpr);
-    const cs = getComputedStyle(sheet);
-    const color = cs.getPropertyValue("--accent").trim();
-    // Dark colors add light, so sparks glow with a white core; X-ray paints a solid ink core instead.
-    const core = cs.getPropertyValue("--spark-core").trim() || "#fff";
-    const blend = cs.getPropertyValue("--spark-blend").trim() || "lighter";
+    const color = getComputedStyle(sheet).getPropertyValue("--accent").trim();
     const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
     const emit = (n) => {
       const r = sheet.getBoundingClientRect();
@@ -684,7 +681,7 @@
       const above = new Path2D();
       above.rect(0, 0, W, edge);
       const fadeBelow = Math.max(rem, Math.min(8 * rem, (btns || Infinity) - edge - rem));
-      ctx.globalCompositeOperation = blend;
+      ctx.globalCompositeOperation = "lighter";
       ctx.lineCap = "round";
       for (const q of ps) {
         const px = q.x, py = q.y;
@@ -700,14 +697,14 @@
         ctx.strokeStyle = color;
         ctx.lineWidth = q.w * rem * 3;
         ctx.beginPath(); ctx.moveTo(px - q.vx * 0.8, py - q.vy * 0.8); ctx.lineTo(q.x, q.y); ctx.stroke();
-        ctx.strokeStyle = core;
+        ctx.strokeStyle = "#fff";
         ctx.globalAlpha = f * f;
         ctx.lineWidth = q.w * rem;
         ctx.stroke();
-        // A core-colored flash at the head for its first 6 frames, so each spark pops as it appears.
+        // A white flash at the head for its first 6 frames, so each spark pops as it appears.
         if (q.life < 6) {
           ctx.globalAlpha = 1 - q.life / 6;
-          ctx.fillStyle = core;
+          ctx.fillStyle = "#fff";
           ctx.beginPath(); ctx.arc(q.x, q.y, q.w * rem * 3.5, 0, 2 * Math.PI); ctx.fill();
         }
         if (clip) ctx.restore();
@@ -991,7 +988,6 @@
 
   function setHue(id) {
     document.documentElement.dataset.hue = id;
-    document.querySelector('meta[name="theme-color"]').content = id === "xray" ? "#C6C2DA" : "#111111";
     store.set("sudoku.hue", id);
     try { localStorage.setItem("sudoku.hue", id); } catch {}
     renderHues();
