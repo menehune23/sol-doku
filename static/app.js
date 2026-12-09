@@ -37,7 +37,7 @@
     ["nebula", "Nebula", "#A57BE8"],
     ["flare", "Flare", "#E56BAA"],
     ["steel", "Lunar", "#A1A1A1"],
-    ["xray", "X-ray", "#E9E7F4"],
+    ["xray", "X-ray", "#D3D0E4"],
   ];
   const levelName = (id) => (LEVELS.find((l) => l[0] === id) || LEVELS[1])[1];
 
@@ -987,7 +987,7 @@
 
   function setHue(id) {
     document.documentElement.dataset.hue = id;
-    document.querySelector('meta[name="theme-color"]').content = id === "xray" ? "#E9E7F4" : "#111111";
+    document.querySelector('meta[name="theme-color"]').content = id === "xray" ? "#D3D0E4" : "#111111";
     store.set("sudoku.hue", id);
     try { localStorage.setItem("sudoku.hue", id); } catch {}
     renderHues();
