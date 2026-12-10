@@ -45,8 +45,6 @@
   let S = null;
   let notesMode = false;
   let brush = 0;
-  // A letter lit by tapping a filled cell with no key selected: its matches light up, but no key is selected.
-  let lit = 0;
   let eraser = false;
   let paused = false, ready = false, resumeId = null, unpauseTimer = 0;
   // The first grid the app makes on its own starts on READY, so the first press wakes the audio before any sound.
@@ -88,7 +86,7 @@
   };
   // The lit key, the eraser, and Notes mode are saved with the grid, so a refresh keeps them.
   let wiped = false;
-  const save = () => { if (wiped) return; if (S) S.ui = { brush, eraser, lit, notes: notesMode, paused, ready: paused && ready }; store.set(KEY, S); };
+  const save = () => { if (wiped) return; if (S) S.ui = { brush, eraser, notes: notesMode, paused, ready: paused && ready }; store.set(KEY, S); };
   const savedSettings = store.get("sudoku.settings", {});
   // 50% used to be the tuned level; it's now 100%, so older saved volumes move to 100%.
   if (savedSettings.volumeTuned !== 100) Object.assign(savedSettings, { volume: 100, volumeTuned: 100 });
@@ -167,7 +165,7 @@
     if (!Array.isArray(S.sym) || S.sym.length !== 10 || S.sym.slice(1).some((s) => !window.SOL.glyphs[s])) S.sym = SYM;
     if (paintedSym !== S.sym) paintSymbols();
     const { puzzle, solution, values, notes } = S;
-    const hiVal = brush || lit;
+    const hiVal = brush;
     for (let i = 0; i < 81; i++) {
       const el = cells[i], v = values[i];
       const given = fixed(i);
@@ -250,7 +248,7 @@
   }
 
   // One brush at a time, a letter or the eraser, paints cells: values, or notes in Notes mode.
-  // Tapping a cell never selects a key. With no key selected, a filled cell lights its letter's matches and a cell with notes toggles Notes mode.
+  // Tapping a filled cell picks up its letter as the brush, and the brush's matches stay lit.
   // Hinted cells count as starting cells while they keep the hinted letter.
   const fixed = (i) => Boolean(S.puzzle[i]) || (S.hinted.includes(i) && S.values[i] === S.solution[i]);
 
@@ -258,8 +256,6 @@
   function keyTap(d) {
     if (!S) return;
     eraser = false;
-    // Deselecting a key by hand leaves its letter highlighted.
-    lit = brush === d ? d : 0;
     brush = brush === d ? 0 : d;
     sfx(brush ? "keyOn" : "keyOff");
     save();
@@ -276,16 +272,14 @@
     if (!S || (!eraser && !canErase())) return;
     eraser = !eraser;
     brush = 0;
-    lit = 0;
     sfx(eraser ? "keyOn" : "keyOff");
     save();
     render();
   }
 
   function drop() {
-    if (!brush && !eraser && !lit) return;
+    if (!brush && !eraser) return;
     brush = 0;
-    lit = 0;
     eraser = false;
     // Same sound as turning the key off by hand.
     sfx("keyOff");
@@ -344,27 +338,22 @@
   function cellSounds(i) {
     if (!S) return [];
     const v = S.values[i];
-    if (S.done) return [v && !brush ? "on" : "off"];
+    if (S.done) return v && brush !== v ? ["keyOn"] : [];
     const own = v && !fixed(i);
     if (eraser) return [own ? "eraseVal" : !v && S.notes[i] && notesMode ? "noteDelete" : "off"];
-    if (!brush) return [v || (S.notes[i] && !notesMode) ? "on" : "off"];
-    if (v) return ["off"];
+    if (own && brush === v && !notesMode) return ["eraseVal"];
+    if (v) return [brush === v ? "off" : "keyOn"];
+    if (!brush) return ["off"];
     if (notesMode) return [S.notes[i] & (1 << (brush - 1)) ? "noteDelete" : "noteWrite"];
     return brush !== S.solution[i] && settings.errors ? ["write", "mistake"] : ["write"];
-  }
-
-  function setNotesMode(on) {
-    notesMode = on;
-    $("#notes").setAttribute("aria-pressed", String(notesMode));
   }
 
   function tapCell(i) {
     if (!S) return;
     const v = S.values[i];
-    // A solved grid only lets a tap light a cell's letter.
+    // A solved grid only lets a tap pick up a cell's letter.
     if (S.done) {
-      if (v && !brush) { lit = v; sfx("on"); save(); render(); }
-      else sfx("off");
+      if (v && brush !== v) { eraser = false; brush = v; sfx("keyOn"); save(); render(); }
       return;
     }
     const own = v && !fixed(i);
@@ -373,17 +362,16 @@
       else sfx("off");
       return;
     }
-    // With no key selected, a letter lights its matches and leaves Notes mode, and notes toggle Notes mode, keeping the highlight only if they include it.
-    if (!brush) {
-      if (v) { lit = v; setNotesMode(false); sfx("on"); }
-      else if (S.notes[i]) { setNotesMode(!notesMode); if (!(S.notes[i] & (1 << (lit - 1)))) lit = 0; sfx(notesMode ? "on" : "off"); }
-      else { sfx("off"); return; }
+    if (own && brush === v && !notesMode) { clearCell(i); return; }
+    if (v) {
+      if (brush === v) { sfx("off"); return; }
+      brush = v;
+      sfx("keyOn");
       save();
       render();
       return;
     }
-    // A selected key never changes a filled cell, so a stray tap can't overwrite or erase it.
-    if (v) { sfx("off"); return; }
+    if (!brush) { sfx("off"); return; }
     if (notesMode) {
       pushHistory();
       S.notes[i] ^= 1 << (brush - 1);
@@ -439,7 +427,6 @@
       else letters.add(h.v[k] || S.values[k]);
     }
     brush = letters.size === 1 ? [...letters][0] : 0;
-    lit = 0;
     eraser = false;
     notesMode = notesOnly;
     $("#notes").setAttribute("aria-pressed", String(notesMode));
@@ -482,7 +469,6 @@
     sfx("hint");
     if (!S.hinted.includes(i)) S.hinted.push(i);
     brush = S.solution[i];
-    lit = 0;
     eraser = false;
     flash([i]);
     afterMove();
@@ -733,7 +719,6 @@
   // Reset and New game start from a clean slate: no brush, eraser, or Notes mode.
   function clearUi() {
     brush = 0;
-    lit = 0;
     eraser = false;
     notesMode = false;
     $("#notes").setAttribute("aria-pressed", "false");
@@ -1237,7 +1222,6 @@
     const ui = S.ui || {};
     eraser = ui.eraser === true;
     brush = !eraser && ui.brush >= 1 && ui.brush <= 9 ? Math.floor(ui.brush) : 0;
-    lit = !eraser && !brush && ui.lit >= 1 && ui.lit <= 9 ? Math.floor(ui.lit) : 0;
     notesMode = ui.notes === true && !S.done;
     setPaused(ui.paused === true, ui.ready === true);
     $("#notes").setAttribute("aria-pressed", String(notesMode));
