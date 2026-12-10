@@ -369,17 +369,17 @@ button:focus-visible, .cell:focus-visible { outline: 0.125rem solid var(--accent
 /* Matching notes, their cells' light fill, and their triangles are pure white, like matched starting letters. */
 .board.notes-shown .cell.note-match { background: color-mix(in srgb, var(--hi) 6%, transparent); }
 .cell.wrong { color: var(--negative-text); background-image: repeating-linear-gradient(-45deg, rgba(var(--negative-rgb), var(--wrong-fill, 0.24)) 0 0.125rem, transparent 0.125rem 0.375rem); }
-/* Notes are hidden outside Notes mode, so a filled corner marks cells that have them. */
-.board:not(.notes-shown) .cell.noted::after {
+/* A filled corner marks cells that have notes, telling them apart from letter cells. */
+.cell.noted::after {
   content: "";
   position: absolute;
   top: 0; right: 0;
   width: 0; height: 0;
-  border-top: 0.498046875rem solid var(--grid-line);
-  border-left: 0.498046875rem solid transparent;
+  border-top: 0.375rem solid var(--grid-line);
+  border-left: 0.375rem solid transparent;
 }
-/* Outside Notes mode, a corner lights up when its hidden notes hold the selected letter. */
-.board:not(.notes-shown) .cell.noted.note-match::after { border-top-color: var(--hi); }
+/* A corner lights up when its notes hold the selected letter. */
+.cell.noted.note-match::after { border-top-color: var(--hi); }
 /* A hinted cell's border glows in fast, holds until 0.6s, then eases out over 0.8s. */
 .cell.flash::before { content: ""; position: absolute; z-index: 4; pointer-events: none; animation: hint-glow 1.4s linear forwards; }
 @keyframes hint-glow {
