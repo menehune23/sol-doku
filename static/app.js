@@ -167,7 +167,7 @@
     if (!Array.isArray(S.sym) || S.sym.length !== 10 || S.sym.slice(1).some((s) => !window.SOL.glyphs[s])) S.sym = SYM;
     if (paintedSym !== S.sym) paintSymbols();
     const { puzzle, solution, values, notes } = S;
-    const hiVal = eraser ? 0 : brush || lit;
+    const hiVal = brush || lit;
     for (let i = 0; i < 81; i++) {
       const el = cells[i], v = values[i];
       const given = fixed(i);
@@ -258,6 +258,7 @@
   function keyTap(d) {
     if (!S) return;
     eraser = false;
+    lit = 0;
     brush = brush === d ? 0 : d;
     sfx(brush ? "keyOn" : "keyOff");
     save();
@@ -274,16 +275,17 @@
     if (!S || (!eraser && !canErase())) return;
     eraser = !eraser;
     brush = 0;
+    lit = 0;
     sfx(eraser ? "keyOn" : "keyOff");
     save();
     render();
   }
 
-  // The key and the highlight are separate, so the first tap away clears the key and the next clears the highlight.
   function drop() {
     if (!brush && !eraser && !lit) return;
-    if (brush || eraser) { brush = 0; eraser = false; }
-    else lit = 0;
+    brush = 0;
+    lit = 0;
+    eraser = false;
     // Same sound as turning the key off by hand.
     sfx("keyOff");
     save();
@@ -436,6 +438,7 @@
       else letters.add(h.v[k] || S.values[k]);
     }
     brush = letters.size === 1 ? [...letters][0] : 0;
+    lit = 0;
     eraser = false;
     notesMode = notesOnly;
     $("#notes").setAttribute("aria-pressed", String(notesMode));
@@ -478,6 +481,7 @@
     sfx("hint");
     if (!S.hinted.includes(i)) S.hinted.push(i);
     brush = S.solution[i];
+    lit = 0;
     eraser = false;
     flash([i]);
     afterMove();
@@ -1232,7 +1236,7 @@
     const ui = S.ui || {};
     eraser = ui.eraser === true;
     brush = !eraser && ui.brush >= 1 && ui.brush <= 9 ? Math.floor(ui.brush) : 0;
-    lit = ui.lit >= 1 && ui.lit <= 9 ? Math.floor(ui.lit) : 0;
+    lit = !eraser && !brush && ui.lit >= 1 && ui.lit <= 9 ? Math.floor(ui.lit) : 0;
     notesMode = ui.notes === true && !S.done;
     setPaused(ui.paused === true, ui.ready === true);
     $("#notes").setAttribute("aria-pressed", String(notesMode));
