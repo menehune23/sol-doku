@@ -28,7 +28,6 @@
     ["expert", "Expert", 4, "Needs pairs & locked candidates"],
   ];
   const COLORS = [
-    ["signal", "Signal", "#E5533D"],
     ["ember", "Oxide", "#DE8A33"],
     ["sand", "Dune", "#C9B58C"],
     ["lime", "Phosphor", "#A9BA35"],
