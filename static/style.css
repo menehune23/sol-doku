@@ -35,6 +35,8 @@
   --unmatched: color-mix(in srgb, var(--neutral-hi) 36%, var(--surface));
   /* Unmatched notes fade less than letters, to about 4.9:1, so they stay easy to read. */
   --unmatched-note: color-mix(in srgb, var(--neutral-hi) 50%, var(--surface));
+  /* Unmatched letters fade further, to about 2.5:1, so the selected letter's cells stand out. */
+  --unmatched-letter: color-mix(in srgb, var(--neutral-hi) 29%, var(--surface));
   --primary-action: var(--accent);
   --primary-action-fg: var(--accent-fg);
   --text: color-mix(in srgb, var(--accent) 30%, var(--base-text));
@@ -363,7 +365,7 @@ button:focus-visible, .cell:focus-visible { outline: 0.125rem solid var(--accent
 }
 .cell.same { background: rgba(var(--accent-rgb), 0.18); }
 /* While a letter is lit, all other letters dim to the starting letters' color so its matches stand out; errors keep their style. */
-.board.matching .cell:not(.same, .wrong, .was-wrong) .v { color: var(--unmatched); }
+.board.matching .cell:not(.same, .wrong, .was-wrong) .v { color: var(--unmatched-letter); }
 .cell.same::before, .cell.note-match::before { content: ""; position: absolute; z-index: 3; pointer-events: none; --line-c: var(--box-line); }
 /* Cells with matching notes are outlined in the matching notes' color. */
 .cell.note-match::before { --line-c: var(--letter-match); }
@@ -401,7 +403,7 @@ button:focus-visible, .cell:focus-visible { outline: 0.125rem solid var(--accent
 /* Letters matching the lit key brighten so they stand out from the rest. */
 .cell.same:not(.given):not(.wrong):not(.was-wrong) .v { color: var(--letter-match); }
 /* Placed after the letter colors so lit-key dimming overrides them. */
-.board.matching .cell:not(.same, .given, .wrong, .was-wrong) .v { color: var(--unmatched); }
+.board.matching .cell:not(.same, .given, .wrong, .was-wrong) .v { color: var(--unmatched-letter); }
 .board.matching .cell:not(.same, .wrong, .was-wrong) .v .sym { filter: none; }
 .cell:not(.given) .v .sym { filter: drop-shadow(0 0 0.125rem rgba(var(--glow-rgb, var(--accent-rgb)), 1)) drop-shadow(0 0 0.3125rem rgba(var(--glow-rgb, var(--accent-rgb)), 0.8)) drop-shadow(0 0 0.625rem rgba(var(--glow-rgb, var(--accent-rgb)), 0.5)); }
 .cell.wrong { --glow-rgb: var(--negative-rgb); }
