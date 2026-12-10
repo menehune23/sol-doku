@@ -258,7 +258,8 @@
   function keyTap(d) {
     if (!S) return;
     eraser = false;
-    lit = 0;
+    // Deselecting a key by hand leaves its letter highlighted.
+    lit = brush === d ? d : 0;
     brush = brush === d ? 0 : d;
     sfx(brush ? "keyOn" : "keyOff");
     save();
