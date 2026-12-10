@@ -343,9 +343,14 @@
     if (eraser) return [own ? "eraseVal" : !v && S.notes[i] && notesMode ? "noteDelete" : "off"];
     if (own && brush === v && !notesMode) return ["eraseVal"];
     if (v) return [brush === v ? "off" : "keyOn"];
-    if (!brush) return ["off"];
+    if (!brush) return [S.notes[i] && !notesMode ? "on" : "off"];
     if (notesMode) return [S.notes[i] & (1 << (brush - 1)) ? "noteDelete" : "noteWrite"];
     return brush !== S.solution[i] && settings.errors ? ["write", "mistake"] : ["write"];
+  }
+
+  function setNotesMode(on) {
+    notesMode = on;
+    $("#notes").setAttribute("aria-pressed", String(notesMode));
   }
 
   function tapCell(i) {
@@ -365,13 +370,19 @@
     if (own && brush === v && !notesMode) { clearCell(i); return; }
     if (v) {
       if (brush === v) { sfx("off"); return; }
+      // With no key selected, a tap on a letter also leaves Notes mode, and a tap on notes enters it.
+      if (!brush) setNotesMode(false);
       brush = v;
       sfx("keyOn");
       save();
       render();
       return;
     }
-    if (!brush) { sfx("off"); return; }
+    if (!brush) {
+      if (S.notes[i] && !notesMode) { setNotesMode(true); sfx("on"); save(); render(); }
+      else sfx("off");
+      return;
+    }
     if (notesMode) {
       pushHistory();
       S.notes[i] ^= 1 << (brush - 1);
