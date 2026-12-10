@@ -426,7 +426,7 @@ button:focus-visible, .cell:focus-visible { outline: 0.125rem solid var(--accent
 .notes span { display: grid; place-items: center; }
 .notes .sym { width: 72%; height: 72%; }
 .notes span:not(.on) .sym, .board:not(.notes-shown) .notes .sym { visibility: hidden; }
-.notes span.match { color: var(--box-line); }
+.notes span.match { color: var(--letter-match); }
 /* Erased letters collapse to a glowing line like the grid does on reset. The line spans 80% of the cell and starts at the collapsed letter's width. */
 .cell .v.fade-out .sym { animation: blip-out 212ms linear forwards; }
 .cell .v.fade-out { position: relative; }
