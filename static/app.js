@@ -372,10 +372,10 @@
       else sfx("off");
       return;
     }
-    // With no key selected, a letter lights its matches and leaves Notes mode, and notes toggle Notes mode, clearing the highlight on the way in.
+    // With no key selected, a letter lights its matches and leaves Notes mode, and notes toggle Notes mode, keeping the highlight only if they include it.
     if (!brush) {
       if (v) { lit = v; setNotesMode(false); sfx("on"); }
-      else if (S.notes[i]) { setNotesMode(!notesMode); if (notesMode) lit = 0; sfx(notesMode ? "on" : "off"); }
+      else if (S.notes[i]) { setNotesMode(!notesMode); if (!(S.notes[i] & (1 << (lit - 1)))) lit = 0; sfx(notesMode ? "on" : "off"); }
       else { sfx("off"); return; }
       save();
       render();
