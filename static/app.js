@@ -250,7 +250,7 @@
   }
 
   // One brush at a time, a letter or the eraser, paints cells: values, or notes in Notes mode.
-  // Tapping a cell never selects a key. With no key selected, a filled cell lights its letter's matches and a cell with notes enters Notes mode.
+  // Tapping a cell never selects a key. With no key selected, a filled cell lights its letter's matches and a cell with notes toggles Notes mode.
   // Hinted cells count as starting cells while they keep the hinted letter.
   const fixed = (i) => Boolean(S.puzzle[i]) || (S.hinted.includes(i) && S.values[i] === S.solution[i]);
 
@@ -346,7 +346,7 @@
     if (S.done) return [v && !brush ? "on" : "off"];
     const own = v && !fixed(i);
     if (eraser) return [own ? "eraseVal" : !v && S.notes[i] && notesMode ? "noteDelete" : "off"];
-    if (!brush) return [v || S.notes[i] ? "on" : "off"];
+    if (!brush) return [v || (S.notes[i] && !notesMode) ? "on" : "off"];
     if (v) return ["off"];
     if (notesMode) return [S.notes[i] & (1 << (brush - 1)) ? "noteDelete" : "noteWrite"];
     return brush !== S.solution[i] && settings.errors ? ["write", "mistake"] : ["write"];
@@ -372,12 +372,11 @@
       else sfx("off");
       return;
     }
-    // With no key selected, a letter lights its matches and leaves Notes mode, and notes enter Notes mode.
+    // With no key selected, a letter lights its matches and leaves Notes mode, and notes toggle Notes mode, clearing the highlight on the way in.
     if (!brush) {
-      if (v) { lit = v; setNotesMode(false); }
-      else if (S.notes[i]) setNotesMode(true);
+      if (v) { lit = v; setNotesMode(false); sfx("on"); }
+      else if (S.notes[i]) { setNotesMode(!notesMode); if (notesMode) lit = 0; sfx(notesMode ? "on" : "off"); }
       else { sfx("off"); return; }
-      sfx("on");
       save();
       render();
       return;
