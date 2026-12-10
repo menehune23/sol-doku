@@ -367,8 +367,8 @@ button:focus-visible, .cell:focus-visible { outline: 0.125rem solid var(--accent
 /* While a letter is lit, all other letters dim to the starting letters' color so its matches stand out; errors keep their style. */
 .board.matching .cell:not(.same, .wrong, .was-wrong) .v { color: var(--unmatched-letter); }
 .cell.same::before { content: ""; position: absolute; z-index: 3; pointer-events: none; --line-c: var(--box-line); }
-/* Cells with matching notes get a light fill in the matching notes' color. */
-.cell.note-match { background: color-mix(in srgb, var(--letter-match) 10%, transparent); }
+/* Matching notes, their cells' light fill, and their triangles are pure white, like matched starting letters. */
+.cell.note-match { background: color-mix(in srgb, var(--hi) 10%, transparent); }
 .cell.wrong { color: var(--negative-text); background-image: repeating-linear-gradient(-45deg, rgba(var(--negative-rgb), var(--wrong-fill, 0.24)) 0 0.125rem, transparent 0.125rem 0.375rem); }
 /* Notes are hidden outside Notes mode, so a filled corner marks cells that have them. */
 .board:not(.notes-shown) .cell.noted::after {
@@ -380,7 +380,7 @@ button:focus-visible, .cell:focus-visible { outline: 0.125rem solid var(--accent
   border-left: 0.498046875rem solid transparent;
 }
 /* Outside Notes mode, a corner lights up when its hidden notes hold the selected letter. */
-.board:not(.notes-shown) .cell.noted.note-match::after { border-top-color: var(--letter-match); }
+.board:not(.notes-shown) .cell.noted.note-match::after { border-top-color: var(--hi); }
 /* A hinted cell's border glows in fast, holds until 0.6s, then eases out over 0.8s. */
 .cell.flash::before { content: ""; position: absolute; z-index: 4; pointer-events: none; animation: hint-glow 1.4s linear forwards; }
 @keyframes hint-glow {
@@ -430,7 +430,7 @@ button:focus-visible, .cell:focus-visible { outline: 0.125rem solid var(--accent
 .notes span { display: grid; place-items: center; }
 .notes .sym { width: 72%; height: 72%; }
 .notes span:not(.on) .sym, .board:not(.notes-shown) .notes .sym { visibility: hidden; }
-.notes span.match { color: var(--letter-match); }
+.notes span.match { color: var(--hi); }
 /* Erased letters collapse to a glowing line like the grid does on reset. The line spans 80% of the cell and starts at the collapsed letter's width. */
 .cell .v.fade-out .sym { animation: blip-out 212ms linear forwards; }
 .cell .v.fade-out { position: relative; }
