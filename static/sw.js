@@ -1,6 +1,6 @@
 // Keeps a copy of the app on the device so it opens and plays without internet.
 // Each version gets its own cache; installing a new version fetches all its files before it takes over.
-const V = "1.0.48-rc.1";
+const V = "1.0.48";
 const CACHE = "sol-doku-" + V;
 const FILES = [
   "./",
