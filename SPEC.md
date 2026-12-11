@@ -61,7 +61,7 @@ The selected key acts as a brush. Only one brush is active at a time: one of the
 ### Notes
 
 - Notes mode makes the brush add or remove small notes in empty cells instead of writing letters.
-- Notes are hidden outside Notes mode. In both modes, a small triangle in the top-right corner marks each cell that has notes:
+- Outside Notes mode, notes are hidden, and a small triangle in the top-right corner marks each cell that has them:
   - **Default:** the triangle is the color of the minor grid lines.
   - **Match:** when the cell's notes include the selected letter, the triangle is white, like matched starting letters.
 - With Auto-clear notes on, writing a letter, by hand or by hint, also removes it from the notes in its row, column, and 3×3 box.
