@@ -309,8 +309,8 @@ button:focus-visible, .cell:focus-visible { outline: 0.125rem solid var(--accent
   width: 1.125rem; height: 1.125rem;
   border: 0.125rem solid var(--neutral-dim);
 }
-.frame i:first-child { top: -0.4375rem; left: -0.4375rem; border-right: 0; border-bottom: 0; }
-.frame i:last-child { bottom: -0.4375rem; right: -0.4375rem; border-left: 0; border-top: 0; }
+.frame i:first-child { top: -0.4375rem; right: -0.4375rem; border-left: 0; border-bottom: 0; }
+.frame i:last-child { bottom: -0.4375rem; left: -0.4375rem; border-right: 0; border-top: 0; }
 
 /* Paused after leaving the app, or READY before the first grid: the scrim dims everything but the grid, which sits above it, blurred and dimmed less; the label sits above both, and any press continues. */
 .pause-label, .pause-scrim { display: none; }
