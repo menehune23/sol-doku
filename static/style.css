@@ -371,15 +371,8 @@ button:focus-visible, .cell:focus-visible { outline: 0.125rem solid var(--accent
 .board.notes-shown.matching { --grid-line: color-mix(in srgb, var(--neutral-hi) 22%, var(--surface)); }
 .board.notes-shown.matching .cell.empty::before {
   content: ""; position: absolute; z-index: 4; pointer-events: none; --line-c: var(--open-line);
-  top: calc(-1 * var(--et, 1px)); right: calc(-1 * var(--er, 1px)); bottom: calc(-1 * var(--eb, 1px)); left: calc(-1 * var(--el, 1px));
-  border-width: var(--wt, 1px) var(--wr, 1px) var(--wb, 1px) var(--wl, 1px);
+  inset: -1px;
 }
-.cell.c0 { --el: 2px; --wl: 2px; }
-.cell.c3, .cell.c6 { --wl: 2px; }
-.cell.c2, .cell.c5, .cell.c8 { --er: 2px; --wr: 2px; }
-.cell.r0 { --et: 2px; --wt: 2px; }
-.cell.r3, .cell.r6 { --wt: 2px; }
-.cell.r2, .cell.r5, .cell.r8 { --eb: 2px; --wb: 2px; }
 /* Matching notes, their cells' light fill, and their triangles are pure white, like matched starting letters. */
 .board.notes-shown .cell.note-match { background: color-mix(in srgb, var(--hi) 6%, transparent); }
 .cell.wrong { color: var(--negative-text); background-image: repeating-linear-gradient(-45deg, rgba(var(--negative-rgb), var(--wrong-fill, 0.24)) 0 0.125rem, transparent 0.125rem 0.375rem); }
