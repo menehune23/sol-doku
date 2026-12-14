@@ -367,11 +367,11 @@ button:focus-visible, .cell:focus-visible { outline: 0.125rem solid var(--accent
 /* While a letter is lit, all other letters dim to the starting letters' color so its matches stand out; errors keep their style. */
 .board.matching .cell:not(.same, .wrong, .was-wrong) .v { color: var(--unmatched); }
 .cell.same::before { content: ""; position: absolute; z-index: 3; pointer-events: none; --line-c: var(--box-line); }
-/* With a letter selected in Notes mode, the minor lines dim, and empty cells, where notes can go, get an inner glow that starts as the minor line, below the box lines, and fades out just before the notes. */
+/* With a letter selected in Notes mode, the minor lines dim, and empty cells, where notes can go, get an inner glow that starts as the minor line, below the box lines, and fades inward. */
 .board.notes-shown.matching { --grid-line: color-mix(in srgb, var(--neutral-hi) 22%, var(--surface)); }
 .board.notes-shown.matching .cell.empty::before {
   content: ""; position: absolute; z-index: 1; pointer-events: none; border: 0;
-  box-shadow: inset 0 0 0.28cqi calc(1px + 0.28cqi) var(--grid-line);
+  box-shadow: inset 0 0 0.8cqi calc(1px + 0.8cqi) var(--grid-line);
 }
 /* Matching notes, their cells' light fill, and their triangles are pure white, like matched starting letters. */
 .board.notes-shown .cell.note-match { background: color-mix(in srgb, var(--hi) 6%, transparent); }
