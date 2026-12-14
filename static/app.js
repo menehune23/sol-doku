@@ -208,7 +208,7 @@
     mEl.classList.toggle("bad", S.mistakes > 0);
     const best = store.get(BEST_KEY, {})[S.level];
     $("#stat-best").textContent = "Best " + (best ? fmt(best) : "—");
-    $("#stat-streak").textContent = "Flawless streak " + (store.get(STREAK_KEY, {})[S.level] || 0);
+    $("#stat-streak").textContent = `Flawless streak ${store.get(STREAK_KEY, {})[S.level] || 0} (best ${bestStreaks()[S.level] || 0})`;
     $("#time-block").hidden = !settings.timer;
     $("#err-block").hidden = !settings.errors;
     $(".status").hidden = !settings.timer && !settings.errors;
@@ -1247,25 +1247,20 @@
     newGame(store.get("sudoku.level", DEFAULT_LEVEL), true);
   }
 
-  // Staging-only debug: #solve fills every open cell but one with its answer, with no errors or hints, and selects the last cell's letter.
-  const debugSolve = () => {
-    if (location.hash !== "#solve" || location.hostname.endsWith("github.io")) return;
-    history.replaceState(null, "", location.pathname + location.search);
-    if (!S || S.done || S.mistakes || S.hints) startGame(makeGame(store.get("sudoku.level", DEFAULT_LEVEL)));
-    const open = [];
-    for (let k = 0; k < 81; k++) if (S.values[k] !== S.solution[k]) open.push(k);
-    const last = open.pop();
-    for (const k of open) { S.values[k] = S.solution[k]; S.notes[k] = 0; }
-    S.history = [];
-    eraser = false;
-    notesMode = false;
-    $("#notes").setAttribute("aria-pressed", "false");
-    brush = S.solution[last];
-    save();
-    render();
-  };
-  setTimeout(debugSolve, 100);
-  window.addEventListener("hashchange", debugSolve);
+  // Staging only: Solve fills the whole grid with its answers, keeping any errors or hints already made, and solves it.
+  if (!location.hostname.endsWith("github.io")) {
+    const btn = $("#debug-solve");
+    btn.hidden = false;
+    btn.addEventListener("click", () => {
+      if (!S || S.done || paused || !$("#loading").hidden) return;
+      for (let k = 0; k < 81; k++) { S.values[k] = S.solution[k]; S.notes[k] = 0; }
+      S.history = [];
+      eraser = false;
+      win();
+      save();
+      render();
+    });
+  }
 })();
 
 
