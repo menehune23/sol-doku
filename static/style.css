@@ -796,6 +796,8 @@ dialog.sheet.closing::backdrop { opacity: 0; }
 .sound-box .volume { touch-action: none; cursor: pointer; padding-top: 0; padding-bottom: 0.25rem; margin-top: -0.5rem; }
 .sound-box .volume strong { font-family: var(--mono); font-size: 0.6875rem; font-weight: normal; letter-spacing: 0.16em; color: var(--neutral-2); }
 .sound-box .volume small { margin-top: 0; }
+.sound-box .volume span { display: flex; align-items: baseline; gap: 0.5rem; white-space: nowrap; }
+.sound-box .volume small { min-width: 4.5ch; }
 .volume input:focus-visible { outline: 0.125rem solid var(--accent); outline-offset: 0.125rem; }
 .hue-name { font-family: var(--mono); font-size: 0.75rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent); }
 
