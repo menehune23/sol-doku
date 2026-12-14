@@ -568,14 +568,12 @@
     const row = ([k, v, hl, pulse]) => `<div class="stat${hl ? " starred" : pulse ? " pulsed" : ""}"><dt>${k}</dt><dd class="${hl || pulse ? "record" : ""}"><span>${v}</span>${hl ? starSVG(hl) : ""}</dd></div>`;
     $("#win-stats").innerHTML = [
       [["Level", levelName(S.level)]],
-      [["Time", fmt(S.elapsed), record && "new record"], ["Previous best", prev ? fmt(prev) : "—"]],
+      [[record ? "Time • new best" : "Time", fmt(S.elapsed), record && "new record"], ["Previous best", prev ? fmt(prev) : "—"]],
       [["Hints used", S.hints], ["Errors", S.mistakes, null, !S.mistakes], streak && [newBestStreak ? "Flawless streak • new best" : "Flawless streak", streak, newBestStreak && "new best streak"], !newBestStreak && ["Best flawless streak", bestStreak]],
     ]
       .map((group) => group.filter(Boolean).map(row).join(""))
       .join('<div class="stat-div" role="separator"></div>');
     $("#win-note").hidden = !S.hints;
-    $("#win-title").textContent = record && flawless ? "New time record • Flawless" : record ? "New time record" : flawless ? "Flawless" : "Grid solved";
-    $("#win-title").classList.toggle("long", record && flawless);
   }
 
   function win() {
