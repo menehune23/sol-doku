@@ -204,6 +204,7 @@
     $("#stat-streak").textContent = "Flawless " + (store.get(STREAK_KEY, {})[S.level] || 0);
     $("#time-block").hidden = !settings.timer;
     $("#err-block").hidden = !settings.errors;
+    $(".status").hidden = !settings.timer && !settings.errors;
     const solKey = settings.sol && hiVal ? S.sym[hiVal] : null;
     $("#sol-block").hidden = !settings.sol;
     $("#info-text").hidden = settings.sol;
