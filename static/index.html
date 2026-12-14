@@ -38,14 +38,14 @@
       [100, 500, 1500].forEach(function (t) { setTimeout(fit, t); });
     })();
   </script>
-  <link rel="stylesheet" href="style.css?v=1.1.0">
+  <link rel="stylesheet" href="style.css?v=1.1.1-rc.1">
 </head>
 <body>
   <main class="app" id="app">
     <header class="topbar">
       <div class="brand">
-        <div class="kicker">// Logic grid</div>
         <h1>Sol-doku</h1>
+        <div class="kicker">// Level: <b id="stat-level">—</b></div>
       </div>
       <div class="top-actions">
         <button class="icon-btn" id="pause" aria-label="Pause">
@@ -64,7 +64,6 @@
     </header>
 
     <section class="panel status" aria-label="Game status">
-      <div><span class="label">Level</span><span class="readout" id="stat-level">—</span></div>
       <div id="time-block"><span class="label">Time</span><span class="readout" id="stat-time">00:00</span><small class="sub" id="stat-best"></small></div>
       <div id="err-block"><span class="label">Errors</span><span class="readout" id="stat-mistakes">0</span><small class="sub" id="stat-streak"></small></div>
     </section>
@@ -103,7 +102,7 @@
         <div class="sol-guide" id="sol-block" aria-live="polite"><span>Solat</span><span class="readout" id="stat-sol">—</span><span class="sol-ex" id="stat-sol-ex"></span></div>
         <a class="info" href="https://github.com/menehune23/sol" target="_blank" rel="noopener" aria-label="What is Sol?" title="What is Sol?"><span id="info-text">What is Sol?</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7v1"/></svg></a>
       </div>
-      <span class="version" id="version" aria-label="Version 1.1.0">v1.1.0</span>
+      <span class="version" id="version" aria-label="Version 1.1.1-rc.1">v1.1.1-rc.1</span>
     </footer>
     <div class="pause-scrim" aria-hidden="true"></div>
   </main>
@@ -178,9 +177,9 @@
     <div class="scan"><div class="bars"><i></i><i></i><i></i><i></i><i></i></div><span>Generating grid</span></div>
   </div>
 
-  <script src="sudoku.js?v=1.1.0"></script>
-  <script src="sol.js?v=1.1.0"></script>
-  <script src="sfx.js?v=1.1.0"></script>
-  <script src="app.js?v=1.1.0"></script>
+  <script src="sudoku.js?v=1.1.1-rc.1"></script>
+  <script src="sol.js?v=1.1.1-rc.1"></script>
+  <script src="sfx.js?v=1.1.1-rc.1"></script>
+  <script src="app.js?v=1.1.1-rc.1"></script>
 </body>
 </html>
