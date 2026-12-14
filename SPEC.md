@@ -21,7 +21,7 @@ Sol-doku is a sci-fi Sudoku game played with letters from [Sol](https://github.c
 From top to bottom, the app is centered vertically on every screen:
 
 1. **Top bar:** the SOL-DOKU title, dimmed to 75%, with the `// Level: <level>` kicker below it and the level in bold, on the left. On the right are four buttons: Pause, Settings, Reset grid, and New game. The title never wraps and shrinks to fit the room the buttons leave. The kicker stays 11 px and drops "Level:" on screens under 360 px wide.
-2. **Status bar:** Time (with the best time for the level under it) and Errors (with the flawless streak for the level under it, as `Flawless N (best M)`). Time and Errors hide when their settings are off, and the bar hides when both are off. The time sits in a fixed-width slot for mm:ss, which widens once for hh:mm:ss, so nothing shifts as it ticks.
+2. **Status bar:** Time (with the best time for the level under it) and Errors (with the flawless streak for the level under it, as `Flawless N / best M`). Time and Errors hide when their settings are off, and the bar hides when both are off. The time sits in a fixed-width slot for mm:ss, which widens once for hh:mm:ss, so nothing shifts as it ticks.
 3. **Grid:** a 9×9 grid with thicker 3×3 box lines and corner brackets. It takes whatever height is left and stays square.
 4. **Tools:** Hint, Undo, and Notes. Hint hides when hints are off. On a solved grid, a "Solved · View results" button takes their place.
 5. **Keypad:** the grid's nine letters in Sol order, then the eraser.
@@ -94,8 +94,8 @@ The selected key acts as a brush. Only one brush is active at a time: one of the
 
 - When every cell is correct, the solved sound plays as a 2.8 s rising sweep. The grid's glow builds with it, then pulses slowly. Pausing freezes the glow, and continuing picks it up where it was.
 - On a solved grid, tapping a cell only selects its letter, and only when no key is selected. Hint, Undo, Notes, and the eraser are disabled.
-- The results dialog opens 3 s after solving. It shows the level, time, previous best, hints used, errors, the flawless streak if there is one, and the best flawless streak. A new record pulses and gets a star on Time, a new best streak does the same on the flawless streak, and Errors pulses when it's 0.
-- The results title is "New time record • Flawless", "New time record", "Flawless", or "Grid solved". If hints were used, the results say "Hints used — time record disabled, flawless streak reset".
+- The results dialog opens 3 s after solving. It shows the level, time, previous best, hints used, errors, the flawless streak if there is one, and the best flawless streak. A new record pulses and gets a star on Time, whose label then reads `Time • new best`. A new best streak does the same on the flawless streak, whose label then reads `Flawless streak • new best`, and the best flawless streak row is hidden. Errors pulses when it's 0.
+- The results title is always "Grid solved!". If hints were used, the results say "Hints used — time record disabled, flawless streak reset".
 - Sparks rise from the top edge of the results, each with a soft tick panned to where it leaves. Flawless solves keep sparking while the results are open, and other solves get a 1 s burst. Closing the results stops new sparks, but those already flying finish. Sparks stay sharp above the results if they're reopened quickly.
 - The results have New game, which opens the level picker, and View grid, which closes them. "Solved · View results" opens them again.
 
@@ -107,7 +107,7 @@ The selected key acts as a brush. Only one brush is active at a time: one of the
 
 ## New game and Reset
 
-- **New game:** opens a level picker that shows each level's best time and flawless streak, with the best streak after it in parentheses. The current grid's level starts selected and is scrolled into view. Generate grid starts a new grid at the chosen level.
+- **New game:** opens a level picker that shows each level's best time and flawless streak, with the best streak after it as `/ best M`. The current grid's level starts selected and is scrolled into view. Generate grid starts a new grid at the chosen level.
 - **Reset grid:** asks "Reset grid?" first. Reset clears your letters, notes, hints, errors, and time, and keeps the same starting grid.
 - **Power cycle:** both play the reset sound while the grid collapses to a scan line and powers back on.
 - **Clean slate:** both start with no key selected, the eraser off, and Notes off.
