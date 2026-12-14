@@ -574,7 +574,8 @@
       .map((group) => group.filter(Boolean).map(row).join(""))
       .join('<div class="stat-div" role="separator"></div>');
     $("#win-note").hidden = !S.hints;
-    $("#win-title").textContent = record && flawless ? "New record • Flawless" : record ? "New record" : flawless ? "Flawless" : "Grid solved";
+    $("#win-title").textContent = record && flawless ? "New time record • Flawless" : record ? "New time record" : flawless ? "Flawless" : "Grid solved";
+    $("#win-title").classList.toggle("long", record && flawless);
   }
 
   function win() {
