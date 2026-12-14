@@ -171,6 +171,7 @@
       el.classList.toggle("given", given);
       el.classList.toggle("wrong", settings.errors && !given && v !== 0 && v !== solution[i]);
       el.classList.toggle("hint", given && !puzzle[i]);
+      el.classList.toggle("empty", !v);
       el.classList.toggle("noted", !v && Boolean(notes[i]));
       el.classList.toggle("same", hiVal !== 0 && v === hiVal);
       el.classList.toggle("note-match", hiVal !== 0 && !v && Boolean(notes[i] & (1 << (hiVal - 1))));
@@ -337,11 +338,12 @@
   function cellSounds(i) {
     if (!S) return [];
     const v = S.values[i];
-    if (S.done) return v && brush !== v ? ["keyOn"] : [];
+    if (!S.done && v && !fixed(i) && brush === v && !notesMode) return ["eraseVal"];
+    if (v && brush) return ["off"];
+    if (S.done) return v ? ["keyOn"] : [];
     const own = v && !fixed(i);
     if (eraser) return [own ? "eraseVal" : !v && S.notes[i] && notesMode ? "noteDelete" : "off"];
-    if (own && brush === v && !notesMode) return ["eraseVal"];
-    if (v) return [brush === v ? "off" : "keyOn"];
+    if (v) return ["keyOn"];
     if (!brush) return ["off"];
     if (notesMode) return [S.notes[i] & (1 << (brush - 1)) ? "noteDelete" : "noteWrite"];
     return brush !== S.solution[i] && settings.errors ? ["write", "mistake"] : ["write"];
@@ -350,9 +352,12 @@
   function tapCell(i) {
     if (!S) return;
     const v = S.values[i];
+    // While a key is selected, cells holding a letter ignore taps, except that tapping your own letter with its key erases it.
+    if (!S.done && v && !fixed(i) && brush === v && !notesMode) { clearCell(i); return; }
+    if (v && brush) { sfx("off"); return; }
     // A solved grid only lets a tap pick up a cell's letter.
     if (S.done) {
-      if (v && brush !== v) { eraser = false; brush = v; sfx("keyOn"); save(); render(); }
+      if (v) { eraser = false; brush = v; sfx("keyOn"); save(); render(); }
       return;
     }
     const own = v && !fixed(i);
@@ -361,9 +366,7 @@
       else sfx("off");
       return;
     }
-    if (own && brush === v && !notesMode) { clearCell(i); return; }
     if (v) {
-      if (brush === v) { sfx("off"); return; }
       brush = v;
       sfx("keyOn");
       save();
