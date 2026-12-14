@@ -397,7 +397,7 @@ button:focus-visible, .cell:focus-visible { outline: 0.125rem solid var(--accent
 }
 
 .sym { display: block; width: 100%; height: 100%; fill: currentColor; overflow: visible; }
-.cell .v { display: block; width: 40%; aspect-ratio: 1; }
+.cell .v { display: block; width: 50%; aspect-ratio: 1; }
 .cell:not(.given):not(.wrong):not(.was-wrong) .v { color: var(--letter); }
 /* Letters matching the lit key brighten so they stand out from the rest. */
 .cell.same:not(.given):not(.wrong):not(.was-wrong) .v { color: var(--letter-match); }
@@ -427,7 +427,7 @@ button:focus-visible, .cell:focus-visible { outline: 0.125rem solid var(--accent
   color: var(--neutral-hi);
 }
 .notes span { display: grid; place-items: center; }
-.notes .sym { width: 72%; height: 72%; }
+.notes .sym { width: 90%; height: 90%; }
 .notes span:not(.on) .sym, .board:not(.notes-shown) .notes .sym { visibility: hidden; }
 .notes span.match { color: var(--hi); }
 /* Erased letters collapse to a glowing line like the grid does on reset. The line spans 80% of the cell and starts at the collapsed letter's width. */
