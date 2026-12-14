@@ -17,6 +17,13 @@
   };
   const BEST_KEY = "sudoku.best";
   const STREAK_KEY = "sudoku.streak";
+  const STREAK_BEST_KEY = "sudoku.streakBest";
+  // The best streak is never below the current one, which also seeds it for streaks from before it was kept.
+  const bestStreaks = () => {
+    const sb = store.get(STREAK_BEST_KEY, {}), st = store.get(STREAK_KEY, {});
+    for (const [k, n] of Object.entries(st)) if (n > (sb[k] || 0)) sb[k] = n;
+    return sb;
+  };
   const breakStreak = () => {
     const st = store.get(STREAK_KEY, {});
     if (st[S.level]) { st[S.level] = 0; store.set(STREAK_KEY, st); }
@@ -201,7 +208,7 @@
     mEl.classList.toggle("bad", S.mistakes > 0);
     const best = store.get(BEST_KEY, {})[S.level];
     $("#stat-best").textContent = "Best " + (best ? fmt(best) : "—");
-    $("#stat-streak").textContent = "Flawless " + (store.get(STREAK_KEY, {})[S.level] || 0);
+    $("#stat-streak").textContent = `Flawless ${store.get(STREAK_KEY, {})[S.level] || 0} (best ${bestStreaks()[S.level] || 0})`;
     $("#time-block").hidden = !settings.timer;
     $("#err-block").hidden = !settings.errors;
     $(".status").hidden = !settings.timer && !settings.errors;
@@ -556,16 +563,19 @@
     const record = !S.hints && (!prev || Math.floor(S.elapsed) < prev);
     const flawless = !S.hints && !S.mistakes;
     const streak = flawless && S.streak;
-    const row = ([k, v, hl]) => `<div class="stat${hl ? " starred" : ""}"><dt>${k}</dt><dd class="${hl ? "record" : ""}"><span>${v}</span>${hl ? starSVG(hl) : ""}</dd></div>`;
+    const bestStreak = bestStreaks()[S.level] || 0;
+    const newBestStreak = streak && S.prevBestStreak != null && streak > S.prevBestStreak;
+    const row = ([k, v, hl, pulse]) => `<div class="stat${hl ? " starred" : pulse ? " pulsed" : ""}"><dt>${k}</dt><dd class="${hl || pulse ? "record" : ""}"><span>${v}</span>${hl ? starSVG(hl) : ""}</dd></div>`;
     $("#win-stats").innerHTML = [
       [["Level", levelName(S.level)]],
       [["Time", fmt(S.elapsed), record && "new record"], ["Previous best", prev ? fmt(prev) : "—"]],
-      [["Errors", S.mistakes, flawless && "flawless"], ["Hints used", S.hints], streak && ["Flawless streak", streak]],
+      [["Hints used", S.hints], ["Errors", S.mistakes, null, !S.mistakes], streak && ["Flawless streak", streak, newBestStreak && "new best streak"], ["Best flawless streak", bestStreak]],
     ]
       .map((group) => group.filter(Boolean).map(row).join(""))
       .join('<div class="stat-div" role="separator"></div>');
     $("#win-note").hidden = !S.hints;
-    $("#win-title").textContent = record && flawless ? "New record • Flawless" : record ? "New record" : flawless ? "Flawless" : "Grid solved";
+    $("#win-title").textContent = record && flawless ? "New time record • Flawless" : record ? "New time record" : flawless ? "Flawless" : "Grid solved";
+    $("#win-title").classList.toggle("long", record && flawless);
   }
 
   function win() {
@@ -585,8 +595,11 @@
     }
     if (!S.hints && !S.mistakes) {
       const st = store.get(STREAK_KEY, {});
+      const sb = bestStreaks();
+      S.prevBestStreak = sb[S.level] || 0;
       S.streak = st[S.level] = (st[S.level] || 0) + 1;
       store.set(STREAK_KEY, st);
+      if (S.streak > S.prevBestStreak) { sb[S.level] = S.streak; store.set(STREAK_BEST_KEY, sb); }
     }
     fillResults();
     clearUi();
@@ -921,11 +934,12 @@
   function renderLevels() {
     const best = store.get(BEST_KEY, {});
     const streaks = store.get(STREAK_KEY, {});
+    const bests = bestStreaks();
     $("#levels").innerHTML = LEVELS.map(
       ([id, name, pips, desc]) => `<button type="button" class="level-option" role="radio" data-level="${id}" aria-checked="${id === pendingLevel}">
         <span class="pips">${[1, 2, 3, 4].map((n) => `<i class="${n <= pips ? "on" : ""}"></i>`).join("")}</span>
         <span><strong>${name}</strong><small>${desc}</small></span>
-        <dl class="best"><dt>Best time</dt><dd>${best[id] ? fmt(best[id]) : "—"}</dd><dt>Flawless streak</dt><dd>${streaks[id] || 0}</dd></dl>
+        <dl class="best"><dt>Best time</dt><dd>${best[id] ? fmt(best[id]) : "—"}</dd><dt>Flawless streak</dt><dd>${streaks[id] || 0} (best ${bests[id] || 0})</dd></dl>
       </button>`
     ).join("");
     $("#levels").querySelectorAll(".level-option").forEach((b) =>
@@ -1232,6 +1246,21 @@
     render();
   } else {
     newGame(store.get("sudoku.level", DEFAULT_LEVEL), true);
+  }
+
+  // Staging only: Solve fills the whole grid with its answers, keeping any errors or hints already made, and solves it.
+  if (!location.hostname.endsWith("github.io")) {
+    const btn = $("#debug-solve");
+    btn.hidden = false;
+    btn.addEventListener("click", () => {
+      if (!S || S.done || paused || !$("#loading").hidden) return;
+      for (let k = 0; k < 81; k++) { S.values[k] = S.solution[k]; S.notes[k] = 0; }
+      S.history = [];
+      eraser = false;
+      win();
+      save();
+      render();
+    });
   }
 })();
 
