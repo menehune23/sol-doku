@@ -50,7 +50,7 @@ The selected key acts as a brush. Only one brush is active at a time: one of the
 
 - **Keys:** tapping a key selects it, and tapping it again deselects it. Cells holding the selected letter are highlighted, other letters dim, and cells whose notes include it get a light fill in Notes mode, with matching notes highlighted while other notes dim further.
 - **Writing:** with a letter selected, tapping an empty cell writes that letter and clears that cell's notes. A filled cell is never overwritten.
-- **Picking up:** tapping a filled cell with a different letter selects that cell's letter.
+- **Picking up:** with no key selected, tapping a filled cell selects that cell's letter. While a key is selected, other taps on filled cells do nothing.
 - **Erasing by tap:** tapping a letter you wrote while its own key is selected erases it.
 - **Eraser:** with the eraser selected, tapping a letter you wrote erases it. In Notes mode it also clears notes from empty cells. The eraser is disabled when there's nothing it could clear.
 - **Tapping away:** tapping empty space outside the grid and controls deselects the key. This happens on release, and only if the finger moved 10 px or less, so a drag or scroll doesn't count.
@@ -93,7 +93,7 @@ The selected key acts as a brush. Only one brush is active at a time: one of the
 ## Solving
 
 - When every cell is correct, the solved sound plays as a 2.8 s rising sweep. The grid's glow builds with it, then pulses slowly. Pausing freezes the glow, and continuing picks it up where it was.
-- On a solved grid, tapping a cell only selects its letter. Hint, Undo, Notes, and the eraser are disabled.
+- On a solved grid, tapping a cell only selects its letter, and only when no key is selected. Hint, Undo, Notes, and the eraser are disabled.
 - The results dialog opens 3 s after solving. It shows the level, time, previous best, errors, hints used, and the flawless streak if there is one. A new record or a flawless solve gets a pulsing star.
 - The results title is "New record • Flawless", "New record", "Flawless", or "Grid solved". If hints were used, the results say "Hints used — time record disabled, flawless streak reset".
 - Sparks rise from the top edge of the results, each with a soft tick panned to where it leaves. Flawless solves keep sparking while the results are open, and other solves get a 1 s burst. Closing the results stops new sparks, but those already flying finish. Sparks stay sharp above the results if they're reopened quickly.
