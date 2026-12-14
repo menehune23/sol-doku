@@ -20,8 +20,8 @@ Sol-doku is a sci-fi Sudoku game played with letters from [Sol](https://github.c
 
 From top to bottom, the app is centered vertically on every screen:
 
-1. **Top bar:** the `// Logic grid` kicker and the SOL-DOKU title, dimmed to 75%, on the left. On the right are four buttons: Pause, Settings, Reset grid, and New game. The title never wraps; it shrinks to fit the room the buttons leave.
-2. **Status bar:** Level, Time (with the best time for the level under it), and Errors (with the flawless streak for the level under it). Time and Errors hide when their settings are off. The time sits in a fixed-width slot for mm:ss, which widens once for hh:mm:ss, so nothing shifts as it ticks.
+1. **Top bar:** the SOL-DOKU title, dimmed to 75%, with the `// Level: <level>` kicker below it and the level in bold, on the left. On the right are four buttons: Pause, Settings, Reset grid, and New game. The title and kicker never wrap; they shrink to fit the room the buttons leave.
+2. **Status bar:** Time (with the best time for the level under it) and Errors (with the flawless streak for the level under it). Time and Errors hide when their settings are off, and the bar hides when both are off. The time sits in a fixed-width slot for mm:ss, which widens once for hh:mm:ss, so nothing shifts as it ticks.
 3. **Grid:** a 9×9 grid with thicker 3×3 box lines and corner brackets. It takes whatever height is left and stays square.
 4. **Tools:** Hint, Undo, and Notes. Hint hides when hints are off. On a solved grid, a "Solved · View results" button takes their place.
 5. **Keypad:** the grid's nine letters in Sol order, then the eraser.
