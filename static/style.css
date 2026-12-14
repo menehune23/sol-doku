@@ -57,7 +57,7 @@
   --held-mix: 35%;
   --held-solid: color-mix(in srgb, var(--accent) var(--press-keep), black);
   --grid-line: var(--unmatched);
-  --open-line: color-mix(in srgb, var(--neutral-hi) 85%, var(--surface));
+  --open-line: color-mix(in srgb, var(--neutral-hi) 72%, var(--surface));
   --grid-major: rgba(var(--accent-rgb), 0.6);
   --negative: #FF5C4D;
   --negative-rgb: 255, 92, 77;
