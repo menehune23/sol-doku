@@ -171,6 +171,7 @@
       el.classList.toggle("given", given);
       el.classList.toggle("wrong", settings.errors && !given && v !== 0 && v !== solution[i]);
       el.classList.toggle("hint", given && !puzzle[i]);
+      el.classList.toggle("empty", !v);
       el.classList.toggle("noted", !v && Boolean(notes[i]));
       el.classList.toggle("same", hiVal !== 0 && v === hiVal);
       el.classList.toggle("note-match", hiVal !== 0 && !v && Boolean(notes[i] & (1 << (hiVal - 1))));
