@@ -569,7 +569,7 @@
     $("#win-stats").innerHTML = [
       [["Level", levelName(S.level)]],
       [["Time", fmt(S.elapsed), record && "new record"], ["Previous best", prev ? fmt(prev) : "—"]],
-      [["Errors", S.mistakes, flawless && "flawless"], ["Hints used", S.hints], streak && ["Flawless streak", streak, newBestStreak && "new best streak"], bestStreak && ["Best streak", bestStreak]],
+      [["Errors", S.mistakes], ["Hints used", S.hints], streak && ["Flawless streak", streak, newBestStreak && "new best streak"], bestStreak && ["Best streak", bestStreak]],
     ]
       .map((group) => group.filter(Boolean).map(row).join(""))
       .join('<div class="stat-div" role="separator"></div>');
