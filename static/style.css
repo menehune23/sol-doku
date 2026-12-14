@@ -153,7 +153,7 @@ button:focus-visible, .cell:focus-visible { outline: 0.125rem solid var(--accent
 /* The title never wraps: it takes the room the buttons leave and shrinks to fit it. */
 .brand { flex: 1 1 auto; min-width: 0; container-type: inline-size; }
 .brand .kicker, .brand h1 { white-space: nowrap; }
-.brand .kicker { font-size: min(0.6875rem, 8.8cqi); }
+@media (max-width: 359px) { .brand .kicker-label { display: none; } }
 .brand h1 { font-size: min(1.875rem, 18cqi); }
 .top-actions { display: flex; gap: 0.5rem; }
 .top-actions .icon-btn { width: 2.75rem; height: 2.75rem; }
@@ -820,14 +820,14 @@ dialog.sheet.closing::backdrop { opacity: 0; }
   0%, 100% { filter: drop-shadow(0 0 0.125rem rgba(var(--accent-rgb), 0.7)); opacity: 0.85; transform: scale(1); }
   50% { filter: drop-shadow(0 0 0.25rem rgba(var(--accent-rgb), 1)) drop-shadow(0 0 0.625rem rgba(var(--accent-rgb), 0.8)); opacity: 1; transform: scale(1.12); }
 }
-.stat.starred dt { color: var(--accent); }
-.stat.starred dt, .stat.starred dd { animation: text-pulse 2.4s ease-in-out infinite; }
+.stat.starred dt, .stat.pulsed dt { color: var(--accent); }
+.stat.starred dt, .stat.starred dd, .stat.pulsed dt, .stat.pulsed dd { animation: text-pulse 2.4s ease-in-out infinite; }
 @keyframes text-pulse {
   0%, 100% { text-shadow: 0 0 0.125rem rgba(var(--accent-rgb), 0.4); opacity: 0.85; }
   50% { text-shadow: 0 0 0.25rem rgba(var(--accent-rgb), 0.9), 0 0 0.625rem rgba(var(--accent-rgb), 0.6); opacity: 1; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .star, .stat.starred dt, .stat.starred dd { animation: none; }
+  .star, .stat.starred dt, .stat.starred dd, .stat.pulsed dt, .stat.pulsed dd { animation: none; }
 }
 
 .overlay {

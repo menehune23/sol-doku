@@ -565,11 +565,11 @@
     const streak = flawless && S.streak;
     const bestStreak = bestStreaks()[S.level] || 0;
     const newBestStreak = streak && S.prevBestStreak != null && streak > S.prevBestStreak;
-    const row = ([k, v, hl]) => `<div class="stat${hl ? " starred" : ""}"><dt>${k}</dt><dd class="${hl ? "record" : ""}"><span>${v}</span>${hl ? starSVG(hl) : ""}</dd></div>`;
+    const row = ([k, v, hl, pulse]) => `<div class="stat${hl ? " starred" : pulse ? " pulsed" : ""}"><dt>${k}</dt><dd class="${hl || pulse ? "record" : ""}"><span>${v}</span>${hl ? starSVG(hl) : ""}</dd></div>`;
     $("#win-stats").innerHTML = [
       [["Level", levelName(S.level)]],
       [["Time", fmt(S.elapsed), record && "new record"], ["Previous best", prev ? fmt(prev) : "—"]],
-      [["Hints used", S.hints], ["Errors", S.mistakes], streak && ["Flawless streak", streak, newBestStreak && "new best streak"], ["Best flawless streak", bestStreak]],
+      [["Hints used", S.hints], ["Errors", S.mistakes, null, !S.mistakes], streak && ["Flawless streak", streak, newBestStreak && "new best streak"], ["Best flawless streak", bestStreak]],
     ]
       .map((group) => group.filter(Boolean).map(row).join(""))
       .join('<div class="stat-div" role="separator"></div>');
