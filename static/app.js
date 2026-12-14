@@ -487,9 +487,8 @@
 
   // Pausing freezes the solved glow and its pulse where they are; continuing picks them up from there.
   function holdGlow() {
-    const peak = boardEl.nextElementSibling?.classList.contains("peak") ? boardEl.nextElementSibling : null;
-    const targets = new Set([peak, $("#solved-btn"), ...glowFades.map((a) => a.effect.target)]);
-    document.getAnimations().filter((a) => a.effect && targets.has(a.effect.target)).forEach((a) => {
+    const peak = boardEl.nextElementSibling?.classList.contains("peak") ? boardEl.nextElementSibling : null, btn = $("#solved-btn");
+    document.getAnimations().filter((a) => a.effect && (a.effect.target === peak || a.effect.target === btn)).forEach((a) => {
       if (paused && a.playState === "running") a.pause();
       else if (!paused && a.playState === "paused") a.play();
     });
@@ -512,8 +511,6 @@
     } else if (!S.done && peak) {
       peak.remove();
       btnFlicker?.cancel();
-      glowFades.forEach((a) => a.cancel());
-      glowFades = [];
     }
   }
 
@@ -526,46 +523,15 @@
 
   // A slow pulse between the normal board, where added and starting letters differ, and the uniform bright peak.
   let btnFlicker = null;
-  // Added letters glow at rest and starting letters don't. That glow would show through the peak copy's own, so it fades out
-  // as the peak copy nears full, leaving every letter the same at the peak.
-  let glowFades = [];
-  const restGlow = (peakLevel) => 1 - peakLevel ** 8;
-  const fadeRestGlow = (frames, o, start) => {
-    for (const v of boardEl.querySelectorAll(".cell:not(.given) .v")) {
-      const a = v.animate(frames, o);
-      a.startTime = start;
-      glowFades.push(a);
-    }
-  };
-  // CSS ease-in-out as a function of time.
-  const easeInOut = (t) => {
-    let lo = 0, hi = 1;
-    for (let i = 0; i < 24; i++) {
-      const s = (lo + hi) / 2;
-      if (3 * s * (1 - s) ** 2 * 0.42 + 3 * s * s * (1 - s) * 0.58 + s ** 3 < t) lo = s;
-      else hi = s;
-    }
-    return lo * lo * (3 - 2 * lo);
-  };
   function flicker(peak, at = performance.now()) {
     btnFlicker?.cancel();
     peak.getAnimations().forEach((a) => a.cancel());
-    glowFades.forEach((a) => a.cancel());
-    glowFades = [];
     const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (still) {
-      fadeRestGlow([{ opacity: 0 }, { opacity: 0 }], { duration: 1, fill: "forwards" }, performance.now());
-      return 1;
-    }
+    if (still) return 1;
     const frames = (low) => [1, low, 1].map((opacity) => ({ opacity, easing: "ease-in-out" }));
     const o = { duration: 4000, iterations: Infinity, fill: "backwards" };
     const loop = (anim) => { anim.startTime = at; return anim; };
     loop(peak.animate(frames(0), o));
-    const steps = 48;
-    fadeRestGlow(Array.from({ length: steps + 1 }, (_, i) => {
-      const t = i / steps;
-      return { opacity: restGlow(t < 0.5 ? 1 - easeInOut(2 * t) : easeInOut(2 * t - 1)) };
-    }), o, at);
     btnFlicker = loop($("#solved-btn").animate(frames(0.4), { ...o, pseudoElement: "::after" }));
     return 1;
   }
@@ -583,7 +549,6 @@
     const frames = levels.map((l, i) => ({ opacity: l * top, offset: times[i] * 1000 / ms }));
     const o = { duration: ms, fill: "backwards" };
     peak.animate(frames, o).startTime = start;
-    fadeRestGlow(frames.map((f) => ({ ...f, opacity: restGlow(f.opacity) })), o, start);
     $("#solved-btn").animate(frames, { ...o, pseudoElement: "::after" }).startTime = start;
   }
 
