@@ -197,7 +197,7 @@ button:focus-visible, .cell:focus-visible { outline: 0.125rem solid var(--accent
   .status .label { letter-spacing: 0.12em; }
   .status .sub { letter-spacing: 0; }
 }
-.status > div:not([hidden]) ~ div { border-left: 1px dashed var(--border); padding-left: 0.625rem; margin-left: 0.625rem; }
+.status > div:not([hidden]) ~ div { border-left: 1px dashed var(--rivet); padding-left: 0.625rem; margin-left: 0.625rem; }
 .label { color: var(--neutral-2); font-size: 0.6875rem; }
 
 .readout { font-family: var(--mono); font-size: 0.9375rem; letter-spacing: 0.04em; font-variant-numeric: tabular-nums; }
