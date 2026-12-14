@@ -338,6 +338,7 @@
   function cellSounds(i) {
     if (!S) return [];
     const v = S.values[i];
+    if (!S.done && v && !fixed(i) && brush === v && !notesMode) return ["eraseVal"];
     if (v && brush) return ["off"];
     if (S.done) return v ? ["keyOn"] : [];
     const own = v && !fixed(i);
@@ -351,7 +352,8 @@
   function tapCell(i) {
     if (!S) return;
     const v = S.values[i];
-    // While a key is selected, cells holding a letter ignore taps.
+    // While a key is selected, cells holding a letter ignore taps, except that tapping your own letter with its key erases it.
+    if (!S.done && v && !fixed(i) && brush === v && !notesMode) { clearCell(i); return; }
     if (v && brush) { sfx("off"); return; }
     // A solved grid only lets a tap pick up a cell's letter.
     if (S.done) {
