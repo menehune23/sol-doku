@@ -208,7 +208,7 @@
     mEl.classList.toggle("bad", S.mistakes > 0);
     const best = store.get(BEST_KEY, {})[S.level];
     $("#stat-best").textContent = "Best " + (best ? fmt(best) : "—");
-    $("#stat-streak").textContent = `Flawless ${store.get(STREAK_KEY, {})[S.level] || 0} (best ${bestStreaks()[S.level] || 0})`;
+    $("#stat-streak").textContent = `Flawless ${store.get(STREAK_KEY, {})[S.level] || 0} / best ${bestStreaks()[S.level] || 0}`;
     $("#time-block").hidden = !settings.timer;
     $("#err-block").hidden = !settings.errors;
     $(".status").hidden = !settings.timer && !settings.errors;
@@ -939,7 +939,7 @@
       ([id, name, pips, desc]) => `<button type="button" class="level-option" role="radio" data-level="${id}" aria-checked="${id === pendingLevel}">
         <span class="pips">${[1, 2, 3, 4].map((n) => `<i class="${n <= pips ? "on" : ""}"></i>`).join("")}</span>
         <span><strong>${name}</strong><small>${desc}</small></span>
-        <dl class="best"><dt>Best time</dt><dd>${best[id] ? fmt(best[id]) : "—"}</dd><dt>Flawless streak</dt><dd>${streaks[id] || 0} (best ${bests[id] || 0})</dd></dl>
+        <dl class="best"><dt>Best time</dt><dd>${best[id] ? fmt(best[id]) : "—"}</dd><dt>Flawless streak</dt><dd>${streaks[id] || 0} / best ${bests[id] || 0}</dd></dl>
       </button>`
     ).join("");
     $("#levels").querySelectorAll(".level-option").forEach((b) =>
