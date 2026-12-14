@@ -17,6 +17,13 @@
   };
   const BEST_KEY = "sudoku.best";
   const STREAK_KEY = "sudoku.streak";
+  const STREAK_BEST_KEY = "sudoku.streakBest";
+  // The best streak is never below the current one, which also seeds it for streaks from before it was kept.
+  const bestStreaks = () => {
+    const sb = store.get(STREAK_BEST_KEY, {}), st = store.get(STREAK_KEY, {});
+    for (const [k, n] of Object.entries(st)) if (n > (sb[k] || 0)) sb[k] = n;
+    return sb;
+  };
   const breakStreak = () => {
     const st = store.get(STREAK_KEY, {});
     if (st[S.level]) { st[S.level] = 0; store.set(STREAK_KEY, st); }
@@ -556,11 +563,13 @@
     const record = !S.hints && (!prev || Math.floor(S.elapsed) < prev);
     const flawless = !S.hints && !S.mistakes;
     const streak = flawless && S.streak;
+    const bestStreak = bestStreaks()[S.level] || 0;
+    const newBestStreak = streak && S.prevBestStreak != null && streak > S.prevBestStreak;
     const row = ([k, v, hl]) => `<div class="stat${hl ? " starred" : ""}"><dt>${k}</dt><dd class="${hl ? "record" : ""}"><span>${v}</span>${hl ? starSVG(hl) : ""}</dd></div>`;
     $("#win-stats").innerHTML = [
       [["Level", levelName(S.level)]],
       [["Time", fmt(S.elapsed), record && "new record"], ["Previous best", prev ? fmt(prev) : "—"]],
-      [["Errors", S.mistakes, flawless && "flawless"], ["Hints used", S.hints], streak && ["Flawless streak", streak]],
+      [["Errors", S.mistakes, flawless && "flawless"], ["Hints used", S.hints], streak && ["Flawless streak", streak], bestStreak && ["Best streak", bestStreak, newBestStreak && "new best streak"]],
     ]
       .map((group) => group.filter(Boolean).map(row).join(""))
       .join('<div class="stat-div" role="separator"></div>');
@@ -585,8 +594,11 @@
     }
     if (!S.hints && !S.mistakes) {
       const st = store.get(STREAK_KEY, {});
+      const sb = bestStreaks();
+      S.prevBestStreak = sb[S.level] || 0;
       S.streak = st[S.level] = (st[S.level] || 0) + 1;
       store.set(STREAK_KEY, st);
+      if (S.streak > S.prevBestStreak) { sb[S.level] = S.streak; store.set(STREAK_BEST_KEY, sb); }
     }
     fillResults();
     clearUi();
@@ -921,11 +933,12 @@
   function renderLevels() {
     const best = store.get(BEST_KEY, {});
     const streaks = store.get(STREAK_KEY, {});
+    const bests = bestStreaks();
     $("#levels").innerHTML = LEVELS.map(
       ([id, name, pips, desc]) => `<button type="button" class="level-option" role="radio" data-level="${id}" aria-checked="${id === pendingLevel}">
         <span class="pips">${[1, 2, 3, 4].map((n) => `<i class="${n <= pips ? "on" : ""}"></i>`).join("")}</span>
         <span><strong>${name}</strong><small>${desc}</small></span>
-        <dl class="best"><dt>Best time</dt><dd>${best[id] ? fmt(best[id]) : "—"}</dd><dt>Flawless streak</dt><dd>${streaks[id] || 0}</dd></dl>
+        <dl class="best"><dt>Best time</dt><dd>${best[id] ? fmt(best[id]) : "—"}</dd><dt>Flawless streak</dt><dd>${streaks[id] || 0}</dd><dt>Best streak</dt><dd>${bests[id] || 0}</dd></dl>
       </button>`
     ).join("");
     $("#levels").querySelectorAll(".level-option").forEach((b) =>
@@ -1233,6 +1246,26 @@
   } else {
     newGame(store.get("sudoku.level", DEFAULT_LEVEL), true);
   }
+
+  // Staging-only debug: #solve fills every open cell but one with its answer, with no errors or hints, and selects the last cell's letter.
+  const debugSolve = () => {
+    if (location.hash !== "#solve" || location.hostname.endsWith("github.io")) return;
+    history.replaceState(null, "", location.pathname + location.search);
+    if (!S || S.done || S.mistakes || S.hints) startGame(makeGame(store.get("sudoku.level", DEFAULT_LEVEL)));
+    const open = [];
+    for (let k = 0; k < 81; k++) if (S.values[k] !== S.solution[k]) open.push(k);
+    const last = open.pop();
+    for (const k of open) { S.values[k] = S.solution[k]; S.notes[k] = 0; }
+    S.history = [];
+    eraser = false;
+    notesMode = false;
+    $("#notes").setAttribute("aria-pressed", "false");
+    brush = S.solution[last];
+    save();
+    render();
+  };
+  setTimeout(debugSolve, 100);
+  window.addEventListener("hashchange", debugSolve);
 })();
 
 
