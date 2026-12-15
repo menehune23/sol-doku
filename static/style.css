@@ -478,6 +478,13 @@ button:focus-visible, .cell:focus-visible { outline: 0.125rem solid var(--accent
 .board.matching .notes span:not(.match) { opacity: 1; color: var(--unmatched-note); }
 /* In Notes mode with a key selected, only the matching note shows. */
 .board.matching.notes-shown .notes span:not(.match) .sym { visibility: hidden; }
+/* In a cell showing its matching note, a dot holds the place of each other note, so they still show they're there. */
+.board.matching.notes-shown .note-match .notes span.on:not(.match)::after {
+  content: ""; grid-area: 1 / 1;
+  width: 26%; aspect-ratio: 1; border-radius: 50%;
+  background: currentColor;
+}
+.notes span > * { grid-area: 1 / 1; }
 
 .tools { position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 0.5rem; }
 .tool[hidden] { display: none; }
