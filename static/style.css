@@ -374,6 +374,8 @@ button:focus-visible, .cell:focus-visible { outline: 0.125rem solid var(--accent
 }
 /* A corner lights up when the cell's notes hold the selected letter. Matching notes and their triangles are pure white, like matched starting letters. */
 .board.matching .cell.noted.note-match::after { border-top-color: var(--hi); }
+/* In Notes mode, cells whose notes hold the selected letter also get a light fill. */
+.board.notes-shown .cell.note-match { background: color-mix(in srgb, var(--hi) 6%, transparent); }
 /* A hinted cell's border glows in fast, holds until 0.6s, then eases out over 0.8s. */
 .cell.flash::before { content: ""; position: absolute; z-index: 4; pointer-events: none; animation: hint-glow 1.4s linear forwards; }
 @keyframes hint-glow {
