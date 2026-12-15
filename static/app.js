@@ -233,7 +233,8 @@
     }
     $("#hint").hidden = !settings.hints;
     $("#hint").disabled = S.done || S.hints >= MAX_HINTS;
-    $("#hint span").textContent = `Hint ${S.hints} of ${MAX_HINTS}`;
+    $("#hint").setAttribute("aria-label", `Hint, ${MAX_HINTS - Math.min(S.hints, MAX_HINTS)} of ${MAX_HINTS} left`);
+    document.querySelectorAll("#hint .hint-dots b").forEach((d, k) => d.classList.toggle("used", k < S.hints));
     padEl.classList.toggle("notes-on", notesMode);
     // The eraser is off while there's nothing it could clear in this mode.
     const erasable = canErase();
