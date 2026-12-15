@@ -288,17 +288,17 @@
     if (!S || (!eraser && !canErase())) return;
     eraser = !eraser;
     brush = 0;
-    sfx(eraser ? "keyOn" : "keyOff");
+    sfx(eraser ? "on" : "off");
     save();
     render();
   }
 
   function drop() {
     if (!brush && !eraser) return;
+    // Same sound as turning the key or the eraser off by hand.
+    sfx(eraser ? "off" : "keyOff");
     brush = 0;
     eraser = false;
-    // Same sound as turning the key off by hand.
-    sfx("keyOff");
     save();
     render();
   }
@@ -1153,7 +1153,7 @@
     const el = t.closest("button, label.toggle");
     if (!el) return [];
     if (el.disabled) return [];
-    if (el.id === "erase") return S ? [eraser ? "keyOff" : "keyOn"] : [];
+    if (el.id === "erase") return S ? [eraser ? "off" : "on"] : [];
     if (el.matches(".key")) return S ? [brush === keys.indexOf(el) + 1 ? "keyOff" : "keyOn"] : [];
     if (el.id === "notes") return [notesMode ? "off" : "on"];
     if (el.matches(".cell")) return cellSounds(+el.dataset.i);
