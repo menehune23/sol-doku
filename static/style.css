@@ -312,7 +312,7 @@ button:focus-visible, .cell:focus-visible { outline: 0.125rem solid var(--accent
 .frame i:last-child { --in: 0.3125rem, -0.3125rem; bottom: -0.4375rem; left: -0.4375rem; border-right: 0; border-top: 0; }
 /* Brackets show only while Paused or READY, in the title's color, drifting in to touch the grid and back out. */
 .paused .frame, .unpausing .frame { z-index: 22; }
-.paused .frame i { opacity: 1; animation: frame-breathe 1.8s ease-in-out infinite alternate; }
+.paused .frame i { opacity: 1; animation: frame-breathe 1.2s ease-in-out infinite alternate; }
 .unpausing .frame i { opacity: 0; transition: opacity 0.2s ease-out; }
 @keyframes frame-breathe { to { transform: translate(var(--in)); } }
 
