@@ -28,6 +28,7 @@
     const st = store.get(STREAK_KEY, {});
     if (st[S.level]) { st[S.level] = 0; store.set(STREAK_KEY, st); }
   };
+  const MAX_HINTS = 3;
   const LEVELS = [
     ["easy", "Easy", 1, "Most cells filled · gentle start"],
     ["medium", "Medium", 2, "Lots of clues · singles only"],
@@ -231,6 +232,8 @@
       }
     }
     $("#hint").hidden = !settings.hints;
+    $("#hint").disabled = S.done || S.hints >= MAX_HINTS;
+    $("#hint span").textContent = `Hint ${S.hints} of ${MAX_HINTS}`;
     padEl.classList.toggle("notes-on", notesMode);
     // The eraser is off while there's nothing it could clear in this mode.
     const erasable = canErase();
@@ -454,7 +457,7 @@
   }
 
   function hint() {
-    if (!S || S.done) return;
+    if (!S || S.done || S.hints >= MAX_HINTS) return;
     const open = [];
     for (let k = 0; k < 81; k++) if (S.values[k] !== S.solution[k]) open.push(k);
     if (!open.length) return;
@@ -475,7 +478,6 @@
     S.notes[i] = 0;
     clearPeerNotes(i, S.solution[i]);
     S.hints++;
-    breakStreak();
     sfx("hint");
     if (!S.hinted.includes(i)) S.hinted.push(i);
     brush = S.solution[i];
@@ -599,7 +601,7 @@
       store.set(STREAK_KEY, st);
       if (S.streak > S.prevBestStreak) { sb[S.level] = S.streak; store.set(STREAK_BEST_KEY, sb); }
     } else {
-      // Errors end the streak only once the grid is solved with them, so Reset grid can still save it.
+      // Errors and hints end the streak only once the grid is solved with them, so Reset grid can still save it.
       breakStreak();
     }
     fillResults();
