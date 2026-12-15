@@ -511,7 +511,7 @@ button:focus-visible, .cell:focus-visible { outline: 0.125rem solid var(--accent
 .tool, .key { touch-action: pinch-zoom; }
 .tool {
   position: relative;
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.25rem;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.375rem;
   /* The icon, or Hint's dots, and the label sit centered. */
   padding: 0.6875rem 0.25rem;
   border: 1px solid var(--border);
@@ -519,8 +519,8 @@ button:focus-visible, .cell:focus-visible { outline: 0.125rem solid var(--accent
   background: var(--fill);
   color: var(--text);
 }
-.tool span { text-box: trim-both cap alphabetic; font-size: 0.6875rem; letter-spacing: 0.14em; color: var(--neutral-hi); }
-.tool svg, .hint-dots { --icon: 0.875rem; }
+.tool span { text-box: trim-both cap alphabetic; font-size: 0.8125rem; letter-spacing: 0.14em; color: var(--neutral-hi); }
+.tool svg, .hint-dots, #erase { --icon: 1.25rem; }
 .tool svg { color: var(--neutral-hi); }
 .tool[aria-pressed="true"] svg { color: var(--accent); }
 /* On, a tool matches the notes-mode key fill: stripes over the tint. Pressed, a tool that isn't on takes the tint and border without the stripes, since it has none at rest. */
@@ -534,8 +534,8 @@ button:focus-visible, .cell:focus-visible { outline: 0.125rem solid var(--accent
 .tool.held svg { color: var(--neutral-dim); }
 .tool:disabled { opacity: 0.27; cursor: default; }
 /* The dots fill the icon's slot, so the Hint label lines up with the others. */
-.hint-dots { display: flex; align-items: center; justify-content: center; gap: 0.3125rem; height: var(--icon); margin-top: calc(var(--icon) * -2 / 24); }
-.hint-dots b { width: 0.3125rem; height: 0.3125rem; border-radius: 50%; background: var(--accent); }
+.hint-dots { display: flex; align-items: center; justify-content: center; gap: 0.4375rem; height: var(--icon); margin-top: calc(var(--icon) * -2 / 24); }
+.hint-dots b { width: 0.375rem; height: 0.375rem; border-radius: 50%; background: var(--accent); }
 .hint-dots b.used { opacity: 0.5; }
 #solved-btn { display: none; }
 /* Solved, the tools and keys hide but keep their space, and the results button fills it, so the grid doesn't shift. */
@@ -614,6 +614,7 @@ button:focus-visible, .cell:focus-visible { outline: 0.125rem solid var(--accent
 #erase::before { display: none; }
 /* The eraser takes the tools' shape: square corners with a slight rounding, a plain border, and no chamfer. */
 #erase { clip-path: none; border-radius: 0.125rem; }
+#erase b { width: var(--icon); }
 #erase:not(.preview, .held) { --key-border: var(--border); }
 #erase:disabled { opacity: 0.28; cursor: default; }
 /* Lit: solid, at once. */
