@@ -28,6 +28,7 @@
     const st = store.get(STREAK_KEY, {});
     if (st[S.level]) { st[S.level] = 0; store.set(STREAK_KEY, st); }
   };
+  const MAX_HINTS = 3;
   const LEVELS = [
     ["easy", "Easy", 1, "Most cells filled · gentle start"],
     ["medium", "Medium", 2, "Lots of clues · singles only"],
@@ -231,6 +232,9 @@
       }
     }
     $("#hint").hidden = !settings.hints;
+    $("#hint").disabled = S.done || S.hints >= MAX_HINTS;
+    $("#hint").setAttribute("aria-label", `Hint, ${MAX_HINTS - Math.min(S.hints, MAX_HINTS)} of ${MAX_HINTS} left`);
+    document.querySelectorAll("#hint .hint-dots b").forEach((d, k) => d.classList.toggle("used", k < S.hints));
     padEl.classList.toggle("notes-on", notesMode);
     // The eraser is off while there's nothing it could clear in this mode.
     const erasable = canErase();
@@ -302,7 +306,7 @@
     delete S.pendingBase;
     if (i == null || i < 0) return;
     const d = S.values[i];
-    if (d && d !== S.solution[i]) { S.mistakes++; breakStreak(); }
+    if (d && d !== S.solution[i]) S.mistakes++;
   }
 
   // Erased letters collapse like the grid on reset, then clear; written letters open the same way in reverse.
@@ -394,7 +398,7 @@
     S.notes[i] = 0;
     clearPeerNotes(i, brush);
     sfx("write");
-    if (brush !== S.solution[i]) { S.mistakes++; breakStreak(); if (settings.errors) sfx("mistake"); }
+    if (brush !== S.solution[i]) { S.mistakes++; if (settings.errors) sfx("mistake"); }
     afterMove();
     writeIn(i);
   }
@@ -454,7 +458,7 @@
   }
 
   function hint() {
-    if (!S || S.done) return;
+    if (!S || S.done || S.hints >= MAX_HINTS) return;
     const open = [];
     for (let k = 0; k < 81; k++) if (S.values[k] !== S.solution[k]) open.push(k);
     if (!open.length) return;
@@ -475,7 +479,6 @@
     S.notes[i] = 0;
     clearPeerNotes(i, S.solution[i]);
     S.hints++;
-    breakStreak();
     sfx("hint");
     if (!S.hinted.includes(i)) S.hinted.push(i);
     brush = S.solution[i];
@@ -598,6 +601,9 @@
       S.streak = st[S.level] = (st[S.level] || 0) + 1;
       store.set(STREAK_KEY, st);
       if (S.streak > S.prevBestStreak) { sb[S.level] = S.streak; store.set(STREAK_BEST_KEY, sb); }
+    } else {
+      // Errors and hints end the streak only once the grid is solved with them, so Reset grid can still save it.
+      breakStreak();
     }
     fillResults();
     clearUi();

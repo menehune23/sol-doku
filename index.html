@@ -38,7 +38,7 @@
       [100, 500, 1500].forEach(function (t) { setTimeout(fit, t); });
     })();
   </script>
-  <link rel="stylesheet" href="style.css?v=1.1.6">
+  <link rel="stylesheet" href="style.css?v=1.1.7">
 </head>
 <body>
   <main class="app" id="app">
@@ -80,6 +80,7 @@
       <button class="tool" id="hint">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>
         <span>Hint</span>
+        <i class="hint-dots" aria-hidden="true"><b></b><b></b><b></b></i>
       </button>
       <button class="tool" id="undo">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>
@@ -103,7 +104,7 @@
         <a class="info" href="https://github.com/menehune23/sol" target="_blank" rel="noopener" aria-label="What is Sol?" title="What is Sol?"><span id="info-text">What is Sol?</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7v1"/></svg></a>
       </div>
       <button type="button" class="debug-solve" id="debug-solve" hidden>Solve</button>
-      <span class="version" id="version" aria-label="Version 1.1.6">v1.1.6</span>
+      <span class="version" id="version" aria-label="Version 1.1.7">v1.1.7</span>
     </footer>
     <div class="pause-scrim" aria-hidden="true"></div>
   </main>
@@ -149,8 +150,8 @@
       </div>
       <label class="toggle"><span><strong>Timer</strong><small>Show elapsed time</small></span><input type="checkbox" id="set-timer" role="switch"><i aria-hidden="true"></i></label>
       <label class="toggle"><span><strong>Errors</strong><small>Mark wrong letters in red</small></span><input type="checkbox" id="set-errors" role="switch"><i aria-hidden="true"></i></label>
+      <label class="toggle"><span><strong>Hints</strong><small>Show the Hint button, with 3 hints per grid (solving with a hint disables record-setting and resets the level's flawless streak)</small></span><input type="checkbox" id="set-hints" role="switch"><i aria-hidden="true"></i></label>
       <label class="toggle"><span><strong>Auto-clear notes</strong><small>Remove placed letters from notes</small></span><input type="checkbox" id="set-autonotes" role="switch"><i aria-hidden="true"></i></label>
-      <label class="toggle"><span><strong>Hints</strong><small>Show the Hint button (using a hint disables record-setting and resets the level's flawless streak)</small></span><input type="checkbox" id="set-hints" role="switch"><i aria-hidden="true"></i></label>
       <label class="toggle"><span><strong>Sol guide</strong><small>Show the selected letter's Solat</small></span><input type="checkbox" id="set-sol" role="switch"><i aria-hidden="true"></i></label>
     </div>
     <button class="btn ghost" id="clear-data">Clear settings / data</button>
@@ -178,9 +179,9 @@
     <div class="scan"><div class="bars"><i></i><i></i><i></i><i></i><i></i></div><span>Generating grid</span></div>
   </div>
 
-  <script src="sudoku.js?v=1.1.6"></script>
-  <script src="sol.js?v=1.1.6"></script>
-  <script src="sfx.js?v=1.1.6"></script>
-  <script src="app.js?v=1.1.6"></script>
+  <script src="sudoku.js?v=1.1.7"></script>
+  <script src="sol.js?v=1.1.7"></script>
+  <script src="sfx.js?v=1.1.7"></script>
+  <script src="app.js?v=1.1.7"></script>
 </body>
 </html>

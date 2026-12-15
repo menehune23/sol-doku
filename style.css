@@ -305,10 +305,16 @@ button:focus-visible, .cell:focus-visible { outline: 0.125rem solid var(--accent
 .frame i {
   position: absolute;
   width: 1.125rem; height: 1.125rem;
-  border: 0.125rem solid var(--neutral-dim);
+  border: 0.125rem solid var(--neutral-hi);
+  opacity: 0;
 }
-.frame i:first-child { top: -0.4375rem; right: -0.4375rem; border-left: 0; border-bottom: 0; }
-.frame i:last-child { bottom: -0.4375rem; left: -0.4375rem; border-right: 0; border-top: 0; }
+.frame i:first-child { --in: -0.3125rem, 0.3125rem; top: -0.4375rem; right: -0.4375rem; border-left: 0; border-bottom: 0; }
+.frame i:last-child { --in: 0.3125rem, -0.3125rem; bottom: -0.4375rem; left: -0.4375rem; border-right: 0; border-top: 0; }
+/* Brackets show only while Paused or READY, in the title's color, drifting in to touch the grid and back out. */
+.paused .frame, .unpausing .frame { z-index: 22; }
+.paused .frame i { opacity: 1; animation: frame-breathe 1.2s ease-in-out infinite alternate; }
+.unpausing .frame i { opacity: 0; transition: opacity 0.2s ease-out; }
+@keyframes frame-breathe { to { transform: translate(var(--in)); } }
 
 /* Paused after leaving the app, or READY before the first grid: the scrim dims everything but the grid, which sits above it, blurred and dimmed less; the label sits above both, and any press continues. */
 .pause-label, .pause-scrim { display: none; }
@@ -477,14 +483,16 @@ button:focus-visible, .cell:focus-visible { outline: 0.125rem solid var(--accent
 .tool {
   position: relative;
   display: flex; flex-direction: column; align-items: center; gap: 0.25rem;
-  padding: 0.5rem 0.25rem;
+  /* The icon and label sit centered, and the Hint dots fit in the bottom padding. */
+  --pad-y: 0.6875rem;
+  padding: var(--pad-y) 0.25rem;
   border: 1px solid var(--border);
   border-radius: 0.125rem;
   background: var(--fill);
   color: var(--text);
 }
 .tool span { text-box: trim-both cap alphabetic; font-size: 0.6875rem; letter-spacing: 0.14em; color: var(--neutral-hi); }
-.tool svg { color: var(--neutral-hi); }
+.tool svg { --icon: 0.875rem; color: var(--neutral-hi); }
 .tool[aria-pressed="true"] svg { color: var(--accent); }
 /* On, a tool matches the notes-mode key fill: stripes over the tint. Pressed, a tool that isn't on takes the tint and border without the stripes, since it has none at rest. */
 .tool[aria-pressed="true"], .tool.pressing:not(:disabled, .held), .tool.held { background-color: var(--fill-2); background-image: var(--tint); border-color: var(--border-on); }
@@ -496,14 +504,19 @@ button:focus-visible, .cell:focus-visible { outline: 0.125rem solid var(--accent
 .tool.held span { color: var(--neutral-dim-text); }
 .tool.held svg { color: var(--neutral-dim); }
 .tool:disabled { opacity: 0.27; cursor: default; }
+/* The dots sit centered in the bottom padding, so Hint stays the height of the other tools. */
+.hint-dots { position: absolute; left: 0; right: 0; bottom: calc((var(--pad-y) - 0.25rem) / 2); display: flex; justify-content: center; gap: 0.3125rem; }
+.hint-dots b { width: 0.25rem; height: 0.25rem; border-radius: 50%; background: var(--accent); }
+.hint-dots b.used { opacity: 0.5; }
 #solved-btn { display: none; }
 .solved .tools > .tool:not(#solved-btn) { visibility: hidden; }
-.solved #solved-btn { position: absolute; inset: 0; display: flex; flex-direction: row; justify-content: center; gap: 0.625rem; border-color: var(--accent); background: rgba(var(--accent-rgb), 0.16); }
+.solved #solved-btn { position: absolute; inset: 0; display: flex; flex-direction: row; padding: 0.5rem 0.25rem; justify-content: center; gap: 0.625rem; border-color: var(--accent); background: rgba(var(--accent-rgb), 0.16); }
 .solved #solved-btn { border-color: rgba(var(--accent-rgb), 0.55); }
 .solved #solved-btn::after { content: ""; position: absolute; inset: -1px; border: 1px solid var(--accent); border-radius: inherit; box-shadow: 0 0 0.625rem rgba(var(--accent-rgb), 0.55); pointer-events: none; }
 .solved #solved-btn svg, .solved #solved-btn span { color: var(--neutral-hi); }
 .solved #solved-btn.pressing { filter: var(--pressed); }
 .solved #solved-btn span { font-size: 0.6875rem; }
+.solved #solved-btn svg { --icon: 1.25rem; }
 /* Full solved glow; app.js builds it up over the solved sound. */
 .board.peak { --pulse: 1; pointer-events: none; }
 .solved .board { --box-line: color-mix(in srgb, var(--box-peak) calc(100% * var(--pulse)), var(--box-base)); }
@@ -702,7 +715,7 @@ dialog.sheet.closing::backdrop { opacity: 0; }
 .volume input:active:not(:disabled)::-webkit-slider-thumb { filter: var(--pressed); }
 .volume input:active:not(:disabled)::-moz-range-thumb { filter: var(--pressed); }
 
-.hues { display: grid; grid-template-columns: repeat(9, 1fr); gap: 0.375rem; margin-bottom: 1.25rem; }
+.hues { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 0.375rem; margin-bottom: 1.25rem; }
 .hue {
   aspect-ratio: 1;
   border: 0.125rem solid transparent;
