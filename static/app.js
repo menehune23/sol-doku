@@ -302,7 +302,7 @@
     delete S.pendingBase;
     if (i == null || i < 0) return;
     const d = S.values[i];
-    if (d && d !== S.solution[i]) { S.mistakes++; breakStreak(); }
+    if (d && d !== S.solution[i]) S.mistakes++;
   }
 
   // Erased letters collapse like the grid on reset, then clear; written letters open the same way in reverse.
@@ -394,7 +394,7 @@
     S.notes[i] = 0;
     clearPeerNotes(i, brush);
     sfx("write");
-    if (brush !== S.solution[i]) { S.mistakes++; breakStreak(); if (settings.errors) sfx("mistake"); }
+    if (brush !== S.solution[i]) { S.mistakes++; if (settings.errors) sfx("mistake"); }
     afterMove();
     writeIn(i);
   }
@@ -598,6 +598,9 @@
       S.streak = st[S.level] = (st[S.level] || 0) + 1;
       store.set(STREAK_KEY, st);
       if (S.streak > S.prevBestStreak) { sb[S.level] = S.streak; store.set(STREAK_BEST_KEY, sb); }
+    } else {
+      // Errors end the streak only once the grid is solved with them, so Reset grid can still save it.
+      breakStreak();
     }
     fillResults();
     clearUi();
