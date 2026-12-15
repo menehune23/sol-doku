@@ -484,7 +484,8 @@ button:focus-visible, .cell:focus-visible { outline: 0.125rem solid var(--accent
   position: relative;
   display: flex; flex-direction: column; align-items: center; gap: 0.25rem;
   /* The icon and label sit centered, and the Hint dots fit in the bottom padding. */
-  padding: 0.6875rem 0.25rem;
+  --pad-y: 0.6875rem;
+  padding: var(--pad-y) 0.25rem;
   border: 1px solid var(--border);
   border-radius: 0.125rem;
   background: var(--fill);
@@ -503,8 +504,8 @@ button:focus-visible, .cell:focus-visible { outline: 0.125rem solid var(--accent
 .tool.held span { color: var(--neutral-dim-text); }
 .tool.held svg { color: var(--neutral-dim); }
 .tool:disabled { opacity: 0.27; cursor: default; }
-/* The dots sit in the bottom padding, so Hint stays the height of the other tools. */
-.hint-dots { position: absolute; left: 0; right: 0; bottom: 0.125rem; display: flex; justify-content: center; gap: 0.3125rem; }
+/* The dots sit centered in the bottom padding, so Hint stays the height of the other tools. */
+.hint-dots { position: absolute; left: 0; right: 0; bottom: calc((var(--pad-y) - 0.25rem) / 2); display: flex; justify-content: center; gap: 0.3125rem; }
 .hint-dots b { width: 0.25rem; height: 0.25rem; border-radius: 50%; background: var(--accent); }
 .hint-dots b.used { opacity: 0.5; }
 #solved-btn { display: none; }
