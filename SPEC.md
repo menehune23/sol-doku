@@ -77,7 +77,7 @@ The selected key acts as a brush. Only one brush is active at a time: one of the
 - A hint fills one cell with its correct letter and selects that letter.
 - Wrong letters get corrected first. Otherwise, the hint picks a cell that can be solved next by logic from the correct letters, or the most constrained open cell if none can.
 - If the selected letter fits one of those cells, the hint uses it.
-- Each grid allows 3 hints. Three dots under the Hint label show them, and each used hint dims one. Once all 3 are used, the button is disabled. Reset grid gives them back.
+- Each grid allows 3 hints. Three dots in place of the Hint icon show them, and each used hint dims one. Once all 3 are used, the button is disabled. Reset grid gives them back.
 - A hint can't be used to set a best time, and solving with one ends the flawless streak for that level.
 
 ### Errors
