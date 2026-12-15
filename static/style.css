@@ -550,6 +550,15 @@ button:focus-visible, .cell:focus-visible { outline: 0.125rem solid var(--accent
 .solved #solved-btn b { font-family: var(--font); font-size: 1.5rem; font-weight: 700; letter-spacing: 0.1em; }
 .solved #solved-btn small { color: var(--neutral-2); }
 .solved #solved-btn.pressing { filter: var(--pressed); }
+/* The overlay's brackets drift with the grid's pulse (app.js), touching the controls at its dimmest. Paused, they hide so they can't clash with the Paused brackets. */
+#solved-btn i {
+  position: absolute;
+  width: 1.125rem; height: 1.125rem;
+  border: 0.125rem solid var(--neutral-hi);
+}
+#solved-btn i:first-child { top: -0.4375rem; right: -0.4375rem; border-left: 0; border-bottom: 0; }
+#solved-btn i:nth-child(2) { bottom: -0.4375rem; left: -0.4375rem; border-right: 0; border-top: 0; }
+.paused #solved-btn i { opacity: 0; }
 /* Full solved glow; app.js builds it up over the solved sound. */
 .board.peak { --pulse: 1; pointer-events: none; }
 .solved .board { --box-line: color-mix(in srgb, var(--box-peak) calc(100% * var(--pulse)), var(--box-base)); }

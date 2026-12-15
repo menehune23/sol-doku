@@ -494,8 +494,8 @@
 
   // Pausing freezes the solved glow and its pulse where they are; continuing picks them up from there.
   function holdGlow() {
-    const peak = boardEl.nextElementSibling?.classList.contains("peak") ? boardEl.nextElementSibling : null;
-    document.getAnimations().filter((a) => a.effect && a.effect.target === peak).forEach((a) => {
+    const peak = boardEl.nextElementSibling?.classList.contains("peak") ? boardEl.nextElementSibling : null, marks = [...document.querySelectorAll("#solved-btn i")];
+    document.getAnimations().filter((a) => a.effect && (a.effect.target === peak || marks.includes(a.effect.target))).forEach((a) => {
       if (paused && a.playState === "running") a.pause();
       else if (!paused && a.playState === "paused") a.play();
     });
@@ -517,6 +517,7 @@
       holdGlow();
     } else if (!S.done && peak) {
       peak.remove();
+      document.querySelectorAll("#solved-btn i").forEach((m) => m.getAnimations().forEach((a) => a.cancel()));
     }
   }
 
@@ -529,13 +530,19 @@
 
   // A slow pulse between the normal board, where added and starting letters differ, and the uniform bright peak.
   function flicker(peak, at = performance.now()) {
-    peak.getAnimations().forEach((a) => a.cancel());
+    const marks = [...document.querySelectorAll("#solved-btn i")];
+    [peak, ...marks].forEach((el) => el.getAnimations().forEach((a) => a.cancel()));
     const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (still) return 1;
     const frames = (low) => [1, low, 1].map((opacity) => ({ opacity, easing: "ease-in-out" }));
     const o = { duration: 4000, iterations: Infinity, fill: "backwards" };
     const loop = (anim) => { anim.startTime = at; return anim; };
     loop(peak.animate(frames(0), o));
+    // The overlay's brackets are fully out at the pulse's peak and touch the controls at its low.
+    marks.forEach((m, k) => {
+      const inward = k ? "translate(0.3125rem, -0.3125rem)" : "translate(-0.3125rem, 0.3125rem)";
+      loop(m.animate(["none", inward, "none"].map((transform) => ({ transform, easing: "ease-in-out" })), o));
+    });
     return 1;
   }
 
