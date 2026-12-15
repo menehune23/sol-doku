@@ -78,7 +78,7 @@
   };
   const DEFAULT_LEVEL = "easy";
   let pendingLevel = DEFAULT_LEVEL;
-  const settings = { timer: true, errors: true, hints: true, sol: true, autoNotes: false, sound: true, volume: 100, volumeTuned: 100 };
+  const settings = { timer: true, errors: true, sol: true, autoNotes: false, sound: true, volume: 100, volumeTuned: 100 };
   const SOLAT = {
     h: "[h]ot", a: "[a]pple", e: "p[e]t", i: "s[i]t", ah: "h[o]t", u: "h[u]t", uu: "p[u]t",
     w: "[w]et", o: "n[o]", oo: "f[oo]d", y: "[y]es", ee: "m[ee]t", ey: "n[a]me", ahy: "l[i]ke", yoo: "h[u]ge",
@@ -151,10 +151,15 @@
   eraseKey.type = "button";
   eraseKey.id = "erase";
   // An eraser, cropped to the icon so it matches the letters' width.
-  eraseKey.innerHTML = `<b><svg viewBox="0.65 2.15 22.7 22.7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"><path d="M8 21L3 16L13 6L20 13L12 21Z"/><path d="M7 12L14 19M12 21H21"/></svg></b>`;
+  eraseKey.innerHTML = `<b><svg viewBox="0.65 2.15 22.7 22.7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"><path d="M8 21L3 16L13 6L20 13L12 21Z"/><path d="M7 12L14 19M12 21H21"/></svg></b><span>Delete</span>`;
   eraseKey.setAttribute("aria-label", "Delete");
   eraseKey.addEventListener("click", toggleEraser);
   padEl.appendChild(eraseKey);
+  // Key symbols draw at the grid's symbol size. Computed width ignores the board's blip transforms.
+  new ResizeObserver(() => {
+    const v = boardEl.querySelector(".cell .v");
+    if (v) document.documentElement.style.setProperty("--sym", getComputedStyle(v).width);
+  }).observe(boardEl);
 
   let paintedSym = null;
   function paintSymbols() {
@@ -220,8 +225,9 @@
     $("#stat-sol-ex").innerHTML = solKey ? "<i>as in</i> " + SOLAT[solKey].replace(/\[([^\]]+)\]/g, "<b>$1</b>") : "";
     $("#undo").disabled = !S.history.length || S.done;
     $("#app").classList.toggle("solved", S.done);
+    $(".control-keys").inert = S.done;
     boardEl.classList.toggle("notes-shown", notesMode);
-    boardEl.classList.toggle("matching", hiVal !== 0 && !S.done);
+    boardEl.classList.toggle("matching", hiVal !== 0);
     syncPeak();
     if (S.done) {
       const copies = boardEl.nextElementSibling.children;
@@ -231,7 +237,6 @@
         copies[i].classList.remove("flash");
       }
     }
-    $("#hint").hidden = !settings.hints;
     $("#hint").disabled = S.done || S.hints >= MAX_HINTS;
     $("#hint").setAttribute("aria-label", `Hint, ${MAX_HINTS - Math.min(S.hints, MAX_HINTS)} of ${MAX_HINTS} left`);
     document.querySelectorAll("#hint .hint-dots b").forEach((d, k) => d.classList.toggle("used", k < S.hints));
@@ -284,17 +289,17 @@
     if (!S || (!eraser && !canErase())) return;
     eraser = !eraser;
     brush = 0;
-    sfx(eraser ? "keyOn" : "keyOff");
+    sfx(eraser ? "on" : "off");
     save();
     render();
   }
 
   function drop() {
     if (!brush && !eraser) return;
+    // Same sound as turning the key or the eraser off by hand.
+    sfx(eraser ? "off" : "keyOff");
     brush = 0;
     eraser = false;
-    // Same sound as turning the key off by hand.
-    sfx("keyOff");
     save();
     render();
   }
@@ -351,8 +356,8 @@
     if (!S) return [];
     const v = S.values[i];
     if (!S.done && v && !fixed(i) && brush === v && !notesMode) return ["eraseVal"];
+    if (S.done) return v ? [brush === v ? "keyOff" : "keyOn"] : [];
     if (v && brush) return ["off"];
-    if (S.done) return v ? ["keyOn"] : [];
     const own = v && !fixed(i);
     if (eraser) return [own ? "eraseVal" : !v && S.notes[i] && notesMode ? "noteDelete" : "off"];
     if (v) return ["keyOn"];
@@ -366,12 +371,12 @@
     const v = S.values[i];
     // While a key is selected, cells holding a letter ignore taps, except that tapping your own letter with its key erases it.
     if (!S.done && v && !fixed(i) && brush === v && !notesMode) { clearCell(i); return; }
-    if (v && brush) { sfx("off"); return; }
-    // A solved grid only lets a tap pick up a cell's letter.
+    // On a solved grid, with no keypad, tapping a letter highlights its matches; tapping one of them again clears that.
     if (S.done) {
-      if (v) { eraser = false; brush = v; sfx("keyOn"); save(); render(); }
+      if (v) { eraser = false; brush = brush === v ? 0 : v; sfx(brush ? "keyOn" : "keyOff"); save(); render(); }
       return;
     }
+    if (v && brush) { sfx("off"); return; }
     const own = v && !fixed(i);
     if (eraser) {
       if (own || (!v && S.notes[i] && notesMode)) clearCell(i);
@@ -490,8 +495,8 @@
 
   // Pausing freezes the solved glow and its pulse where they are; continuing picks them up from there.
   function holdGlow() {
-    const peak = boardEl.nextElementSibling?.classList.contains("peak") ? boardEl.nextElementSibling : null, btn = $("#solved-btn");
-    document.getAnimations().filter((a) => a.effect && (a.effect.target === peak || a.effect.target === btn)).forEach((a) => {
+    const peak = boardEl.nextElementSibling?.classList.contains("peak") ? boardEl.nextElementSibling : null, marks = [...document.querySelectorAll("#solved-btn i")];
+    document.getAnimations().filter((a) => a.effect && (a.effect.target === peak || marks.includes(a.effect.target))).forEach((a) => {
       if (paused && a.playState === "running") a.pause();
       else if (!paused && a.playState === "paused") a.play();
     });
@@ -513,7 +518,7 @@
       holdGlow();
     } else if (!S.done && peak) {
       peak.remove();
-      btnFlicker?.cancel();
+      document.querySelectorAll("#solved-btn i").forEach((m) => m.getAnimations().forEach((a) => a.cancel()));
     }
   }
 
@@ -525,17 +530,20 @@
   }
 
   // A slow pulse between the normal board, where added and starting letters differ, and the uniform bright peak.
-  let btnFlicker = null;
   function flicker(peak, at = performance.now()) {
-    btnFlicker?.cancel();
-    peak.getAnimations().forEach((a) => a.cancel());
+    const marks = [...document.querySelectorAll("#solved-btn i")];
+    [peak, ...marks].forEach((el) => el.getAnimations().forEach((a) => a.cancel()));
     const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (still) return 1;
     const frames = (low) => [1, low, 1].map((opacity) => ({ opacity, easing: "ease-in-out" }));
     const o = { duration: 4000, iterations: Infinity, fill: "backwards" };
     const loop = (anim) => { anim.startTime = at; return anim; };
     loop(peak.animate(frames(0), o));
-    btnFlicker = loop($("#solved-btn").animate(frames(0.4), { ...o, pseudoElement: "::after" }));
+    // The overlay's brackets are fully out at the pulse's peak and touch the controls at its low.
+    marks.forEach((m, k) => {
+      const inward = k ? "translate(0.3125rem, -0.3125rem)" : "translate(-0.3125rem, 0.3125rem)";
+      loop(m.animate(["none", inward, "none"].map((transform) => ({ transform, easing: "ease-in-out" })), o));
+    });
     return 1;
   }
 
@@ -552,7 +560,6 @@
     const frames = levels.map((l, i) => ({ opacity: l * top, offset: times[i] * 1000 / ms }));
     const o = { duration: ms, fill: "backwards" };
     peak.animate(frames, o).startTime = start;
-    $("#solved-btn").animate(frames, { ...o, pseudoElement: "::after" }).startTime = start;
   }
 
 
@@ -1025,7 +1032,6 @@
     renderHues();
     $("#set-timer").checked = settings.timer;
     $("#set-errors").checked = settings.errors;
-    $("#set-hints").checked = settings.hints;
     $("#set-sol").checked = settings.sol;
     $("#set-autonotes").checked = settings.autoNotes;
     $("#set-sound").checked = settings.sound;
@@ -1051,7 +1057,7 @@
     } catch {}
     location.reload();
   });
-  [["#set-timer", "timer"], ["#set-errors", "errors"], ["#set-hints", "hints"], ["#set-sol", "sol"], ["#set-autonotes", "autoNotes"], ["#set-sound", "sound"]].forEach(([sel, key]) =>
+  [["#set-timer", "timer"], ["#set-errors", "errors"], ["#set-sol", "sol"], ["#set-autonotes", "autoNotes"], ["#set-sound", "sound"]].forEach(([sel, key]) =>
     $(sel).addEventListener("change", (e) => {
       settings[key] = e.target.checked;
       store.set("sudoku.settings", settings);
@@ -1106,7 +1112,15 @@
 
   // Tools
   $("#undo").addEventListener("click", undo);
-  $("#hint").addEventListener("click", hint);
+  // A hint takes two taps, like Reset grid: the Hint button asks first.
+  function askHint() {
+    if (!S || S.done || S.hints >= MAX_HINTS || S.values.every((v, k) => v === S.solution[k])) return;
+    $("#hint-left").textContent = `${MAX_HINTS - S.hints} of ${MAX_HINTS}`;
+    sfx("open");
+    $("#hint-sheet").showModal();
+  }
+  $("#hint").addEventListener("click", () => { sfx("on"); askHint(); });
+  $("#do-hint").addEventListener("click", () => closeSheet($("#hint-sheet"), hint));
   // On desktop, a secondary click anywhere toggles Notes mode.
   document.addEventListener("pointerdown", (e) => {
     if (e.button === 2 && e.pointerType !== "touch" && !paused && !document.querySelector("dialog[open]") && !$("#notes").disabled) toggleNotes();
@@ -1132,7 +1146,7 @@
     if (e.key === "Escape") { drop(); return; }
     if (["Backspace", "Delete", "0"].includes(e.key)) { toggleEraser(); return; }
     if (e.key.toLowerCase() === "n") { toggleNotes(); return; }
-    if (e.key.toLowerCase() === "h") { if (settings.hints) hint(); return; }
+    if (e.key.toLowerCase() === "h") { askHint(); return; }
   });
 
   // A press plays the sound its release will make, and the release then acts in silence, so sounds are never late.
@@ -1142,12 +1156,12 @@
     const el = t.closest("button, label.toggle");
     if (!el) return [];
     if (el.disabled) return [];
-    if (el.id === "erase") return S ? [eraser ? "keyOff" : "keyOn"] : [];
+    if (el.id === "erase") return S ? [eraser ? "off" : "on"] : [];
     if (el.matches(".key")) return S ? [brush === keys.indexOf(el) + 1 ? "keyOff" : "keyOn"] : [];
     if (el.id === "notes") return [notesMode ? "off" : "on"];
     if (el.matches(".cell")) return cellSounds(+el.dataset.i);
     if (el.id === "undo") return S && !S.done && S.history.length ? ["erase"] : [];
-    if (el.id === "hint") return S && !S.done && S.values.some((v, k) => v !== S.solution[k]) ? ["hint"] : [];
+    if (el.id === "hint") return S && !S.done && S.values.some((v, k) => v !== S.solution[k]) ? ["on"] : [];
     if (el.matches("label")) { const c = el.querySelector("input"); return c.disabled ? [] : [c.checked ? "off" : "on"]; }
     if (el.matches("#start, #do-reset")) return ["on"];
     // Buttons only click on press; a dialog plays its open or close sound as it actually opens or closes, on release.
@@ -1168,7 +1182,7 @@
     if (e.button !== 0 || !e.isPrimary) return;
     const t = e.target, open = document.querySelector("dialog[open]");
     // Tapping away deselects on release, so a drag or scroll doesn't count.
-    if (!open && !t.closest("button, a, input, label, dialog, #board, #pad")) { away = { id: e.pointerId, x: e.clientX, y: e.clientY }; return; }
+    if (!open && !t.closest("button, a, input, label, dialog, #board, .controls")) { away = { id: e.pointerId, x: e.clientX, y: e.clientY }; return; }
     pressed = t.closest("button:not(:disabled)");
     pressId = e.pointerId;
     // Debounce: a second press on the same control right after its release is contact bounce, not a tap.
