@@ -155,6 +155,11 @@
   eraseKey.setAttribute("aria-label", "Delete");
   eraseKey.addEventListener("click", toggleEraser);
   padEl.appendChild(eraseKey);
+  // Key symbols draw at the grid's symbol size. Computed width ignores the board's blip transforms.
+  new ResizeObserver(() => {
+    const v = boardEl.querySelector(".cell .v");
+    if (v) document.documentElement.style.setProperty("--sym", getComputedStyle(v).width);
+  }).observe(boardEl);
 
   let paintedSym = null;
   function paintSymbols() {
