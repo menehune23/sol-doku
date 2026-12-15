@@ -507,7 +507,6 @@ button:focus-visible, .cell:focus-visible { outline: 0.125rem solid var(--accent
 .pad .key:nth-child(-n + 3) { grid-row: 1 / 3; }
 .pad .key:nth-child(n + 4):nth-child(-n + 6) { grid-row: 3 / 5; }
 .pad .key:nth-child(n + 7):nth-child(-n + 9) { grid-row: 5 / 7; }
-.tool[hidden] { display: none; }
 /* A finger that shifts on a key or tool must not start a pan, which would cancel the press. Pinch zoom still works. */
 .tool, .key { touch-action: pinch-zoom; }
 .tool {

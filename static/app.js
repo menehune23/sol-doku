@@ -78,7 +78,7 @@
   };
   const DEFAULT_LEVEL = "easy";
   let pendingLevel = DEFAULT_LEVEL;
-  const settings = { timer: true, errors: true, hints: true, sol: true, autoNotes: false, sound: true, volume: 100, volumeTuned: 100 };
+  const settings = { timer: true, errors: true, sol: true, autoNotes: false, sound: true, volume: 100, volumeTuned: 100 };
   const SOLAT = {
     h: "[h]ot", a: "[a]pple", e: "p[e]t", i: "s[i]t", ah: "h[o]t", u: "h[u]t", uu: "p[u]t",
     w: "[w]et", o: "n[o]", oo: "f[oo]d", y: "[y]es", ee: "m[ee]t", ey: "n[a]me", ahy: "l[i]ke", yoo: "h[u]ge",
@@ -231,7 +231,6 @@
         copies[i].classList.remove("flash");
       }
     }
-    $("#hint").hidden = !settings.hints;
     $("#hint").disabled = S.done || S.hints >= MAX_HINTS;
     $("#hint").setAttribute("aria-label", `Hint, ${MAX_HINTS - Math.min(S.hints, MAX_HINTS)} of ${MAX_HINTS} left`);
     document.querySelectorAll("#hint .hint-dots b").forEach((d, k) => d.classList.toggle("used", k < S.hints));
@@ -1025,7 +1024,6 @@
     renderHues();
     $("#set-timer").checked = settings.timer;
     $("#set-errors").checked = settings.errors;
-    $("#set-hints").checked = settings.hints;
     $("#set-sol").checked = settings.sol;
     $("#set-autonotes").checked = settings.autoNotes;
     $("#set-sound").checked = settings.sound;
@@ -1051,7 +1049,7 @@
     } catch {}
     location.reload();
   });
-  [["#set-timer", "timer"], ["#set-errors", "errors"], ["#set-hints", "hints"], ["#set-sol", "sol"], ["#set-autonotes", "autoNotes"], ["#set-sound", "sound"]].forEach(([sel, key]) =>
+  [["#set-timer", "timer"], ["#set-errors", "errors"], ["#set-sol", "sol"], ["#set-autonotes", "autoNotes"], ["#set-sound", "sound"]].forEach(([sel, key]) =>
     $(sel).addEventListener("change", (e) => {
       settings[key] = e.target.checked;
       store.set("sudoku.settings", settings);
@@ -1132,7 +1130,7 @@
     if (e.key === "Escape") { drop(); return; }
     if (["Backspace", "Delete", "0"].includes(e.key)) { toggleEraser(); return; }
     if (e.key.toLowerCase() === "n") { toggleNotes(); return; }
-    if (e.key.toLowerCase() === "h") { if (settings.hints) hint(); return; }
+    if (e.key.toLowerCase() === "h") { hint(); return; }
   });
 
   // A press plays the sound its release will make, and the release then acts in silence, so sounds are never late.
