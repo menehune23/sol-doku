@@ -146,7 +146,9 @@ button:focus-visible, .cell:focus-visible { outline: 0.125rem solid var(--accent
 }
 .brand .kicker { color: var(--accent); }
 .brand .kicker b { font-weight: 700; }
-.brand .kicker { margin-top: 0.125rem; }
+/* Trimmed to cap height and baseline, the level line sits midway between the title and the status bar or grid, one app gap from each. */
+.brand h1, .brand .kicker { text-box: trim-both cap alphabetic; }
+.brand .kicker { margin-top: 0.75rem; }
 .brand h1 { margin: 0; color: color-mix(in srgb, var(--neutral-hi) 75%, var(--surface)); font-size: 1.875rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; line-height: 1; }
 /* The title never wraps: it takes the room the buttons leave and shrinks to fit it. */
 .brand { flex: 1 1 auto; min-width: 0; container-type: inline-size; }
