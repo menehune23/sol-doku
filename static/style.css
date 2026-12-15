@@ -612,6 +612,9 @@ button:focus-visible, .cell:focus-visible { outline: 0.125rem solid var(--accent
 /* The eraser key shares the tool buttons' plain fill, in Notes mode too. */
 #erase { --key-fill: var(--fill); --key-tone: var(--surface); }
 #erase::before { display: none; }
+/* The eraser takes the tools' shape: square corners with a slight rounding, a plain border, and no chamfer. */
+#erase { clip-path: none; border-radius: 0.125rem; }
+#erase:not(.preview, .held) { --key-border: var(--border); }
 #erase:disabled { opacity: 0.28; cursor: default; }
 /* Lit: solid, at once. */
 .key.preview { background-color: var(--accent); --key-border: var(--accent); --key-mark: var(--accent-fg); color: var(--accent-fg); transition: none; }
