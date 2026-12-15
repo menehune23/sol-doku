@@ -481,7 +481,7 @@ button:focus-visible, .cell:focus-visible { outline: 0.125rem solid var(--accent
 /* In a cell showing its matching note, a dot holds the place of each other note, so they still show they're there. */
 .board.matching.notes-shown .note-match .notes span.on:not(.match)::after {
   content: ""; grid-area: 1 / 1;
-  width: 26%; aspect-ratio: 1; border-radius: 50%;
+  width: 3px; height: 3px; border-radius: 50%;
   background: currentColor;
 }
 .notes span > * { grid-area: 1 / 1; }
