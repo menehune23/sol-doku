@@ -491,6 +491,11 @@ button:focus-visible, .cell:focus-visible { outline: 0.125rem solid var(--accent
 .controls {
   --key: 2.475rem; --gap: 0.3125rem;
   display: grid;
+}
+/* The keys and tools share one layer, so the solved overlay can blur them as a whole, cut corners included. */
+.control-keys, .solved #solved-btn { grid-area: 1 / 1; }
+.control-keys {
+  display: grid;
   grid-template-columns: minmax(0, 1fr) repeat(3, var(--key)) minmax(0, 1fr);
   grid-template-rows: repeat(6, calc((var(--key) - var(--gap)) / 2));
   gap: var(--gap);
@@ -539,9 +544,9 @@ button:focus-visible, .cell:focus-visible { outline: 0.125rem solid var(--accent
 #solved-btn { display: none; }
 /* Solved, the tools and keys stay in place behind an overlay like the Paused one, blurred and dimmed, so the grid doesn't shift.
    The overlay fills their space, and a tap on it opens the results. */
-.solved .tools > .tool:not(#solved-btn), .solved .pad .key { pointer-events: none; filter: var(--scrim-blur) brightness(calc(1 - var(--grid-scrim))); }
+.solved .control-keys { filter: var(--scrim-blur) brightness(calc(1 - var(--grid-scrim))); }
 .solved #solved-btn {
-  grid-area: 1 / 1 / 7 / 6; z-index: 1;
+  z-index: 1;
   display: flex; gap: 0.5rem; padding: 0;
   border: 0; background: none;
   font-family: var(--mono); text-transform: uppercase; text-align: center;

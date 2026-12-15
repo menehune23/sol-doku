@@ -225,6 +225,7 @@
     $("#stat-sol-ex").innerHTML = solKey ? "<i>as in</i> " + SOLAT[solKey].replace(/\[([^\]]+)\]/g, "<b>$1</b>") : "";
     $("#undo").disabled = !S.history.length || S.done;
     $("#app").classList.toggle("solved", S.done);
+    $(".control-keys").inert = S.done;
     boardEl.classList.toggle("notes-shown", notesMode);
     boardEl.classList.toggle("matching", hiVal !== 0);
     syncPeak();
