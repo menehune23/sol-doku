@@ -22,7 +22,7 @@ From top to bottom, the app is centered vertically on every screen:
 
 1. **Top bar:** the SOL-DOKU title, dimmed to 75%, with the `// Level: <level>` kicker below it and the level in bold, on the left. On the right are four buttons: Pause, Settings, Reset grid, and New game. The title never wraps and shrinks to fit the room the buttons leave. The kicker stays 11 px and drops "Level:" on screens under 360 px wide.
 2. **Status bar:** Time (with the best time for the level under it) and Errors (with the flawless streak for the level under it, as `Flawless N / best M`). Time and Errors hide when their settings are off, and the bar hides when both are off. The time sits in a fixed-width slot for mm:ss, which widens once for hh:mm:ss, so nothing shifts as it ticks.
-3. **Grid:** a 9×9 grid with thicker 3×3 box lines and corner brackets. It takes whatever height is left and stays square.
+3. **Grid:** a 9×9 grid with thicker 3×3 box lines. While Paused or READY, corner brackets in the title's color drift in to touch the grid and back out. It takes whatever height is left and stays square.
 4. **Tools:** Hint, Undo, and Notes. Hint hides when hints are off. On a solved grid, a "Solved · View results" button takes their place.
 5. **Keypad:** the grid's nine letters in Sol order, then the eraser.
 6. **Footer:** the Sol guide, which shows the selected letter's Solat and an example word, like "as in **h**ot". With the Sol guide off, it shows "What is Sol?" instead. An info button next to it links to the Sol repository.
@@ -48,7 +48,7 @@ The layout is sized in rem, and the root font size scales between 16 px and 1.62
 
 The selected key acts as a brush. Only one brush is active at a time: one of the letters or the eraser.
 
-- **Keys:** tapping a key selects it, and tapping it again deselects it. Cells holding the selected letter are highlighted, other letters dim, and cells whose notes include it get a light fill in Notes mode, with matching notes highlighted while other notes dim further.
+- **Keys:** tapping a key selects it, and tapping it again deselects it. Cells holding the selected letter are highlighted, other letters dim. In Notes mode, cells whose notes include it get a light fill and show only that note, highlighted.
 - **Writing:** with a letter selected, tapping an empty cell writes that letter and clears that cell's notes. A filled cell is never overwritten.
 - **Picking up:** with no key selected, tapping a filled cell selects that cell's letter. While a key is selected, other taps on filled cells do nothing.
 - **Erasing by tap:** tapping a letter you wrote while its own key is selected erases it.
@@ -61,7 +61,7 @@ The selected key acts as a brush. Only one brush is active at a time: one of the
 ### Notes
 
 - Notes mode makes the brush add or remove small notes in empty cells instead of writing letters.
-- Outside Notes mode, notes are hidden, and a small triangle in the top-right corner marks each cell that has them:
+- Outside Notes mode, notes are hidden, and a small triangle in the top-right corner marks each cell that has them. In Notes mode while a key is selected, cells whose notes don't include it look the same, with the default triangle:
   - **Default:** the triangle is the color of the minor grid lines.
   - **Match:** when the cell's notes include the selected letter, the triangle is white, like matched starting letters.
 - With Auto-clear notes on, writing a letter, by hand or by hint, also removes it from the notes in its row, column, and 3×3 box.
@@ -77,13 +77,14 @@ The selected key acts as a brush. Only one brush is active at a time: one of the
 - A hint fills one cell with its correct letter and selects that letter.
 - Wrong letters get corrected first. Otherwise, the hint picks a cell that can be solved next by logic from the correct letters, or the most constrained open cell if none can.
 - If the selected letter fits one of those cells, the hint uses it.
-- A hint can't be used to set a best time, and it ends the flawless streak for that level.
+- Each grid allows 3 hints. Three dots under the Hint label show them, and each used hint dims one. Once all 3 are used, the button is disabled. Reset grid gives them back.
+- A hint can't be used to set a best time, and solving with one ends the flawless streak for that level.
 
 ### Errors
 
 - Writing a wrong letter counts as an error, even with the Errors setting off.
 - With Errors on, wrong letters show in red with stripes, and the mistake sound plays.
-- An error ends the flawless streak for that level.
+- An error ends the flawless streak for that level if the grid is solved with it. Resetting the grid first keeps the streak.
 
 ### Timer
 
@@ -102,7 +103,7 @@ The selected key acts as a brush. Only one brush is active at a time: one of the
 ### Records and streaks
 
 - Each level has a best time, in whole seconds. A solve sets it only if it used no hints and beat the old best.
-- Each level has a flawless streak, which goes up with each solve that has no errors and no hints. Any error or hint resets it to 0.
+- Each level has a flawless streak, which goes up with each solve that has no errors and no hints. A solve with errors or hints resets it to 0.
 - Each level has a best flawless streak, the highest flawless streak it has reached. Resets don't lower it.
 
 ## New game and Reset
@@ -121,8 +122,8 @@ The selected key acts as a brush. Only one brush is active at a time: one of the
 | Volume | 100% | Sets sound volume, from 5% to 100% in 5% steps. The whole row responds to a drag, not just the thumb |
 | Timer | On | Shows the elapsed time |
 | Errors | On | Marks wrong letters in red |
+| Hints | On | Shows the Hint button, with 3 hints per grid |
 | Auto-clear notes | Off | Removes placed letters from notes |
-| Hints | On | Shows the Hint button |
 | Sol guide | On | Shows the selected letter's Solat |
 
 **Clear settings / data**, at the very bottom of Settings, erases everything the app stores: the game, settings, color, level, best times, and streaks. It takes two presses. The first press shows "Press again to clear" for 3 s, and a second press in that time clears everything and restarts on the READY screen.

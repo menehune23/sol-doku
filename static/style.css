@@ -507,7 +507,7 @@ button:focus-visible, .cell:focus-visible { outline: 0.125rem solid var(--accent
 /* The dots sit centered in the bottom padding, so Hint stays the height of the other tools. */
 .hint-dots { position: absolute; left: 0; right: 0; bottom: calc((var(--pad-y) - 0.25rem) / 2); display: flex; justify-content: center; gap: 0.3125rem; }
 .hint-dots b { width: 0.25rem; height: 0.25rem; border-radius: 50%; background: var(--accent); }
-.hint-dots b.used { background: rgba(var(--accent-rgb), 0.5); box-shadow: inset 0 0 0 1px var(--accent); }
+.hint-dots b.used { opacity: 0.5; }
 #solved-btn { display: none; }
 .solved .tools > .tool:not(#solved-btn) { visibility: hidden; }
 .solved #solved-btn { position: absolute; inset: 0; display: flex; flex-direction: row; padding: 0.5rem 0.25rem; justify-content: center; gap: 0.625rem; border-color: var(--accent); background: rgba(var(--accent-rgb), 0.16); }
