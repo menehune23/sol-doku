@@ -226,7 +226,7 @@
     $("#undo").disabled = !S.history.length || S.done;
     $("#app").classList.toggle("solved", S.done);
     boardEl.classList.toggle("notes-shown", notesMode);
-    boardEl.classList.toggle("matching", hiVal !== 0 && !S.done);
+    boardEl.classList.toggle("matching", hiVal !== 0);
     syncPeak();
     if (S.done) {
       const copies = boardEl.nextElementSibling.children;
@@ -355,8 +355,8 @@
     if (!S) return [];
     const v = S.values[i];
     if (!S.done && v && !fixed(i) && brush === v && !notesMode) return ["eraseVal"];
+    if (S.done) return v ? [brush === v ? "keyOff" : "keyOn"] : [];
     if (v && brush) return ["off"];
-    if (S.done) return v ? ["keyOn"] : [];
     const own = v && !fixed(i);
     if (eraser) return [own ? "eraseVal" : !v && S.notes[i] && notesMode ? "noteDelete" : "off"];
     if (v) return ["keyOn"];
@@ -370,12 +370,12 @@
     const v = S.values[i];
     // While a key is selected, cells holding a letter ignore taps, except that tapping your own letter with its key erases it.
     if (!S.done && v && !fixed(i) && brush === v && !notesMode) { clearCell(i); return; }
-    if (v && brush) { sfx("off"); return; }
-    // A solved grid only lets a tap pick up a cell's letter.
+    // On a solved grid, with no keypad, tapping a letter highlights its matches; tapping one of them again clears that.
     if (S.done) {
-      if (v) { eraser = false; brush = v; sfx("keyOn"); save(); render(); }
+      if (v) { eraser = false; brush = brush === v ? 0 : v; sfx(brush ? "keyOn" : "keyOff"); save(); render(); }
       return;
     }
+    if (v && brush) { sfx("off"); return; }
     const own = v && !fixed(i);
     if (eraser) {
       if (own || (!v && S.notes[i] && notesMode)) clearCell(i);
