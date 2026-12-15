@@ -151,7 +151,7 @@
   eraseKey.type = "button";
   eraseKey.id = "erase";
   // An eraser, cropped to the icon so it matches the letters' width.
-  eraseKey.innerHTML = `<b><svg viewBox="0.65 2.15 22.7 22.7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"><path d="M8 21L3 16L13 6L20 13L12 21Z"/><path d="M7 12L14 19M12 21H21"/></svg></b>`;
+  eraseKey.innerHTML = `<b><svg viewBox="0.65 2.15 22.7 22.7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"><path d="M8 21L3 16L13 6L20 13L12 21Z"/><path d="M7 12L14 19M12 21H21"/></svg></b><span>Delete</span>`;
   eraseKey.setAttribute("aria-label", "Delete");
   eraseKey.addEventListener("click", toggleEraser);
   padEl.appendChild(eraseKey);
@@ -1109,7 +1109,15 @@
 
   // Tools
   $("#undo").addEventListener("click", undo);
-  $("#hint").addEventListener("click", hint);
+  // A hint takes two taps, like Reset grid: the Hint button asks first.
+  function askHint() {
+    if (!S || S.done || S.hints >= MAX_HINTS || S.values.every((v, k) => v === S.solution[k])) return;
+    $("#hint-left").textContent = `${MAX_HINTS - S.hints} of ${MAX_HINTS}`;
+    sfx("open");
+    $("#hint-sheet").showModal();
+  }
+  $("#hint").addEventListener("click", () => { sfx("on"); askHint(); });
+  $("#do-hint").addEventListener("click", () => closeSheet($("#hint-sheet"), hint));
   // On desktop, a secondary click anywhere toggles Notes mode.
   document.addEventListener("pointerdown", (e) => {
     if (e.button === 2 && e.pointerType !== "touch" && !paused && !document.querySelector("dialog[open]") && !$("#notes").disabled) toggleNotes();
@@ -1135,7 +1143,7 @@
     if (e.key === "Escape") { drop(); return; }
     if (["Backspace", "Delete", "0"].includes(e.key)) { toggleEraser(); return; }
     if (e.key.toLowerCase() === "n") { toggleNotes(); return; }
-    if (e.key.toLowerCase() === "h") { hint(); return; }
+    if (e.key.toLowerCase() === "h") { askHint(); return; }
   });
 
   // A press plays the sound its release will make, and the release then acts in silence, so sounds are never late.
@@ -1150,7 +1158,7 @@
     if (el.id === "notes") return [notesMode ? "off" : "on"];
     if (el.matches(".cell")) return cellSounds(+el.dataset.i);
     if (el.id === "undo") return S && !S.done && S.history.length ? ["erase"] : [];
-    if (el.id === "hint") return S && !S.done && S.values.some((v, k) => v !== S.solution[k]) ? ["hint"] : [];
+    if (el.id === "hint") return S && !S.done && S.values.some((v, k) => v !== S.solution[k]) ? ["on"] : [];
     if (el.matches("label")) { const c = el.querySelector("input"); return c.disabled ? [] : [c.checked ? "off" : "on"]; }
     if (el.matches("#start, #do-reset")) return ["on"];
     // Buttons only click on press; a dialog plays its open or close sound as it actually opens or closes, on release.
