@@ -484,14 +484,14 @@ button:focus-visible, .cell:focus-visible { outline: 0.125rem solid var(--accent
   position: relative;
   display: flex; flex-direction: column; align-items: center; gap: 0.25rem;
   /* The icon and label sit centered, and the Hint dots fit in the bottom padding. */
-  padding: 0.625rem 0.25rem;
+  padding: 0.6875rem 0.25rem;
   border: 1px solid var(--border);
   border-radius: 0.125rem;
   background: var(--fill);
   color: var(--text);
 }
 .tool span { text-box: trim-both cap alphabetic; font-size: 0.6875rem; letter-spacing: 0.14em; color: var(--neutral-hi); }
-.tool svg { --icon: 1rem; color: var(--neutral-hi); }
+.tool svg { --icon: 0.875rem; color: var(--neutral-hi); }
 .tool[aria-pressed="true"] svg { color: var(--accent); }
 /* On, a tool matches the notes-mode key fill: stripes over the tint. Pressed, a tool that isn't on takes the tint and border without the stripes, since it has none at rest. */
 .tool[aria-pressed="true"], .tool.pressing:not(:disabled, .held), .tool.held { background-color: var(--fill-2); background-image: var(--tint); border-color: var(--border-on); }
@@ -506,7 +506,7 @@ button:focus-visible, .cell:focus-visible { outline: 0.125rem solid var(--accent
 /* The dots sit in the bottom padding, so Hint stays the height of the other tools. */
 .hint-dots { position: absolute; left: 0; right: 0; bottom: 0.125rem; display: flex; justify-content: center; gap: 0.3125rem; }
 .hint-dots b { width: 0.25rem; height: 0.25rem; border-radius: 50%; background: var(--accent); }
-.hint-dots b.used { opacity: 0.3; }
+.hint-dots b.used { opacity: 0.5; }
 #solved-btn { display: none; }
 .solved .tools > .tool:not(#solved-btn) { visibility: hidden; }
 .solved #solved-btn { position: absolute; inset: 0; display: flex; flex-direction: row; padding: 0.5rem 0.25rem; justify-content: center; gap: 0.625rem; border-color: var(--accent); background: rgba(var(--accent-rgb), 0.16); }
