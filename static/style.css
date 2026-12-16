@@ -482,7 +482,7 @@ button:focus-visible, .cell:focus-visible { outline: 0.125rem solid var(--accent
   content: ""; grid-area: 1 / 1;
   /* About 4 px on a phone, scaled with the cell and rounded to whole pixels so every dot draws the same. */
   width: round(nearest, 36%, 1px); aspect-ratio: 1; border-radius: 50%;
-  background: currentColor;
+  background: var(--unmatched);
 }
 .notes span > * { grid-area: 1 / 1; }
 
