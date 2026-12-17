@@ -110,6 +110,13 @@
     if (k >= 0) return void prepaid.splice(k, 1);
     SFX.enabled = settings.sound; SFX.volume = settings.volume; SFX.play(name);
   };
+  // Safari has no vibrate call, but toggling a native switch plays iOS's light tap haptic.
+  const haptic = document.createElement("label");
+  haptic.setAttribute("aria-hidden", "true");
+  haptic.style.display = "none";
+  haptic.innerHTML = '<input type="checkbox" switch tabindex="-1">';
+  document.body.append(haptic);
+  const rumble = () => (navigator.vibrate ? navigator.vibrate(10) : haptic.click());
   const fmt = (sec) => {
     sec = Math.min(Math.floor(sec), 359999);
     const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), s = sec % 60;
@@ -1195,6 +1202,7 @@
     const names = pressSounds(t, open);
     names.forEach(sfx);
     prepaid.push(...names);
+    if (names.length) rumble();
   }, true);
   // The click follows the release; if none comes (the finger slid off), the paid-for sounds lapse.
   // The held look stays until the click has switched the control, so the old state never shows for a frame in between.
@@ -1241,8 +1249,8 @@
     if (wait > 0) { clearTimeout(unholdTimer); settle(wait + 120); pending = { fire, timer: setTimeout(fire, wait) }; } else fire();
   }, true);
   window.addEventListener("pointercancel", () => { pressed = null; away = null; unpress(); unholdSoon(0); settle(120); }, true);
-  window.addEventListener("click", () => settle(0), true);
-  window.addEventListener("click", unhold);
+  window.addEventListener("click", (e) => { if (!haptic.contains(e.target)) settle(0); }, true);
+  window.addEventListener("click", (e) => { if (!haptic.contains(e.target)) unhold(); });
 
   // Boot
   const saved = store.get(KEY, null);
