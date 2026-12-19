@@ -565,24 +565,23 @@
 
 
 
-  const starSVG = (label) =>
-    `<svg class="star" viewBox="0 0 24 24" ${label ? `role="img" aria-label="${label}"` : 'aria-hidden="true"'}><path d="M12 1.5l3.1 6.9 7.4.8-5.5 5 1.6 7.3L12 17.7l-6.6 3.8 1.6-7.3-5.5-5 7.4-.8z"/></svg>`;
-
   function fillResults() {
     const prev = S.prevBest;
-    const record = !S.hints && (!prev || Math.floor(S.elapsed) < prev);
+    const record = !S.hideTime && !S.hints && (!prev || Math.floor(S.elapsed) < prev);
     const flawless = !S.hints && !S.mistakes;
-    const streak = flawless && S.streak;
+    const streak = flawless ? S.streak || 0 : 0;
     const bestStreak = bestStreaks()[S.level] || 0;
     const newBestStreak = streak && S.prevBestStreak != null && streak > S.prevBestStreak;
-    const row = ([k, v, hl, pulse]) => `<div class="stat${hl ? " starred" : pulse ? " pulsed" : ""}"><dt>${k}</dt><dd class="${hl || pulse ? "record" : ""}"><span>${v}</span>${hl ? starSVG(hl) : ""}</dd></div>`;
+    const row = ([k, v, best, pulse]) => `<div class="stat${best ? " new-best" : pulse ? " pulsed" : ""}"><dt><span>${k}</span>${best ? '<span class="chip">New best</span>' : ""}</dt><dd class="${best || pulse ? "record" : ""}"><span>${v}</span></dd></div>`;
     $("#win-stats").innerHTML = [
       [["Level", levelName(S.level)]],
-      [[record ? "Time • new best" : "Time", fmt(S.elapsed), record && "new record"], ["Previous best", prev ? fmt(prev) : "—"]],
-      [["Hints used", S.hints], ["Errors", S.mistakes, null, !S.mistakes], streak && [newBestStreak ? "Flawless streak • new best" : "Flawless streak", streak, newBestStreak && "new best streak"], !newBestStreak && ["Best flawless streak", bestStreak]],
+      !S.hideTime && [["Time", fmt(S.elapsed), record], ["Previous best", prev ? fmt(prev) : "—"]],
+      [["Hints used", S.hints], ["Errors", S.mistakes, null, !S.mistakes], ["Flawless streak", streak, newBestStreak], !newBestStreak && ["Best flawless streak", bestStreak]],
     ]
+      .filter(Boolean)
       .map((group) => group.filter(Boolean).map(row).join(""))
       .join('<div class="stat-div" role="separator"></div>');
+    $("#win-note").textContent = S.hideTime ? "Hints used — flawless streak reset" : "Hints used — time record disabled, flawless streak reset";
     $("#win-note").hidden = !S.hints;
   }
 
@@ -593,11 +592,13 @@
     sfx("solved");
     revUp = true;
     S.history = [];
+    // A time hidden at the solve stays out of the results and the best times.
+    S.hideTime = !settings.timer;
     const best = store.get(BEST_KEY, {});
     const prev = best[S.level];
     S.prevBest = prev ?? null;
     const t = Math.floor(S.elapsed);
-    if (!S.hints && (!prev || t < prev)) {
+    if (!S.hideTime && !S.hints && (!prev || t < prev)) {
       best[S.level] = t;
       store.set(BEST_KEY, best);
     }

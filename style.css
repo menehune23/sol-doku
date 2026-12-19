@@ -756,7 +756,7 @@ dialog.sheet.closing::backdrop { opacity: 0; }
 .btn.danger { background-color: var(--negative); color: #141414; }
 .sheet-note { margin: -0.25rem 0 1.125rem; color: var(--text-muted); }
 /* Descriptions and instructions all share the reset description's font. */
-.sheet-note, .level-option small, .toggle small, .win-note, .pause-label p, .pause-label small {
+.sheet-note, .level-option small, .toggle small, .win-note, .pause-label p, .pause-label small, #solved-btn small {
   font-family: var(--font); font-size: 0.875rem; font-weight: 400; line-height: 1.45; letter-spacing: 0; text-transform: none;
 }
 .btn.ghost { background-color: rgba(255, 255, 255, 0.07); color: var(--text); margin-top: 0.5rem; }
@@ -870,25 +870,26 @@ dialog.sheet.closing::backdrop { opacity: 0; }
 .stat:first-child { padding-top: 0; }
 .stat + .stat { border-top: 1px dashed color-mix(in srgb, var(--neutral) 41%, transparent); }
 .stat-div { height: 1px; margin: 0.25rem 0; background: var(--border); }
-.stat dt, .stat dd > span { text-box: trim-both cap alphabetic; }
-.stat dt { color: var(--neutral-2); font-size: 0.6875rem; }
+.stat dt > span, .stat dd > span { text-box: trim-both cap alphabetic; }
+/* Labels, chips, and values each center in the row, and a chip centers on its label's capitals. */
+.stat dt { display: flex; align-items: center; gap: 0.625rem; color: var(--neutral-2); font-size: 0.6875rem; }
 .stat dd { display: flex; align-items: center; margin: 0; font-family: var(--mono); font-size: 1.125rem; text-transform: uppercase; }
 .win-note { margin: -0.375rem 0 1rem; font-size: 0.6875rem; color: color-mix(in srgb, var(--neutral-hi) 50%, var(--surface)); }
-.stat dd.record { color: var(--accent); }
-.stat dd .star { width: 0.95em; height: 0.95em; margin-block: calc((1cap - 0.95em) / 2); margin-left: 0.4em; fill: currentColor; }
-.star { overflow: visible; animation: star-pulse 2.4s ease-in-out infinite; }
-@keyframes star-pulse {
-  0%, 100% { filter: drop-shadow(0 0 0.125rem rgba(var(--accent-rgb), 0.7)); opacity: 0.85; transform: scale(1); }
-  50% { filter: drop-shadow(0 0 0.25rem rgba(var(--accent-rgb), 1)) drop-shadow(0 0 0.625rem rgba(var(--accent-rgb), 0.8)); opacity: 1; transform: scale(1.12); }
+.stat dt .chip { padding: 0.3125rem 0.5rem 0.3125rem calc(0.5rem + 0.12em); border-radius: 999px; background: var(--accent); color: var(--primary-action-fg); font-size: 0.6875rem; font-weight: 700; letter-spacing: 0.12em; line-height: 1; text-box: trim-both cap alphabetic; text-shadow: none; }
+.stat.new-best dt .chip { animation: chip-pulse 2.4s ease-in-out infinite; }
+@keyframes chip-pulse {
+  0%, 100% { box-shadow: 0 0 0.125rem rgba(var(--accent-rgb), 0.4); }
+  50% { box-shadow: 0 0 0.25rem rgba(var(--accent-rgb), 0.9), 0 0 0.625rem rgba(var(--accent-rgb), 0.6); }
 }
-.stat.starred dt, .stat.pulsed dt { color: var(--accent); }
-.stat.starred dt, .stat.starred dd, .stat.pulsed dt, .stat.pulsed dd { animation: text-pulse 2.4s ease-in-out infinite; }
+/* Tinted labels and values mix a little toward white: brighter than plain accent text, but below the solid chips and buttons. */
+.stat.new-best dt, .stat.pulsed dt, .stat dd.record { color: color-mix(in srgb, var(--accent) 88%, var(--hi)); }
+.stat.new-best dt, .stat.new-best dd, .stat.pulsed dt, .stat.pulsed dd { animation: text-pulse 2.4s ease-in-out infinite; }
 @keyframes text-pulse {
   0%, 100% { text-shadow: 0 0 0.125rem rgba(var(--accent-rgb), 0.4); opacity: 0.85; }
   50% { text-shadow: 0 0 0.25rem rgba(var(--accent-rgb), 0.9), 0 0 0.625rem rgba(var(--accent-rgb), 0.6); opacity: 1; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .star, .stat.starred dt, .stat.starred dd, .stat.pulsed dt, .stat.pulsed dd { animation: none; }
+  .stat.new-best dt, .stat.new-best dd, .stat.pulsed dt, .stat.pulsed dd, .stat.new-best dt .chip { animation: none; }
 }
 
 .overlay {
