@@ -95,14 +95,14 @@ The selected key acts as a brush. Only one brush is active at a time: one of the
 
 - When every cell is correct, the solved sound plays as a 2.8 s rising sweep. The grid's glow builds with it, then pulses slowly. Pausing freezes the glow, and continuing picks it up where it was.
 - On a solved grid, tapping a letter highlights its matches, and tapping it again clears them. Hint, Undo, Notes, and the eraser are unavailable.
-- The results dialog opens 3 s after solving. It shows the level, time, previous best, hints used, errors, the flawless streak if there is one, and the best flawless streak. A new record pulses and gets a star on Time, whose label then reads `Time • new best`. A new best streak does the same on the flawless streak, whose label then reads `Flawless streak • new best`, and the best flawless streak row is hidden. Errors pulses when it's 0.
-- The results title is always "Grid solved!". If hints were used, the results say "Hints used — time record disabled, flawless streak reset".
+- The results dialog opens 3 s after solving. It shows the level, time, previous best, hints used, errors, the flawless streak if there is one, and the best flawless streak. A new record pulses and gets a star on Time, whose label then reads `Time • new best`. A new best streak does the same on the flawless streak, whose label then reads `Flawless streak • new best`, and the best flawless streak row is hidden. Errors pulses when it's 0. If Timer is off at the solve, Time and Previous best are left out.
+- The results title is always "Grid solved!". If hints were used, the results say "Hints used — time record disabled, flawless streak reset". If Timer was off, it leaves out "time record disabled".
 - Sparks rise from the top edge of the results, each with a soft tick panned to where it leaves. Flawless solves keep sparking while the results are open, and other solves get a 1 s burst. Closing the results stops new sparks, but those already flying finish. Sparks stay sharp above the results if they're reopened quickly.
 - The results have New game, which opens the level picker, and View grid, which closes them. "Solved · View results" opens them again.
 
 ### Records and streaks
 
-- Each level has a best time, in whole seconds. A solve sets it only if it used no hints and beat the old best.
+- Each level has a best time, in whole seconds. A solve sets it only if Timer was on, it used no hints, and it beat the old best.
 - Each level has a flawless streak, which goes up with each solve that has no errors and no hints. A solve with errors or hints resets it to 0.
 - Each level has a best flawless streak, the highest flawless streak it has reached. Resets don't lower it.
 
