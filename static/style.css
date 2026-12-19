@@ -203,6 +203,9 @@ button:focus-visible, .cell:focus-visible { outline: 0.125rem solid var(--accent
   .status .sub { letter-spacing: 0; }
 }
 .status > div:not([hidden]) ~ div { border-left: 1px dashed var(--rivet); padding-left: 0.625rem; margin-left: 0.625rem; }
+/* With only Time or Errors shown, its best sits beside it on one line, since there's room. */
+.status:has(> div[hidden]) > div { grid-template-columns: 1fr auto auto auto 1fr; }
+.status:has(> div[hidden]) .sub { grid-row: 1; grid-column: 4; margin-left: 0.5rem; }
 .label { color: var(--neutral-2); font-size: 0.6875rem; }
 
 .readout { font-family: var(--mono); font-size: 0.9375rem; letter-spacing: 0.04em; font-variant-numeric: tabular-nums; text-transform: uppercase; }
