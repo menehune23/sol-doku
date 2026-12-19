@@ -59,7 +59,8 @@
   --negative: #FF5C4D;
   --negative-rgb: 255, 92, 77;
   --negative-text: #FF8A7E;
-  --radius: 0.25rem;
+  /* Cut-corner shapes round their square corners by --radius. */
+  --radius: 0.125rem;
   --chamfer: 0.75rem;
   --font: "Chakra Petch", "Rajdhani", system-ui, sans-serif;
   --mono: "Share Tech Mono", ui-monospace, "SF Mono", Menlo, monospace;
@@ -159,14 +160,18 @@ button:focus-visible, .cell:focus-visible { outline: 0.125rem solid var(--accent
 .top-actions .icon-btn { width: 2.75rem; height: 2.75rem; }
 @media (max-width: 424px) { .top-actions { gap: 0.375rem; } }
 
+/* Cut corners share one shape: each element's --chamfer cuts its top-left and bottom-right corners. */
+.icon-btn, .tool, .key, .btn, .hue, .toggle i, .volume input { --cut: polygon(var(--chamfer) 0, 100% 0, 100% calc(100% - var(--chamfer)), calc(100% - var(--chamfer)) 100%, 0 100%, 0 var(--chamfer)); }
+.icon-btn, .tool:not(#solved-btn), .key, .btn, .hue, .toggle i { clip-path: var(--cut); }
+.icon-btn, .tool, .key { border-radius: var(--radius); }
+/* The tools and eraser take the top buttons' cut. */
+.icon-btn, .tool, #erase, .hue { --chamfer: 0.5rem; }
 .icon-btn {
   width: 2.625rem; height: 2.625rem;
   display: grid; place-items: center;
   border: 1px solid var(--border);
-  border-radius: 0.125rem;
   background: var(--fill);
   color: var(--neutral-hi);
-  clip-path: polygon(0.5rem 0, 100% 0, 100% calc(100% - 0.5rem), calc(100% - 0.5rem) 100%, 0 100%, 0 0.5rem);
 }
 .icon-btn.pressing:not(:disabled) { background: var(--fill-2); }
 .icon-btn svg, .tool svg { --icon: 1.25rem; width: var(--icon); height: var(--icon); }
@@ -519,7 +524,6 @@ button:focus-visible, .cell:focus-visible { outline: 0.125rem solid var(--accent
   /* The icon, or Hint's dots, and the label sit centered. */
   padding: 0.6875rem 0.25rem;
   border: 1px solid var(--border);
-  border-radius: 0.125rem;
   background: var(--fill);
   color: var(--text);
 }
@@ -596,9 +600,7 @@ button:focus-visible, .cell:focus-visible { outline: 0.125rem solid var(--accent
   padding: 0;
   --key-border: color-mix(in srgb, var(--accent) 60%, var(--surface-2));
   border: 1px solid var(--key-border);
-  border-radius: 0;
   --chamfer: 0.625rem;
-  clip-path: polygon(var(--chamfer) 0, 100% 0, 100% calc(100% - var(--chamfer)), calc(100% - var(--chamfer)) 100%, 0 100%, 0 var(--chamfer));
   color: var(--neutral-hi);
 }
 /* Key symbols match the grid's, up to 14 px, so they keep clear of the completed checkmark. */
@@ -630,8 +632,6 @@ button:focus-visible, .cell:focus-visible { outline: 0.125rem solid var(--accent
 /* The eraser key shares the tool buttons' plain fill, in Notes mode too. */
 #erase { --key-fill: var(--fill); --key-tone: var(--surface); }
 #erase::before { display: none; }
-/* The eraser takes the tools' shape: square corners with a slight rounding, a plain border, and no chamfer. */
-#erase { clip-path: none; border-radius: 0.125rem; }
 #erase { gap: 0.375rem; }
 #erase b { width: var(--icon); }
 #erase span { text-box: trim-both cap alphabetic; font-size: 0.8125rem; letter-spacing: 0.14em; }
@@ -723,7 +723,7 @@ dialog.sheet.closing::backdrop { opacity: 0; }
   padding: 0.75rem 0.875rem;
   text-align: left;
   border: 1px solid var(--border);
-  border-radius: 0.125rem;
+  border-radius: var(--radius);
   background: var(--surface-2);
 }
 .level-option .pips { display: flex; gap: 0.1875rem; }
@@ -751,7 +751,6 @@ dialog.sheet.closing::backdrop { opacity: 0; }
   background-color: var(--primary-action);
   color: var(--primary-action-fg);
   background-image: repeating-linear-gradient(-45deg, rgba(0, 0, 0, 0.08) 0 0.125rem, transparent 0.125rem 0.375rem);
-  clip-path: polygon(var(--chamfer) 0, 100% 0, 100% calc(100% - var(--chamfer)), calc(100% - var(--chamfer)) 100%, 0 100%, 0 var(--chamfer));
 }
 .btn.danger { background-color: var(--negative); color: #141414; }
 .sheet-note { margin: -0.25rem 0 1.125rem; color: var(--text-muted); }
@@ -772,7 +771,6 @@ dialog.sheet.closing::backdrop { opacity: 0; }
   aspect-ratio: 1;
   border: 0.125rem solid transparent;
   background: var(--swatch);
-  clip-path: polygon(0.5rem 0, 100% 0, 100% calc(100% - 0.5rem), calc(100% - 0.5rem) 100%, 0 100%, 0 0.5rem);
   padding: 0;
 }
 .hue[aria-checked="true"] { border-color: var(--base-text); box-shadow: inset 0 0 0 0.1875rem var(--surface); }
@@ -794,7 +792,7 @@ dialog.sheet.closing::backdrop { opacity: 0; }
   width: 3rem; height: 1.625rem;
   background: var(--surface-3);
   border: 1px solid color-mix(in srgb, var(--neutral) 57%, var(--surface));
-  clip-path: polygon(0.375rem 0, 100% 0, 100% calc(100% - 0.375rem), calc(100% - 0.375rem) 100%, 0 100%, 0 0.375rem);
+  --chamfer: 0.375rem;
   transition: background 0.15s;
 }
 .toggle i::after {
@@ -834,16 +832,18 @@ dialog.sheet.closing::backdrop { opacity: 0; }
   border: 0;
   box-shadow: inset 0 0 0 1px var(--vol-line);
 }
+/* The thumbs take their cut from the slider. */
+.volume input { --chamfer: 0.3125rem; }
 .volume input::-webkit-slider-thumb {
   -webkit-appearance: none; appearance: none;
   width: 1.125rem; height: 1.375rem; margin-top: -0.5rem; border: 0;
   background: var(--accent);
-  clip-path: polygon(0.3125rem 0, 100% 0, 100% calc(100% - 0.3125rem), calc(100% - 0.3125rem) 100%, 0 100%, 0 0.3125rem);
+  clip-path: var(--cut);
 }
 .volume input::-moz-range-thumb {
   width: 1.125rem; height: 1.375rem; border: 0; border-radius: 0;
   background: var(--accent);
-  clip-path: polygon(0.3125rem 0, 100% 0, 100% calc(100% - 0.3125rem), calc(100% - 0.3125rem) 100%, 0 100%, 0 0.3125rem);
+  clip-path: var(--cut);
 }
 .volume input:disabled {
   cursor: default;
