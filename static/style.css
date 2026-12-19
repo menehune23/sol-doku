@@ -881,7 +881,8 @@ dialog.sheet.closing::backdrop { opacity: 0; }
   0%, 100% { box-shadow: 0 0 0.125rem rgba(var(--accent-rgb), 0.4); }
   50% { box-shadow: 0 0 0.25rem rgba(var(--accent-rgb), 0.9), 0 0 0.625rem rgba(var(--accent-rgb), 0.6); }
 }
-.stat.new-best dt, .stat.pulsed dt { color: var(--accent); }
+/* Thin label text reads dimmer than the solid chip, so accent labels mix a little toward white to match it. */
+.stat.new-best dt, .stat.pulsed dt { color: color-mix(in srgb, var(--accent) 75%, var(--hi)); }
 .stat.new-best dt, .stat.new-best dd, .stat.pulsed dt, .stat.pulsed dd { animation: text-pulse 2.4s ease-in-out infinite; }
 @keyframes text-pulse {
   0%, 100% { text-shadow: 0 0 0.125rem rgba(var(--accent-rgb), 0.4); opacity: 0.85; }
