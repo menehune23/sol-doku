@@ -572,7 +572,7 @@
     const streak = flawless ? S.streak || 0 : 0;
     const bestStreak = bestStreaks()[S.level] || 0;
     const newBestStreak = streak && S.prevBestStreak != null && streak > S.prevBestStreak;
-    const row = ([k, v, best, pulse]) => `<div class="stat${best ? " new-best" : pulse ? " pulsed" : ""}"><dt>${k}${best ? '<span class="chip">New best</span>' : ""}</dt><dd class="${best || pulse ? "record" : ""}"><span>${v}</span></dd></div>`;
+    const row = ([k, v, best, pulse]) => `<div class="stat${best ? " new-best" : pulse ? " pulsed" : ""}"><dt><span>${k}</span>${best ? '<span class="chip">New best</span>' : ""}</dt><dd class="${best || pulse ? "record" : ""}"><span>${v}</span></dd></div>`;
     $("#win-stats").innerHTML = [
       [["Level", levelName(S.level)]],
       !S.hideTime && [["Time", fmt(S.elapsed), record], ["Previous best", prev ? fmt(prev) : "—"]],
