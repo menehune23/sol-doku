@@ -756,7 +756,7 @@ dialog.sheet.closing::backdrop { opacity: 0; }
 .btn.danger { background-color: var(--negative); color: #141414; }
 .sheet-note { margin: -0.25rem 0 1.125rem; color: var(--text-muted); }
 /* Descriptions and instructions all share the reset description's font. */
-.sheet-note, .level-option small, .toggle small, .win-note, .pause-label p, .pause-label small {
+.sheet-note, .level-option small, .toggle small, .win-note, .pause-label p, .pause-label small, #solved-btn small {
   font-family: var(--font); font-size: 0.875rem; font-weight: 400; line-height: 1.45; letter-spacing: 0; text-transform: none;
 }
 .btn.ghost { background-color: rgba(255, 255, 255, 0.07); color: var(--text); margin-top: 0.5rem; }
