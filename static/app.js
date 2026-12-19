@@ -565,9 +565,6 @@
 
 
 
-  const starSVG = (label) =>
-    `<svg class="star" viewBox="0 0 24 24" ${label ? `role="img" aria-label="${label}"` : 'aria-hidden="true"'}><path d="M12 1.5l3.1 6.9 7.4.8-5.5 5 1.6 7.3L12 17.7l-6.6 3.8 1.6-7.3-5.5-5 7.4-.8z"/></svg>`;
-
   function fillResults() {
     const prev = S.prevBest;
     const record = !S.hideTime && !S.hints && (!prev || Math.floor(S.elapsed) < prev);
@@ -575,11 +572,11 @@
     const streak = flawless ? S.streak || 0 : 0;
     const bestStreak = bestStreaks()[S.level] || 0;
     const newBestStreak = streak && S.prevBestStreak != null && streak > S.prevBestStreak;
-    const row = ([k, v, hl, pulse]) => `<div class="stat${hl ? " starred" : pulse ? " pulsed" : ""}"><dt>${k}${hl ? '<span class="chip">New best</span>' : ""}</dt><dd class="${hl || pulse ? "record" : ""}"><span>${v}</span>${hl ? starSVG(hl) : ""}</dd></div>`;
+    const row = ([k, v, best, pulse]) => `<div class="stat${best ? " new-best" : pulse ? " pulsed" : ""}"><dt>${k}${best ? '<span class="chip">New best</span>' : ""}</dt><dd class="${best || pulse ? "record" : ""}"><span>${v}</span></dd></div>`;
     $("#win-stats").innerHTML = [
       [["Level", levelName(S.level)]],
-      !S.hideTime && [["Time", fmt(S.elapsed), record && "new record"], ["Previous best", prev ? fmt(prev) : "—"]],
-      [["Hints used", S.hints], ["Errors", S.mistakes, null, !S.mistakes], ["Flawless streak", streak, newBestStreak && "new best streak"], !newBestStreak && ["Best flawless streak", bestStreak]],
+      !S.hideTime && [["Time", fmt(S.elapsed), record], ["Previous best", prev ? fmt(prev) : "—"]],
+      [["Hints used", S.hints], ["Errors", S.mistakes, null, !S.mistakes], ["Flawless streak", streak, newBestStreak], !newBestStreak && ["Best flawless streak", bestStreak]],
     ]
       .filter(Boolean)
       .map((group) => group.filter(Boolean).map(row).join(""))

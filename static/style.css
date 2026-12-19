@@ -876,25 +876,19 @@ dialog.sheet.closing::backdrop { opacity: 0; }
 .win-note { margin: -0.375rem 0 1rem; font-size: 0.6875rem; color: color-mix(in srgb, var(--neutral-hi) 50%, var(--surface)); }
 .stat dd.record { color: var(--accent); }
 .stat dt .chip { display: inline-block; margin-left: 0.625rem; padding: 0.3125rem 0.5rem 0.3125rem calc(0.5rem + 0.12em); vertical-align: middle; border-radius: 999px; background: var(--accent); color: var(--primary-action-fg); font-size: 0.5625rem; font-weight: 700; letter-spacing: 0.12em; line-height: 1; text-box: trim-both cap alphabetic; text-shadow: none; }
-.stat.starred dt .chip { animation: chip-pulse 2.4s ease-in-out infinite; }
+.stat.new-best dt .chip { animation: chip-pulse 2.4s ease-in-out infinite; }
 @keyframes chip-pulse {
   0%, 100% { box-shadow: 0 0 0.125rem rgba(var(--accent-rgb), 0.4); }
   50% { box-shadow: 0 0 0.25rem rgba(var(--accent-rgb), 0.9), 0 0 0.625rem rgba(var(--accent-rgb), 0.6); }
 }
-.stat dd .star { width: 0.95em; height: 0.95em; margin-block: calc((1cap - 0.95em) / 2); margin-left: 0.4em; fill: currentColor; }
-.star { overflow: visible; animation: star-pulse 2.4s ease-in-out infinite; }
-@keyframes star-pulse {
-  0%, 100% { filter: drop-shadow(0 0 0.125rem rgba(var(--accent-rgb), 0.7)); opacity: 0.85; transform: scale(1); }
-  50% { filter: drop-shadow(0 0 0.25rem rgba(var(--accent-rgb), 1)) drop-shadow(0 0 0.625rem rgba(var(--accent-rgb), 0.8)); opacity: 1; transform: scale(1.12); }
-}
-.stat.starred dt, .stat.pulsed dt { color: var(--accent); }
-.stat.starred dt, .stat.starred dd, .stat.pulsed dt, .stat.pulsed dd { animation: text-pulse 2.4s ease-in-out infinite; }
+.stat.new-best dt, .stat.pulsed dt { color: var(--accent); }
+.stat.new-best dt, .stat.new-best dd, .stat.pulsed dt, .stat.pulsed dd { animation: text-pulse 2.4s ease-in-out infinite; }
 @keyframes text-pulse {
   0%, 100% { text-shadow: 0 0 0.125rem rgba(var(--accent-rgb), 0.4); opacity: 0.85; }
   50% { text-shadow: 0 0 0.25rem rgba(var(--accent-rgb), 0.9), 0 0 0.625rem rgba(var(--accent-rgb), 0.6); opacity: 1; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .star, .stat.starred dt, .stat.starred dd, .stat.pulsed dt, .stat.pulsed dd, .stat.starred dt .chip { animation: none; }
+  .stat.new-best dt, .stat.new-best dd, .stat.pulsed dt, .stat.pulsed dd, .stat.new-best dt .chip { animation: none; }
 }
 
 .overlay {
