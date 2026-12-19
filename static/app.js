@@ -575,11 +575,11 @@
     const streak = flawless ? S.streak || 0 : 0;
     const bestStreak = bestStreaks()[S.level] || 0;
     const newBestStreak = streak && S.prevBestStreak != null && streak > S.prevBestStreak;
-    const row = ([k, v, hl, pulse]) => `<div class="stat${hl ? " starred" : pulse ? " pulsed" : ""}"><dt>${k}</dt><dd class="${hl || pulse ? "record" : ""}"><span>${v}</span>${hl ? starSVG(hl) : ""}</dd></div>`;
+    const row = ([k, v, hl, pulse]) => `<div class="stat${hl ? " starred" : pulse ? " pulsed" : ""}"><dt>${k}${hl ? '<span class="chip">New best</span>' : ""}</dt><dd class="${hl || pulse ? "record" : ""}"><span>${v}</span>${hl ? starSVG(hl) : ""}</dd></div>`;
     $("#win-stats").innerHTML = [
       [["Level", levelName(S.level)]],
-      !S.hideTime && [[record ? "Time • new best" : "Time", fmt(S.elapsed), record && "new record"], ["Previous best", prev ? fmt(prev) : "—"]],
-      [["Hints used", S.hints], ["Errors", S.mistakes, null, !S.mistakes], [newBestStreak ? "Flawless streak • new best" : "Flawless streak", streak, newBestStreak && "new best streak"], !newBestStreak && ["Best flawless streak", bestStreak]],
+      !S.hideTime && [["Time", fmt(S.elapsed), record && "new record"], ["Previous best", prev ? fmt(prev) : "—"]],
+      [["Hints used", S.hints], ["Errors", S.mistakes, null, !S.mistakes], ["Flawless streak", streak, newBestStreak && "new best streak"], !newBestStreak && ["Best flawless streak", bestStreak]],
     ]
       .filter(Boolean)
       .map((group) => group.filter(Boolean).map(row).join(""))
