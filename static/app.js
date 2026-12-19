@@ -110,18 +110,6 @@
     if (k >= 0) return void prepaid.splice(k, 1);
     SFX.enabled = settings.sound; SFX.volume = settings.volume; SFX.play(name);
   };
-  // Safari has no vibrate call, but toggling a native switch plays iOS's light tap haptic.
-  // The switch sits unseen in the open sheet, if any, since everything outside a modal sheet is inert, and its clicks stay to itself.
-  const haptic = document.createElement("label");
-  haptic.setAttribute("aria-hidden", "true");
-  haptic.style.cssText = "position: fixed; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); pointer-events: none;";
-  haptic.innerHTML = '<input type="checkbox" switch tabindex="-1">';
-  ["click", "change"].forEach((t) => haptic.addEventListener(t, (e) => e.stopPropagation()));
-  const rumble = () => {
-    if (navigator.vibrate) return void navigator.vibrate(10);
-    (document.querySelector("dialog[open]") || document.body).append(haptic);
-    haptic.click();
-  };
   const fmt = (sec) => {
     sec = Math.min(Math.floor(sec), 359999);
     const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), s = sec % 60;
@@ -1185,7 +1173,6 @@
   const settle = (ms) => { clearTimeout(clearPaid); clearPaid = setTimeout(() => { prepaid.length = 0; }, ms); };
   document.addEventListener("pointerdown", (e) => {
     flush();
-    buzz = false;
     away = null;
     clearTimeout(clearPaid);
     prepaid.length = 0;
@@ -1203,10 +1190,9 @@
     t.closest("button, label.toggle")?.classList.add("pressing");
     const hold = t.closest(".key:not(:disabled), #notes:not(:disabled)");
     if (hold) { hold.classList.toggle("was-on", hold.getAttribute("aria-pressed") === "true"); hold.classList.add("held"); heldAt = performance.now(); }
-    const names = pressSounds(t, open);
-    buzz = names.length > 0;
     const body = e.pointerType === "touch" && t.closest(".sheet-body");
     if (body && body.scrollHeight > body.clientHeight + 1) return;
+    const names = pressSounds(t, open);
     names.forEach(sfx);
     prepaid.push(...names);
   }, true);
@@ -1233,7 +1219,7 @@
   // The pressed look is a class rather than :active, so it clears the moment a press turns into a scroll.
   const unpress = () => document.querySelectorAll(".pressing").forEach((el) => el.classList.remove("pressing"));
   // A press that turns into a scroll is dropped: its pressed look clears, its release does nothing, and its sounds lapse.
-  const dropPress = () => { pressed = null; acted = null; away = null; buzz = false; unpress(); unhold(); settle(0); };
+  const dropPress = () => { pressed = null; acted = null; away = null; unpress(); unhold(); settle(0); };
   document.addEventListener("scroll", () => { if (pressed || away || document.querySelector(".pressing")) dropPress(); }, true);
   window.addEventListener("pointerup", (e) => {
     if (paused) { if (e.pointerId === resumeId) setPaused(false); resumeId = null; return; }
@@ -1254,12 +1240,9 @@
     const wait = el.classList.contains("held") ? HOLD_MIN_MS - (performance.now() - heldAt) : 0;
     if (wait > 0) { clearTimeout(unholdTimer); settle(wait + 120); pending = { fire, timer: setTimeout(fire, wait) }; } else fire();
   }, true);
-  window.addEventListener("pointercancel", () => { pressed = null; away = null; buzz = false; unpress(); unholdSoon(0); settle(120); }, true);
-  // A press that made a sound buzzes as the finger lifts, since iOS only allows the haptic then.
-  let buzz = false;
-  window.addEventListener("touchend", () => { if (buzz) { buzz = false; rumble(); } }, true);
-  window.addEventListener("click", (e) => { if (!haptic.contains(e.target)) settle(0); }, true);
-  window.addEventListener("click", (e) => { if (!haptic.contains(e.target)) unhold(); });
+  window.addEventListener("pointercancel", () => { pressed = null; away = null; unpress(); unholdSoon(0); settle(120); }, true);
+  window.addEventListener("click", () => settle(0), true);
+  window.addEventListener("click", unhold);
 
   // Boot
   const saved = store.get(KEY, null);
