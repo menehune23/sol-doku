@@ -570,7 +570,7 @@
 
   function fillResults() {
     const prev = S.prevBest;
-    const record = !S.hints && (!prev || Math.floor(S.elapsed) < prev);
+    const record = !S.hideTime && !S.hints && (!prev || Math.floor(S.elapsed) < prev);
     const flawless = !S.hints && !S.mistakes;
     const streak = flawless && S.streak;
     const bestStreak = bestStreaks()[S.level] || 0;
@@ -578,11 +578,13 @@
     const row = ([k, v, hl, pulse]) => `<div class="stat${hl ? " starred" : pulse ? " pulsed" : ""}"><dt>${k}</dt><dd class="${hl || pulse ? "record" : ""}"><span>${v}</span>${hl ? starSVG(hl) : ""}</dd></div>`;
     $("#win-stats").innerHTML = [
       [["Level", levelName(S.level)]],
-      [[record ? "Time • new best" : "Time", fmt(S.elapsed), record && "new record"], ["Previous best", prev ? fmt(prev) : "—"]],
+      !S.hideTime && [[record ? "Time • new best" : "Time", fmt(S.elapsed), record && "new record"], ["Previous best", prev ? fmt(prev) : "—"]],
       [["Hints used", S.hints], ["Errors", S.mistakes, null, !S.mistakes], streak && [newBestStreak ? "Flawless streak • new best" : "Flawless streak", streak, newBestStreak && "new best streak"], !newBestStreak && ["Best flawless streak", bestStreak]],
     ]
+      .filter(Boolean)
       .map((group) => group.filter(Boolean).map(row).join(""))
       .join('<div class="stat-div" role="separator"></div>');
+    $("#win-note").textContent = S.hideTime ? "Hints used — flawless streak reset" : "Hints used — time record disabled, flawless streak reset";
     $("#win-note").hidden = !S.hints;
   }
 
@@ -593,11 +595,13 @@
     sfx("solved");
     revUp = true;
     S.history = [];
+    // A time hidden at the solve stays out of the results and the best times.
+    S.hideTime = !settings.timer;
     const best = store.get(BEST_KEY, {});
     const prev = best[S.level];
     S.prevBest = prev ?? null;
     const t = Math.floor(S.elapsed);
-    if (!S.hints && (!prev || t < prev)) {
+    if (!S.hideTime && !S.hints && (!prev || t < prev)) {
       best[S.level] = t;
       store.set(BEST_KEY, best);
     }
