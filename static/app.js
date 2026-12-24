@@ -33,7 +33,8 @@
     ["easy", "Easy", 1, "Most cells filled · gentle start"],
     ["medium", "Medium", 2, "Lots of clues · singles only"],
     ["hard", "Hard", 3, "Fewer clues · hidden singles"],
-    ["expert", "Expert", 4, "Needs pairs & locked candidates"],
+    ["expert", "Expert", 4, "Needs pairs or locked candidates"],
+    ["master", "Master", 5, "Needs X-Wing or Y-Wing"],
   ];
   const COLORS = [
     ["ember", "Oxide", "#DE8A33"],
@@ -949,7 +950,7 @@
     const bests = bestStreaks();
     $("#levels").innerHTML = LEVELS.map(
       ([id, name, pips, desc]) => `<button type="button" class="level-option" role="radio" data-level="${id}" aria-checked="${id === pendingLevel}">
-        <span class="pips">${[1, 2, 3, 4].map((n) => `<i class="${n <= pips ? "on" : ""}"></i>`).join("")}</span>
+        <span class="pips">${LEVELS.map((_, n) => `<i class="${n < pips ? "on" : ""}"></i>`).join("")}</span>
         <span><strong>${name}</strong><small>${desc}</small></span>
         <dl class="best"><dt>Best time</dt><dd>${best[id] ? fmt(best[id]) : "—"}</dd><dt>Flawless streak</dt><dd>${streaks[id] || 0} / best ${bests[id] || 0}</dd></dl>
       </button>`

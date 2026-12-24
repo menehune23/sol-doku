@@ -78,9 +78,12 @@ const Sudoku = (() => {
     return Array.from(out);
   }
 
-  // Human-style solver. Returns the hardest technique tier needed:
-  // 1 = singles, 2 = locked candidates / pairs, Infinity = needs guessing.
-  function grade(grid, maxTier = 2) {
+  // Techniques, easiest first. The grader always uses the easiest one that makes progress.
+  const T = { naked: 1, hidden: 2, locked: 4, pairs: 8, xwing: 16, ywing: 32 };
+  const ANY = 63;
+
+  // Human-style solver. Returns the set of techniques it needed, as T bits, using only those in allow, or -1 when they aren't enough.
+  function grade(grid, allow = ANY) {
     const val = Int8Array.from(grid);
     const cand = new Uint16Array(81);
     for (let i = 0; i < 81; i++) {
@@ -94,17 +97,17 @@ const Sudoku = (() => {
       const b = ~(1 << (d - 1));
       for (const p of PEERS[i]) cand[p] &= b;
     };
-    let tier = 0;
+    let used = 0;
     for (;;) {
       let empty = 0, progress = false;
       for (let i = 0; i < 81; i++) {
         if (val[i]) continue;
         empty++;
-        if (!cand[i]) return Infinity;
+        if (!cand[i]) return -1;
         if (bitCount(cand[i]) === 1) { place(i, lowDigit(cand[i])); progress = true; }
       }
-      if (!empty) return tier;
-      if (progress) { tier = Math.max(tier, 1); continue; }
+      if (!empty) return used;
+      if (progress) { used |= T.naked; continue; }
       for (const u of UNITS) {
         for (let d = 1; d <= 9; d++) {
           const b = 1 << (d - 1);
@@ -113,14 +116,15 @@ const Sudoku = (() => {
           if (n === 1) { place(pos, d); progress = true; }
         }
       }
-      if (progress) { tier = Math.max(tier, 1); continue; }
-      if (maxTier < 2) return Infinity;
-      if (eliminate(cand)) { tier = 2; continue; }
-      return Infinity;
+      if (progress) { used |= T.hidden; continue; }
+      const t = eliminate(cand, allow);
+      if (!t) return -1;
+      used |= t;
     }
   }
 
-  function eliminate(cand) {
+  // Removes candidates with the easiest technique in allow that can. Returns that technique's T bit, or 0.
+  function eliminate(cand, allow = ANY) {
     let changed = false;
     const strip = (cells, mask, keep) => {
       for (const i of cells) {
@@ -128,6 +132,7 @@ const Sudoku = (() => {
         cand[i] &= ~mask; changed = true;
       }
     };
+    if (!(allow & T.locked)) return 0;
     // Locked candidates (pointing and claiming).
     for (let u = 0; u < 27; u++) {
       for (let d = 1; d <= 9; d++) {
@@ -142,7 +147,8 @@ const Sudoku = (() => {
         }
       }
     }
-    if (changed) return true;
+    if (changed) return T.locked;
+    if (!(allow & T.pairs)) return 0;
     // Naked pairs.
     for (const u of UNITS) {
       for (let a = 0; a < 9; a++) {
@@ -153,7 +159,7 @@ const Sudoku = (() => {
         }
       }
     }
-    if (changed) return true;
+    if (changed) return T.pairs;
     // Hidden pairs.
     for (const u of UNITS) {
       const where = [];
@@ -168,7 +174,48 @@ const Sudoku = (() => {
         }
       }
     }
-    return changed;
+    if (changed) return T.pairs;
+    if (!(allow & T.xwing)) return 0;
+    // X-Wing: a letter with only two spots in each of two rows, in the same two columns, can't be elsewhere in those columns. Likewise with rows and columns swapped.
+    for (const [lines, cross] of [[0, 9], [9, 0]]) {
+      for (let d = 1; d <= 9; d++) {
+        const b = 1 << (d - 1);
+        const spots = [];
+        for (let l = 0; l < 9; l++) {
+          const pos = UNITS[lines + l].filter((i) => cand[i] & b);
+          spots.push(pos.length === 2 ? pos : null);
+        }
+        const at = lines ? rowOf : colOf;
+        for (let l1 = 0; l1 < 9; l1++) {
+          if (!spots[l1]) continue;
+          for (let l2 = l1 + 1; l2 < 9; l2++) {
+            const p = spots[l1], q = spots[l2];
+            if (!q || at(p[0]) !== at(q[0]) || at(p[1]) !== at(q[1])) continue;
+            const keep = [...p, ...q];
+            strip(UNITS[cross + at(p[0])], b, keep);
+            strip(UNITS[cross + at(p[1])], b, keep);
+          }
+        }
+      }
+    }
+    if (changed) return T.xwing;
+    if (!(allow & T.ywing)) return 0;
+    // Y-Wing: a pivot with candidates AB sees one cell with AC and one with BC, so C can't be in any cell that sees both of those.
+    for (let i = 0; i < 81; i++) {
+      const m = cand[i];
+      if (bitCount(m) !== 2) continue;
+      const wings = PEERS[i].filter((p) => bitCount(cand[p]) === 2 && bitCount(cand[p] & m) === 1);
+      for (let x = 0; x < wings.length; x++) {
+        for (let y = x + 1; y < wings.length; y++) {
+          const a = cand[wings[x]], c = cand[wings[y]];
+          const z = a & c & ~m;
+          if (!z || (a & m) === (c & m)) continue;
+          const seesY = new Set(PEERS[wings[y]]);
+          strip(PEERS[wings[x]].filter((p) => seesY.has(p)), z, [i]);
+        }
+      }
+    }
+    return changed ? T.ywing : 0;
   }
 
   // The cells a solver could fill next from grid: singles first, then singles after eliminations. Each step is [cell, digit].
@@ -194,11 +241,14 @@ const Sudoku = (() => {
     }
   }
 
+  // allow: the techniques a grid may use. need: groups of techniques; the grid must need at least one from each, so each level needs what the one below it does.
+  const PAIRS = T.locked | T.pairs, WINGS = T.xwing | T.ywing;
   const LEVELS = {
-    easy: { minClues: 45, maxTier: 1, wantTier: 1 },
-    medium: { minClues: 38, maxTier: 1, wantTier: 1 },
-    hard: { minClues: 30, maxTier: 1, wantTier: 1 },
-    expert: { minClues: 25, maxTier: 2, wantTier: 2 },
+    easy: { minClues: 45, allow: T.naked | T.hidden, need: [] },
+    medium: { minClues: 38, allow: T.naked | T.hidden, need: [] },
+    hard: { minClues: 30, allow: T.naked | T.hidden, need: [T.hidden] },
+    expert: { minClues: 25, allow: T.naked | T.hidden | PAIRS, need: [T.hidden, PAIRS] },
+    master: { minClues: 22, allow: ANY, need: [T.hidden, PAIRS, WINGS] },
   };
 
   function dig(solution, cfg) {
@@ -209,7 +259,7 @@ const Sudoku = (() => {
       const pair = i === 40 ? [40] : [i, 80 - i];
       if (clues - pair.length < cfg.minClues) continue;
       for (const p of pair) puzzle[p] = 0;
-      const ok = countSolutions(puzzle, 2) === 1 && (cfg.maxTier === Infinity || grade(puzzle, cfg.maxTier) <= cfg.maxTier);
+      const ok = countSolutions(puzzle, 2) === 1 && grade(puzzle, cfg.allow) >= 0;
       if (ok) clues -= pair.length;
       else for (const p of pair) puzzle[p] = solution[p];
     }
@@ -224,14 +274,15 @@ const Sudoku = (() => {
     do {
       const solution = randomSolution();
       const { puzzle, clues } = dig(solution, cfg);
-      const tier = grade(puzzle, 2);
-      const score = (tier === cfg.wantTier ? 1000 : 0) - clues;
-      if (!best || score > best.score) best = { puzzle, solution, clues, tier, score };
-      if (tier === cfg.wantTier && (clues <= cfg.minClues + 2 || Date.now() - start > 400)) break;
+      const used = grade(puzzle, cfg.allow);
+      const met = cfg.need.filter((m) => used & m).length, fits = met === cfg.need.length;
+      const score = (fits ? 1000 : 0) + met * 100 - clues;
+      if (!best || score > best.score) best = { puzzle, solution, clues, used, fits, score };
+      if (fits && (clues <= cfg.minClues + 2 || Date.now() - start > 400)) break;
     } while (Date.now() - start < budgetMs);
-    return { level, puzzle: best.puzzle, solution: best.solution, clues: best.clues, tier: best.tier };
+    return { level, puzzle: best.puzzle, solution: best.solution, clues: best.clues, used: best.used, fits: best.fits };
   }
 
-  return { generate, solve, countSolutions, grade, nextSteps, PEERS, UNITS, rowOf, colOf, boxOf };
+  return { generate, solve, countSolutions, grade, T, LEVELS, nextSteps, PEERS, UNITS, rowOf, colOf, boxOf };
 })();
 if (typeof module !== "undefined") module.exports = Sudoku;

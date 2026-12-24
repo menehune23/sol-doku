@@ -4,7 +4,7 @@ A sci-fi Sudoku played with [Sol](https://github.com/menehune23/sol) letters.
 
 **Play:** https://menehune23.github.io/sol-doku/
 
-- Procedurally generated puzzles with a unique solution, in Easy, Medium, Hard and Expert.
+- Procedurally generated puzzles with a unique solution, in Easy, Medium, Hard, Expert, and Master.
 - Each puzzle uses 9 random Sol letters, shown in Sol order.
 - An optional Sol guide shows the selected letter's Solat and an example word.
 - Notes, undo, hints, timer and errors, each optional in Settings.
