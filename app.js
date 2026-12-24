@@ -1182,6 +1182,9 @@
     if (paused) { if (e.isPrimary) resumeId = e.pointerId; return; }
     if (e.button !== 0 || !e.isPrimary) return;
     const t = e.target, open = document.querySelector("dialog[open]");
+    // A touch on the edge between two writable cells could be meant for either, so it does nothing, and the browser's click is dropped.
+    const cell = !open && e.pointerType !== "mouse" && t.closest(".cell");
+    if (cell && outsideHit(cell, e)) { acted = { el: cell, until: performance.now() + 700 }; return; }
     // Tapping away deselects on release, so a drag or scroll doesn't count.
     if (!open && !t.closest("button, a, input, label, dialog, #board, .controls")) { away = { id: e.pointerId, x: e.clientX, y: e.clientY }; return; }
     pressed = t.closest("button:not(:disabled)");
@@ -1206,6 +1209,16 @@
   const unholdSoon = (ms) => { clearTimeout(unholdTimer); unholdTimer = setTimeout(unhold, Math.max(ms, HOLD_MIN_MS - (performance.now() - heldAt))); };
   // A release on the pressed button acts right there, instead of waiting for the browser's click, which a slightly shifted or long touch never sends. The browser's own click, if it does come, is dropped.
   const SLOP = 10;
+  // Between two writable cells, the outer 5% of each cell, but no more than leaves 24 px (the WCAG minimum target), ignores touches. Edges next to a given or the grid's border respond all the way out.
+  const CELL_HIT = 0.9, CELL_HIT_MIN = 24;
+  const outsideHit = (el, e) => {
+    const i = +el.dataset.i, row = Math.floor(i / 9), col = i % 9;
+    if (fixed(i)) return false;
+    const r = el.getBoundingClientRect(), m = (r.width - Math.max(r.width * CELL_HIT, CELL_HIT_MIN)) / 2;
+    const x = e.clientX - r.left, y = e.clientY - r.top, open = (k) => !fixed(k);
+    return (x < m && col > 0 && open(i - 1)) || (x > r.width - m && col < 8 && open(i + 1))
+      || (y < m && row > 0 && open(i - 9)) || (y > r.height - m && row < 8 && open(i + 9));
+  };
   const BOUNCE_MS = 120;
   let pressed = null, pressId = -1, acted = null, pending = null, lastAct = { el: null, at: 0 }, away = null;
   window.addEventListener("pointermove", (e) => { if (away && e.pointerId === away.id && Math.hypot(e.clientX - away.x, e.clientY - away.y) > SLOP) away = null; }, true);
