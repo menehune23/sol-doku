@@ -1182,6 +1182,9 @@
     if (paused) { if (e.isPrimary) resumeId = e.pointerId; return; }
     if (e.button !== 0 || !e.isPrimary) return;
     const t = e.target, open = document.querySelector("dialog[open]");
+    // A touch outside a cell's hit circle could be meant for its neighbor, so it does nothing, and the browser's click is dropped.
+    const cell = !open && e.pointerType !== "mouse" && t.closest(".cell");
+    if (cell && outsideHit(cell, e)) { acted = { el: cell, until: performance.now() + 700 }; return; }
     // Tapping away deselects on release, so a drag or scroll doesn't count.
     if (!open && !t.closest("button, a, input, label, dialog, #board, .controls")) { away = { id: e.pointerId, x: e.clientX, y: e.clientY }; return; }
     pressed = t.closest("button:not(:disabled)");
@@ -1206,6 +1209,12 @@
   const unholdSoon = (ms) => { clearTimeout(unholdTimer); unholdTimer = setTimeout(unhold, Math.max(ms, HOLD_MIN_MS - (performance.now() - heldAt))); };
   // A release on the pressed button acts right there, instead of waiting for the browser's click, which a slightly shifted or long touch never sends. The browser's own click, if it does come, is dropped.
   const SLOP = 10;
+  // A cell takes touches only inside a centered circle 75% of its width across.
+  const CELL_HIT = 0.75;
+  const outsideHit = (el, e) => {
+    const r = el.getBoundingClientRect();
+    return Math.hypot(e.clientX - (r.left + r.width / 2), e.clientY - (r.top + r.height / 2)) > (r.width * CELL_HIT) / 2;
+  };
   const BOUNCE_MS = 120;
   let pressed = null, pressId = -1, acted = null, pending = null, lastAct = { el: null, at: 0 }, away = null;
   window.addEventListener("pointermove", (e) => { if (away && e.pointerId === away.id && Math.hypot(e.clientX - away.x, e.clientY - away.y) > SLOP) away = null; }, true);
