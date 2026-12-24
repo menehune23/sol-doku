@@ -1182,7 +1182,7 @@
     if (paused) { if (e.isPrimary) resumeId = e.pointerId; return; }
     if (e.button !== 0 || !e.isPrimary) return;
     const t = e.target, open = document.querySelector("dialog[open]");
-    // A touch outside a cell's hit circle could be meant for its neighbor, so it does nothing, and the browser's click is dropped.
+    // A touch outside a cell's hit square could be meant for its neighbor, so it does nothing, and the browser's click is dropped.
     const cell = !open && e.pointerType !== "mouse" && t.closest(".cell");
     if (cell && outsideHit(cell, e)) { acted = { el: cell, until: performance.now() + 700 }; return; }
     // Tapping away deselects on release, so a drag or scroll doesn't count.
@@ -1209,11 +1209,11 @@
   const unholdSoon = (ms) => { clearTimeout(unholdTimer); unholdTimer = setTimeout(unhold, Math.max(ms, HOLD_MIN_MS - (performance.now() - heldAt))); };
   // A release on the pressed button acts right there, instead of waiting for the browser's click, which a slightly shifted or long touch never sends. The browser's own click, if it does come, is dropped.
   const SLOP = 10;
-  // A cell takes touches only inside a centered circle 90% of its width across, but at least 24 px, the WCAG minimum target.
+  // A cell takes touches only inside a centered square 90% of its width, but at least 24 px, the WCAG minimum target.
   const CELL_HIT = 0.9, CELL_HIT_MIN = 24;
   const outsideHit = (el, e) => {
     const r = el.getBoundingClientRect();
-    return Math.hypot(e.clientX - (r.left + r.width / 2), e.clientY - (r.top + r.height / 2)) > Math.max(r.width * CELL_HIT, CELL_HIT_MIN) / 2;
+    return Math.max(Math.abs(e.clientX - (r.left + r.width / 2)), Math.abs(e.clientY - (r.top + r.height / 2))) > Math.max(r.width * CELL_HIT, CELL_HIT_MIN) / 2;
   };
   const BOUNCE_MS = 120;
   let pressed = null, pressId = -1, acted = null, pending = null, lastAct = { el: null, at: 0 }, away = null;
