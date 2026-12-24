@@ -55,6 +55,7 @@ The selected key acts as a brush. Only one brush is active at a time: one of the
 - **Eraser:** with the eraser selected, tapping a letter you wrote erases it. In Notes mode it also clears notes from empty cells. The eraser is disabled when there's nothing it could clear.
 - **Tapping away:** tapping empty space outside the grid and controls deselects the key. This happens on release, and only if the finger moved 10 px or less, so a drag or scroll doesn't count.
 - **Starting cells:** given letters and hinted letters can't be erased or changed.
+- **Edge buffer:** where two writable cells meet, the outer 5% of each cell ignores touches, but never so much that less than 24 px responds. Touches there do nothing, so a tap between cells can't land on the wrong one. Givens, and edges next to a given or the grid border, respond all the way out. Mouse clicks use the whole cell.
 - **Completed letters:** a key shows a checkmark once all nine of its letters are on the grid. With Errors on, only correct letters count.
 - **Keyboard:** 1–9 select keys, Escape deselects, Backspace, Delete, or 0 toggle the eraser, N toggles Notes, H asks for a hint, and Ctrl or Cmd+Z undoes. On desktop, a right-click anywhere toggles Notes.
 
