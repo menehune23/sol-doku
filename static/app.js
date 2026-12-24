@@ -33,8 +33,8 @@
     ["easy", "Easy", 1, "Most cells filled · gentle start"],
     ["medium", "Medium", 2, "Lots of clues · singles only"],
     ["hard", "Hard", 3, "Fewer clues · hidden singles"],
-    ["expert", "Expert", 4, "Needs pairs or locked candidates"],
-    ["master", "Master", 5, "Needs X-Wing or Y-Wing"],
+    ["expert", "Expert", 4, "Adds pairs & locked candidates"],
+    ["master", "Master", 5, "Adds X-Wing & Y-Wing"],
   ];
   const COLORS = [
     ["ember", "Oxide", "#DE8A33"],
