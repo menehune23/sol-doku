@@ -38,13 +38,13 @@ The layout is sized in rem, and the root font size scales between 16 px and 1.62
 - Each grid uses nine Sol letters picked at random from the 35, shown in Sol order on the keypad.
 - Generation takes up to 2.5 s, behind a "Generating grid" screen.
 
-| Level | Adds techniques |
-|---|---|
-| Easy (default) | Full house, and hidden singles in a box |
-| Medium | Hidden singles in a row or column, and naked singles |
-| Hard | Locked candidates, and naked pairs |
-| Expert | X-Wing, hidden pairs, and naked and hidden triples |
-| Master | Swordfish, Skyscraper, 2-String Kite, Y-Wing, XYZ-Wing, W-Wing, and simple coloring |
+| Level | Description | Adds techniques |
+|---|---|---|
+| Easy (default) | New to Sudoku | Full house, and hidden singles in a box |
+| Medium | Comfortable with the basics | Hidden singles in a row or column, and naked singles |
+| Hard | Ready for notes | Locked candidates, and naked pairs |
+| Expert | Experienced solvers | X-Wing, hidden pairs, and naked and hidden triples |
+| Master | Seasoned pattern hunters | Swordfish, Skyscraper, 2-String Kite, Y-Wing, XYZ-Wing, W-Wing, and simple coloring |
 
 ## Playing
 
