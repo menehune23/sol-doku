@@ -34,15 +34,17 @@ The layout is sized in rem, and the root font size scales between 16 px and 1.62
 
 - Every grid is generated on the device. It has exactly one solution, and its clues are placed symmetrically.
 - **No guessing:** every grid can be solved by logic alone, using only the techniques its level needs. The generator only removes a clue if the grid still has exactly one solution and can still be finished that way.
+- Each level adds techniques. A grid needs at least one of its level's own techniques, and it may need any mix of those and the ones below.
 - Each grid uses nine Sol letters picked at random from the 35, shown in Sol order on the keypad.
 - Generation takes up to 2.5 s, behind a "Generating grid" screen.
 
-| Level | Description | Minimum clues | Solving needs |
-|---|---|---|---|
-| Easy (default) | Most cells filled · gentle start | 45 | Singles |
-| Medium | Lots of clues · singles only | 38 | Singles |
-| Hard | Fewer clues · hidden singles | 30 | Hidden singles |
-| Expert | Needs pairs & locked candidates | 25 | Pairs and locked candidates |
+| Level | Adds techniques |
+|---|---|
+| Easy (default) | Full house, and hidden singles in a box |
+| Medium | Hidden singles in a row or column, and naked singles |
+| Hard | Locked candidates, and naked pairs |
+| Expert | X-Wing, hidden pairs, and naked and hidden triples |
+| Master | Swordfish, Skyscraper, 2-String Kite, Y-Wing, XYZ-Wing, W-Wing, and simple coloring |
 
 ## Playing
 
