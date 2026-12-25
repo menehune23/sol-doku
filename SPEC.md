@@ -35,6 +35,7 @@ The layout is sized in rem, and the root font size scales between 16 px and 1.62
 - Every grid is generated on the device. It has exactly one solution, and its clues are placed symmetrically.
 - **No guessing:** every grid can be solved by logic alone, using only the techniques its level needs. The generator only removes a clue if the grid still has exactly one solution and can still be finished that way.
 - Each level adds techniques. A grid needs at least one of its level's own techniques, and it may need any mix of those and the ones below.
+- Easy grids keep at least 40 clues, so beginners have more places to start. Other levels have no clue minimum.
 - Each grid uses nine Sol letters picked at random from the 35, shown in Sol order on the keypad.
 - Generation takes up to 2.5 s, behind a "Generating grid" screen.
 
