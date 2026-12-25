@@ -30,11 +30,11 @@
   };
   const MAX_HINTS = 3;
   const LEVELS = [
-    ["easy", "Easy", 1],
-    ["medium", "Medium", 2],
-    ["hard", "Hard", 3],
-    ["expert", "Expert", 4],
-    ["master", "Master", 5],
+    ["easy", "Easy", 1, "New to Sudoku"],
+    ["medium", "Medium", 2, "Comfortable with the basics"],
+    ["hard", "Hard", 3, "Ready for notes"],
+    ["expert", "Expert", 4, "Experienced solvers"],
+    ["master", "Master", 5, "Seasoned pattern hunters"],
   ];
   const COLORS = [
     ["ember", "Oxide", "#DE8A33"],
@@ -949,9 +949,9 @@
     const streaks = store.get(STREAK_KEY, {});
     const bests = bestStreaks();
     $("#levels").innerHTML = LEVELS.map(
-      ([id, name, pips]) => `<button type="button" class="level-option" role="radio" data-level="${id}" aria-checked="${id === pendingLevel}">
+      ([id, name, pips, desc]) => `<button type="button" class="level-option" role="radio" data-level="${id}" aria-checked="${id === pendingLevel}">
         <span class="pips">${LEVELS.map((_, n) => `<i class="${n < pips ? "on" : ""}"></i>`).join("")}</span>
-        <strong>${name}</strong>
+        <span><strong>${name}</strong><small>${desc}</small></span>
         <dl class="best"><dt>Best time</dt><dd>${best[id] ? fmt(best[id]) : "—"}</dd><dt>Flawless streak</dt><dd>${streaks[id] || 0} / best ${bests[id] || 0}</dd></dl>
       </button>`
     ).join("");
