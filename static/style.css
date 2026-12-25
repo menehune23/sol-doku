@@ -729,7 +729,8 @@ dialog.sheet.closing::backdrop { opacity: 0; }
   border-radius: var(--radius);
   background: var(--surface-2);
 }
-.level-option .pips { display: flex; gap: 0.1875rem; }
+/* The pips sit on the level name's line, so they center on the name rather than the whole card. */
+.level-option .pips { display: flex; align-items: center; align-self: start; gap: 0.1875rem; font-size: 1rem; height: 1lh; }
 .level-option .pips i { width: 0.3125rem; height: 1rem; background: #5A5A5A; transform: skewX(-15deg); }
 .level-option .pips i.on { background: var(--accent); }
 .level-option strong { display: block; font-size: 1rem; letter-spacing: 0.06em; text-transform: uppercase; }
