@@ -344,13 +344,16 @@ const Sudoku = (() => {
     }
   }
 
+  // Easy keeps more clues, so a beginner has more footholds while learning the Sol letters.
+  const MIN_CLUES = { easy: 40 };
+
   // allow: the techniques a grid may use. need: its level's own techniques, at least one of which it must need.
   const LEVELS = {};
   let allow = 0;
   for (const [id, ts] of Object.entries(LEVEL_TECHS)) {
     const need = ts.reduce((m, t) => m | T[t], 0);
     allow |= need;
-    LEVELS[id] = { allow, need };
+    LEVELS[id] = { allow, need, minClues: MIN_CLUES[id] || 0 };
   }
 
   function dig(solution, cfg) {
@@ -359,6 +362,7 @@ const Sudoku = (() => {
     const order = shuffle([...Array(41).keys()]);
     for (const i of order) {
       const pair = i === 40 ? [40] : [i, 80 - i];
+      if (clues - pair.length < cfg.minClues) continue;
       for (const p of pair) puzzle[p] = 0;
       const ok = countSolutions(puzzle, 2) === 1 && grade(puzzle, cfg.allow) >= 0;
       if (ok) clues -= pair.length;
