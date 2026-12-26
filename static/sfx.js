@@ -43,9 +43,9 @@ window.SFX = (() => {
     mistake: [
       {"wave":"square","at":0,"dur":0.09,"f0":185,"gain":0.3917,"attack":0.001,"filter":["lowpass",1400,0.7],"am":[60,0.5]},
       {"wave":"square","at":0.11,"dur":0.13,"f0":185,"gain":0.3917,"attack":0.001,"filter":["lowpass",1400,0.7],"am":[60,0.5]}],
-    // Solved: one long rising sweep that fills the 3s wait and fades out as the results dialog opens.
+    // Solved: one long rising sweep that swells to its loudest at 2s, with the solved glow, then fades out as the results dialog opens.
     solved: [
-      {"wave":"sine","dur":2.8,"f0":160,"f1":1300,"gain":1.5056,"am":[28,0.5],"attack":0.9}],
+      {"wave":"sine","dur":2.8,"f0":160,"f1":1300,"gain":1.5056,"am":[28,0.5],"attack":2}],
     // Reset/New game power cycle: winds down into the scanline, then powers up as the grid springs open.
     reset: [
       {"wave":"sine","at":0.12,"dur":0.18,"f0":200,"f1":75,"curve":"in","hold":0.1,"gain":1.1565,"am":[20,0.4],"attack":0.02},
