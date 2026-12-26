@@ -514,8 +514,8 @@
       copy.setAttribute("aria-hidden", "true");
       copy.inert = true;
       boardEl.after(copy);
-      if (revUp) glowUp(copy);
-      else flicker(copy);
+      flicker(copy, performance.now() + (revUp ? SFX.latency : 0));
+      revUp = false;
       holdGlow();
     } else if (!S.done && peak) {
       peak.remove();
@@ -531,40 +531,25 @@
   }
 
   // A slow pulse between the normal board, where added and starting letters differ, and the uniform bright peak.
-  function flicker(peak, at = performance.now()) {
+  // It starts at its low, so the glow rises gradually from the normal board.
+  function flicker(peak, at) {
     const marks = [...document.querySelectorAll("#solved-btn i")];
     [peak, ...marks].forEach((el) => el.getAnimations().forEach((a) => a.cancel()));
     const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (still) return 1;
-    const frames = (low) => [1, low, 1].map((opacity) => ({ opacity, easing: "ease-in-out" }));
+    if (still) return;
+    const frames = [0, 1, 0].map((opacity) => ({ opacity, easing: "ease-in-out" }));
     const o = { duration: 4000, iterations: Infinity, fill: "backwards" };
     const loop = (anim) => { anim.startTime = at; return anim; };
-    loop(peak.animate(frames(0), o));
+    loop(peak.animate(frames, o));
     // The overlay's brackets are fully out at the pulse's peak and touch the controls at its low.
     marks.forEach((m, k) => {
       const inward = k ? "translate(0.3125rem, -0.3125rem)" : "translate(-0.3125rem, 0.3125rem)";
-      loop(m.animate(["none", inward, "none"].map((transform) => ({ transform, easing: "ease-in-out" })), o));
+      loop(m.animate([inward, "none", inward].map((transform) => ({ transform, easing: "ease-in-out" })), o));
     });
-    return 1;
   }
 
-
-  // The solved glow builds up over the solved sound, then stays at full.
+  // Set on a fresh solve, so the glow waits for the solved sound to reach the speaker.
   let revUp = false;
-  // The glow builds with the solved sound as it's heard, reaching full at its loudest moment.
-  function glowUp(peak) {
-    revUp = false;
-    const { times, levels } = SFX.rise("solved"), ms = times.at(-1) * 1000;
-    // The pulse starts at its peak as the solved sound ends; the glow holds at full until then.
-    const start = performance.now() + SFX.latency, top = flicker(peak, start + SFX.shape("solved").end * 1000);
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const frames = levels.map((l, i) => ({ opacity: l * top, offset: times[i] * 1000 / ms }));
-    const o = { duration: ms, fill: "backwards" };
-    peak.animate(frames, o).startTime = start;
-  }
-
-
-
 
   function fillResults() {
     const prev = S.prevBest;

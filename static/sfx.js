@@ -77,33 +77,6 @@ window.SFX = (() => {
     set enabled(v) { on = v; },
     // How long a sound takes to reach the speaker, in ms, so visuals can wait for it.
     get latency() { return ctx ? ((ctx.outputLatency || 0) + (ctx.baseLatency || 0)) * 1000 : 0; },
-    // How loud a sound seems as it builds, up to its loudest moment: levels 0–1 at times in seconds.
-    // Each layer's envelope is weighted by how well a phone speaker plays its pitch at that moment.
-    rise(name, steps = 64) {
-      const L = SOUNDS[name], end = api.shape(name).end;
-      const amp = (l, t) => {
-        const a = t - (l.at || 0), att = l.attack ?? 0.002, d = l.dur;
-        if (a < 0 || a > d) return 0;
-        if (l.rev) return a < d - att ? 0.001 ** (1 - a / (d - att)) : (d - a) / att;
-        if (a < att) return a / att;
-        const h = att + (l.hold || 0);
-        return a < h ? 1 : 0.001 ** ((a - h) / (d - h));
-      };
-      const pitch = (l, t) => {
-        if (l.wave === "noise") return l.filter ? l.filter[1] : 2000;
-        const a = Math.min(Math.max((t - (l.at || 0)) / l.dur, 0), 1);
-        return l.f1 ? l.f0 * (l.f1 / l.f0) ** a : l.f0;
-      };
-      const heard = (f) => (f / 600) ** 2 / (1 + (f / 600) ** 2);
-      const times = [], levels = [];
-      for (let i = 0; i <= steps; i++) {
-        const t = (i / steps) * end;
-        times.push(t);
-        levels.push(L.reduce((sum, l) => sum + l.gain * amp(l, t) * heard(pitch(l, t)), 0) ** 0.6);
-      }
-      const top = levels.indexOf(Math.max(...levels)), max = levels[top];
-      return { times: times.slice(0, top + 1), levels: levels.slice(0, top + 1).map((v) => v / max) };
-    },
     // One soft electric tick as a spark leaves the sheet. x is where it leaves, from 0 (left) to 1 (right); delay is in seconds.
     spark(x = 0.5, delay = 0) {
       if (!on || ctx?.state !== "running" || document.hidden) return;
