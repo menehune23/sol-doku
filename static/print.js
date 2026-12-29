@@ -47,7 +47,7 @@
     // The solution draws the added letters in light gray, so the starting clues still stand out.
     grid.forEach((v, i) => {
       const d = v || (solved ? solution[i] : 0);
-      if (d) draw(sym[d - 1], L + (i % 9 + 0.5) * cell, gy - (Math.floor(i / 9) + 0.5) * cell, cell * 0.58, v ? 0 : 0.6);
+      if (d) draw(sym[d - 1], L + (i % 9 + 0.5) * cell, gy - (Math.floor(i / 9) + 0.5) * cell, cell * 0.44, v ? 0 : 0.6);
     });
     for (let j = 1; j < 9; j++) {
       const t = j % 3 ? "0.53 G 0.57 w" : "0 G 1.42 w", x = L + j * cell, y = gy - j * cell;

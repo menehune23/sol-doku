@@ -13,9 +13,9 @@
     html { background: #fff; color: #000; -webkit-text-size-adjust: 100%; }
     body { margin: 0; padding: 1rem; font: 1rem/1.3 "Chakra Petch", system-ui, sans-serif; }
     .sheet { width: 100%; max-width: 14cm; margin: 0 auto; }
-    .actions { display: flex; flex-wrap: wrap; gap: 0.5rem; justify-content: center; max-width: 14cm; margin: 0 auto 1rem; }
+    .actions { display: flex; gap: 0.5rem; max-width: 14cm; margin: 0 auto 1rem; }
     .actions #close { margin-right: auto; }
-    .actions button { font: inherit; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; padding: 0.5rem 1rem; border: 1px solid #000; background: #fff; color: #000; }
+    .actions button { font: 600 0.875rem/1.3 "Chakra Petch", system-ui, sans-serif; white-space: nowrap; padding: 0.5rem 0.625rem; border: 1px solid #000; background: #fff; color: #000; }
     .actions [id^="print"] { background: #000; color: #fff; }
     header { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 0.5cm; }
     h1 { margin: 0; font-size: 1.5rem; letter-spacing: 0.06em; text-transform: uppercase; }
@@ -26,7 +26,7 @@
     .grid div:nth-child(n+73) { border-bottom-width: 0; }
     .grid div:nth-child(9n+3), .grid div:nth-child(9n+6) { border-right: 0.5mm solid #000; }
     .grid div:nth-child(n+19):nth-child(-n+27), .grid div:nth-child(n+46):nth-child(-n+54) { border-bottom: 0.5mm solid #000; }
-    .sym { width: 58%; height: 58%; fill: currentColor; overflow: visible; }
+    .sym { width: 44%; height: 44%; fill: currentColor; overflow: visible; }
     .key { list-style: none; margin: 0.6cm 0 0; padding: 0; }
     .key li { display: grid; grid-template-columns: 0.55cm 2.2em 1fr; align-items: center; gap: 0.4cm; height: 0.72cm; }
     .key .sym { width: 0.45cm; height: 0.45cm; }
@@ -49,9 +49,9 @@
     <ul class="key" id="key" aria-label="Letters"></ul>
     <footer>menehune23.github.io/sol-doku</footer>
   </main>
-  <script src="sol.js?v=1.4.3-rc.7"></script>
-  <script src="solat.js?v=1.4.3-rc.7"></script>
-  <script src="pdffonts.js?v=1.4.3-rc.7"></script>
-  <script src="print.js?v=1.4.3-rc.7"></script>
+  <script src="sol.js?v=1.4.3-rc.8"></script>
+  <script src="solat.js?v=1.4.3-rc.8"></script>
+  <script src="pdffonts.js?v=1.4.3-rc.8"></script>
+  <script src="print.js?v=1.4.3-rc.8"></script>
 </body>
 </html>
