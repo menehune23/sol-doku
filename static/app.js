@@ -949,11 +949,11 @@
     else if (r.top < q.top + fade) body.scrollTop -= q.top + fade - r.top;
   }
   $("#open-new").addEventListener("click", openNew);
-  // The print page gets the starting clues, letters, and level in its address, so it needs no saved data.
-  $("#print").addEventListener("click", () => {
-    if (!S) return;
-    const q = new URLSearchParams({ level: levelName(S.level), sym: S.sym.slice(1).join("."), grid: S.puzzle.map((v) => v || 0).join("") });
-    window.open("print.html#" + q, "_blank");
+  // The print page gets the grid, letters, and level in its address, so it needs no saved data.
+  $("#print").addEventListener("click", (e) => {
+    if (!S) return e.preventDefault();
+    const q = new URLSearchParams({ level: levelName(S.level), sym: S.sym.slice(1).join("."), grid: S.puzzle.map((v) => v || 0).join(""), solution: S.solution.join("") });
+    e.currentTarget.href = "print.html#" + q;
   });
   $("#pause").addEventListener("click", () => { if (S && $("#loading").hidden) { setPaused(true); save(); } });
   // The grid collapses to a scanline, swaps, and powers back on, in time with the reset sound.

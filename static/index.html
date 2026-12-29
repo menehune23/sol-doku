@@ -38,7 +38,7 @@
       [100, 500, 1500].forEach(function (t) { setTimeout(fit, t); });
     })();
   </script>
-  <link rel="stylesheet" href="style.css?v=1.4.3-rc.3">
+  <link rel="stylesheet" href="style.css?v=1.4.3-rc.4">
 </head>
 <body>
   <main class="app" id="app">
@@ -106,8 +106,9 @@
         <div class="sol-guide" id="sol-block" aria-live="polite"><span>Solat</span><span class="readout" id="stat-sol">—</span><span class="sol-ex" id="stat-sol-ex"></span></div>
         <a class="info" href="https://github.com/menehune23/sol" target="_blank" rel="noopener" aria-label="What is Sol?" title="What is Sol?"><span id="info-text">What is Sol?</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7v1"/></svg></a>
       </div>
+      <a class="print-link" id="print" href="print.html" target="_blank">Print this grid</a>
       <button type="button" class="debug-solve" id="debug-solve" hidden>Solve</button>
-      <span class="version" id="version" aria-label="Version 1.4.3-rc.3">v1.4.3-rc.3</span>
+      <span class="version" id="version" aria-label="Version 1.4.3-rc.4">v1.4.3-rc.4</span>
     </footer>
     <div class="pause-scrim" aria-hidden="true"></div>
   </main>
@@ -169,7 +170,6 @@
       <label class="toggle"><span><strong>Auto-clear notes</strong><small>Remove placed letters from notes</small></span><input type="checkbox" id="set-autonotes" role="switch"><i aria-hidden="true"></i></label>
       <label class="toggle"><span><strong>Sol guide</strong><small>Show the selected letter's Solat</small></span><input type="checkbox" id="set-sol" role="switch"><i aria-hidden="true"></i></label>
     </div>
-    <button class="btn ghost" id="print">Print grid</button>
     <button class="btn ghost" id="clear-data">Clear settings / data</button>
     <div class="sheet-actions">
       <button class="btn" data-close>Done</button>
@@ -195,10 +195,10 @@
     <div class="scan"><div class="bars"><i></i><i></i><i></i><i></i><i></i></div><span>Generating grid</span></div>
   </div>
 
-  <script src="sudoku.js?v=1.4.3-rc.3"></script>
-  <script src="sol.js?v=1.4.3-rc.3"></script>
-  <script src="sfx.js?v=1.4.3-rc.3"></script>
-  <script src="solat.js?v=1.4.3-rc.3"></script>
-  <script src="app.js?v=1.4.3-rc.3"></script>
+  <script src="sudoku.js?v=1.4.3-rc.4"></script>
+  <script src="sol.js?v=1.4.3-rc.4"></script>
+  <script src="sfx.js?v=1.4.3-rc.4"></script>
+  <script src="solat.js?v=1.4.3-rc.4"></script>
+  <script src="app.js?v=1.4.3-rc.4"></script>
 </body>
 </html>
