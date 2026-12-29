@@ -49,7 +49,8 @@
       const d = v || (solved ? solution[i] : 0);
       if (d) draw(sym[d - 1], L + (i % 9 + 0.5) * cell, gy - (Math.floor(i / 9) + 0.5) * cell, cell * 0.44, v ? 0 : 0.6);
     });
-    for (let j = 1; j < 9; j++) {
+    // Thin cell lines go first, so the thick box lines sit on top where they cross.
+    for (const j of [1, 2, 4, 5, 7, 8, 3, 6]) {
       const t = j % 3 ? "0.53 G 0.57 w" : "0 G 1.42 w", x = L + j * cell, y = gy - j * cell;
       out.push(`${t} ${n(x)} ${n(gy)} m ${n(x)} ${n(gy - 9 * cell)} l S ${n(L)} ${n(y)} m ${n(R)} ${n(y)} l S`);
     }
