@@ -6,7 +6,21 @@
   const digits = (k) => (q.get(k) || "").split("").map(Number);
   const grid = digits("grid"), solution = digits("solution");
   const ok = sym.length === 9 && grid.length === 81;
-  const glyph = (k) => `<svg class="sym" viewBox="${window.SOL.box.join(" ")}" aria-hidden="true"><path transform="scale(1,-1)" d="${window.SOL.glyphs[k]}"/></svg>`;
+  const [, , bw, bh] = window.SOL.box;
+  // Each glyph's ink is centered on its spot, measured once in a hidden SVG.
+  const ns = "http://www.w3.org/2000/svg", probe = document.body.appendChild(document.createElementNS(ns, "svg")), mid = {};
+  probe.style.cssText = "position: absolute; width: 0; height: 0";
+  const center = (k) => mid[k] ||= (() => {
+    const p = probe.appendChild(document.createElementNS(ns, "path"));
+    p.setAttribute("d", window.SOL.glyphs[k]);
+    const b = p.getBBox();
+    p.remove();
+    return [b.x + b.width / 2, b.y + b.height / 2];
+  })();
+  const glyph = (k) => {
+    const [cx, cy] = center(k);
+    return `<svg class="sym" viewBox="${cx - bw / 2} ${-cy - bh / 2} ${bw} ${bh}" aria-hidden="true"><path transform="scale(1,-1)" d="${window.SOL.glyphs[k]}"/></svg>`;
+  };
   if (ok) {
     $("#level").textContent = q.get("level") || "";
     $("#grid").innerHTML = grid.map((v) => `<div>${v ? glyph(sym[v - 1]) : ""}</div>`).join("");
@@ -21,8 +35,7 @@
     // Text starts at x, y; a slant draws a sloped version, as the game does for italics.
     const text = (x, y, f, size, t, { gray = 0, spacing = 0, slant = 0 } = {}) =>
       out.push(`${gray} g BT /${f} ${size} Tf ${n(spacing)} Tc 1 0 ${slant} 1 ${n(x)} ${n(y)} Tm (${t.replace(/[\\()]/g, "\\$&")}) Tj ET`);
-    // Sol glyphs are drawn in font units, then scaled to fit a box of the given height centered at x, y.
-    const [bx, , bw, bh] = window.SOL.box;
+    // Sol glyphs are drawn in font units, scaled to fit a box of the given height, with their ink centered at x, y.
     const draw = (k, x, y, h, gray = 0) => {
       const s = h / bh;
       const path = window.SOL.glyphs[k].replace(/([MLHVCZ])([^MLHVCZ]*)/g, (_, c, a) => {
@@ -38,7 +51,7 @@
         }
         return r;
       });
-      out.push(`q ${n(s)} 0 0 ${n(s)} ${n(x - (bx + bw / 2) * s)} ${n(y - bh / 2 * s)} cm ${gray} g ${path}f Q`);
+      out.push(`q ${n(s)} 0 0 ${n(s)} ${n(x - center(k)[0] * s)} ${n(y - center(k)[1] * s)} cm ${gray} g ${path}f Q`);
     };
     const L = 107.5, R = 504.5, top = 742, cell = (R - L) / 9, gy = top - 30;
     text(L, top - 18, "T", 18, "SOL-DOKU", { spacing: 1.08 });
