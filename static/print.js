@@ -55,17 +55,17 @@
     }
     out.push(`0 G 2.13 w ${L} ${n(gy - 9 * cell)} ${n(9 * cell)} ${n(9 * cell)} re S`);
     sym.forEach((k, i) => {
-      const y = gy - 9 * cell - 27 - i * 20.4;
-      draw(k, L + 7, y + 3.5, 12.8);
-      text(L + 27, y, "M", 13, k);
-      let x = L + 84;
-      text(x, y, "T", 12, "as in ", { gray: 0.53, slant: 0.2 });
-      x += width("as in ", "T", 12);
+      const y = gy - 9 * cell - 32 - i * 25.5;
+      draw(k, L + 9, y + 4.4, 16);
+      text(L + 34, y, "M", 16, k);
+      let x = L + 105;
+      text(x, y, "T", 15, "as in ", { gray: 0.53, slant: 0.2 });
+      x += width("as in ", "T", 15);
       // The example word alternates plain and bracketed parts; the bracketed sound is black and bold.
       window.SOLAT[k].split(/[[\]]/).forEach((t, j) => {
-        const f = j % 2 ? "B" : "T", w = width(t, f, 12);
-        text(x, y, f, 12, t, { gray: j % 2 ? 0 : 0.53 });
-        x += w;
+        const f = j % 2 ? "B" : "T";
+        text(x, y, f, 15, t, { gray: j % 2 ? 0 : 0.53 });
+        x += width(t, f, 15);
       });
     });
     const url = "menehune23.github.io/sol-doku";
