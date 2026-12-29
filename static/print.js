@@ -94,5 +94,14 @@
     return Uint8Array.from(doc, (c) => c.charCodeAt(0));
   };
   // The PDF opens in a new tab, where the browser can print or save it.
-  window.printPdf = (game, solved) => window.open(URL.createObjectURL(new Blob([pdf(game, solved)], { type: "application/pdf" })), "_blank");
+  // iOS Home Screen apps can't print or save in-memory blob: URLs reliably, so hand iOS a real PDF File via the share sheet.
+  window.printPdf = (game, solved) => {
+    const bytes = pdf(game, solved);
+    if (navigator.standalone && navigator.maxTouchPoints && navigator.canShare) {
+      const name = `sol-doku-${game.level.toLowerCase().replace(/[^a-z0-9]+/g, "-")}${solved ? "-solution" : ""}.pdf`;
+      const file = new File([bytes], name, { type: "application/pdf" });
+      if (navigator.canShare({ files: [file] })) return navigator.share({ files: [file] }).catch(() => {});
+    }
+    return window.open(URL.createObjectURL(new Blob([bytes], { type: "application/pdf" })), "_blank");
+  };
 })();
