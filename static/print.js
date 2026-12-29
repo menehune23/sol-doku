@@ -23,7 +23,7 @@
       out.push(`${gray} g BT /${f} ${size} Tf ${n(spacing)} Tc 1 0 ${slant} 1 ${n(x)} ${n(y)} Tm (${t.replace(/[\\()]/g, "\\$&")}) Tj ET`);
     // Sol glyphs are drawn in font units, then scaled to fit a box of the given height centered at x, y.
     const [bx, , bw, bh] = window.SOL.box;
-    const draw = (k, x, y, h, hollow) => {
+    const draw = (k, x, y, h, gray = 0) => {
       const s = h / bh;
       const path = window.SOL.glyphs[k].replace(/([MLHVCZ])([^MLHVCZ]*)/g, (_, c, a) => {
         const v = a.trim().split(/[\s,]+/).filter(Boolean).map(Number);
@@ -38,16 +38,16 @@
         }
         return r;
       });
-      out.push(`q ${n(s)} 0 0 ${n(s)} ${n(x - (bx + bw / 2) * s)} ${n(y - bh / 2 * s)} cm 0 g ${hollow ? "18 w 1 j " + path + "S" : path + "f"} Q`);
+      out.push(`q ${n(s)} 0 0 ${n(s)} ${n(x - (bx + bw / 2) * s)} ${n(y - bh / 2 * s)} cm ${gray} g ${path}f Q`);
     };
     const L = 107.5, R = 504.5, top = 742, cell = (R - L) / 9, gy = top - 30;
     text(L, top - 18, "T", 18, "SOL-DOKU", { spacing: 1.08 });
     const level = ((q.get("level") || "") + (solved ? " solution" : "")).toUpperCase();
     text(R - width(level, "T", 12, 0.72) + 0.72, top - 17, "T", 12, level, { gray: 0.27, spacing: 0.72 });
-    // The solution draws the added letters as outlines, so the starting clues still stand out.
+    // The solution draws the added letters in light gray, so the starting clues still stand out.
     grid.forEach((v, i) => {
       const d = v || (solved ? solution[i] : 0);
-      if (d) draw(sym[d - 1], L + (i % 9 + 0.5) * cell, gy - (Math.floor(i / 9) + 0.5) * cell, cell * 0.58, !v);
+      if (d) draw(sym[d - 1], L + (i % 9 + 0.5) * cell, gy - (Math.floor(i / 9) + 0.5) * cell, cell * 0.58, v ? 0 : 0.6);
     });
     for (let j = 1; j < 9; j++) {
       const t = j % 3 ? "0.53 G 0.57 w" : "0 G 1.42 w", x = L + j * cell, y = gy - j * cell;
@@ -61,10 +61,9 @@
       let x = L + 84;
       text(x, y, "T", 12, "as in ", { gray: 0.53, slant: 0.2 });
       x += width("as in ", "T", 12);
-      // The example word alternates plain and bracketed parts; the bracketed sound is black, bold, and underlined.
+      // The example word alternates plain and bracketed parts; the bracketed sound is black and bold.
       window.SOLAT[k].split(/[[\]]/).forEach((t, j) => {
         const f = j % 2 ? "B" : "T", w = width(t, f, 12);
-        if (j % 2) out.push(`0 G 0.85 w ${n(x)} ${n(y - 2.2)} m ${n(x + w)} ${n(y - 2.2)} l S`);
         text(x, y, f, 12, t, { gray: j % 2 ? 0 : 0.53 });
         x += w;
       });
