@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sol-doku grid</title>
+  <style>
+    @font-face { font-family: "Chakra Petch"; font-weight: 600; src: url("fonts/ChakraPetch-600.woff2") format("woff2"); }
+    @font-face { font-family: "Share Tech Mono"; font-weight: 400; src: url("fonts/ShareTechMono-400.woff2") format("woff2"); }
+    @page { size: portrait; margin: 1.5cm; }
+    * { box-sizing: border-box; }
+    html { background: #fff; color: #000; -webkit-text-size-adjust: 100%; }
+    body { margin: 0; padding: 1rem; font: 1rem/1.3 "Chakra Petch", system-ui, sans-serif; }
+    .sheet { width: 100%; max-width: 14cm; margin: 0 auto; }
+    .actions { display: flex; gap: 0.5rem; justify-content: flex-end; margin-bottom: 1rem; }
+    .actions button { font: inherit; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; padding: 0.5rem 1rem; border: 1px solid #000; background: #fff; color: #000; }
+    .actions #do-print { background: #000; color: #fff; }
+    header { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 0.5cm; }
+    h1 { margin: 0; font-size: 1.5rem; letter-spacing: 0.06em; text-transform: uppercase; }
+    header p { margin: 0; color: #444; letter-spacing: 0.06em; text-transform: uppercase; }
+    .grid { display: grid; grid-template-columns: repeat(9, 1fr); aspect-ratio: 1; border: 0.75mm solid #000; }
+    .grid div { display: grid; place-items: center; border: 0 solid #888; border-width: 0 0.2mm 0.2mm 0; }
+    .grid div:nth-child(9n) { border-right-width: 0; }
+    .grid div:nth-child(n+73) { border-bottom-width: 0; }
+    .grid div:nth-child(9n+3), .grid div:nth-child(9n+6) { border-right: 0.5mm solid #000; }
+    .grid div:nth-child(n+19):nth-child(-n+27), .grid div:nth-child(n+46):nth-child(-n+54) { border-bottom: 0.5mm solid #000; }
+    .sym { width: 58%; height: 58%; fill: currentColor; overflow: visible; }
+    .key { list-style: none; margin: 0.6cm 0 0; padding: 0; }
+    .key li { display: grid; grid-template-columns: 0.55cm 2.2em 1fr; align-items: center; gap: 0.4cm; height: 0.72cm; }
+    .key .sym { width: 0.45cm; height: 0.45cm; }
+    .key b { font: 1.0625rem "Share Tech Mono", ui-monospace, monospace; }
+    .key span { color: #444; }
+    .key span b { font: inherit; font-weight: 600; color: #000; }
+    footer { margin-top: 0.6cm; text-align: center; color: #444; font: 0.875rem "Share Tech Mono", ui-monospace, monospace; letter-spacing: 0.04em; }
+    @media print {
+      body { padding: 0; }
+      footer { position: fixed; left: 0; right: 0; bottom: 0; margin: 0; }
+      .actions { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="actions"><button type="button" id="done">Done</button><button type="button" id="do-print">Print</button></div>
+  <main class="sheet">
+    <header><h1>Sol-doku</h1><p id="level"></p></header>
+    <div class="grid" id="grid" role="img" aria-label="Grid"></div>
+    <ul class="key" id="key" aria-label="Letters"></ul>
+    <footer>github.com/menehune23/sol</footer>
+  </main>
+  <script src="sol.js?v=1.4.3-rc.3"></script>
+  <script src="solat.js?v=1.4.3-rc.3"></script>
+  <script src="print.js?v=1.4.3-rc.3"></script>
+</body>
+</html>

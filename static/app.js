@@ -80,13 +80,6 @@
   const DEFAULT_LEVEL = "easy";
   let pendingLevel = DEFAULT_LEVEL;
   const settings = { timer: true, errors: true, sol: true, autoNotes: false, sound: true, volume: 100, volumeTuned: 100 };
-  const SOLAT = {
-    h: "[h]ot", a: "[a]pple", e: "p[e]t", i: "s[i]t", ah: "h[o]t", u: "h[u]t", uu: "p[u]t",
-    w: "[w]et", o: "n[o]", oo: "f[oo]d", y: "[y]es", ee: "m[ee]t", ey: "n[a]me", ahy: "l[i]ke", yoo: "h[u]ge",
-    b: "[b]uy", p: "[p]ay", d: "[d]ay", j: "[j]am", jh: "fu[si]on", t: "[t]en", thh: "[th]is", tth: "[th]ink",
-    f: "[f]ar", v: "[v]ast", g: "[g]o", k: "[k]aya[k]", l: "[l]it", m: "[m]y", n: "[n]o", r: "[r]est",
-    s: "[s]ay", z: "[z]oo", sh: "[sh]oe", ch: "[ch]at",
-  };
 
   const store = {
     get: (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } },
@@ -223,7 +216,7 @@
     $("#sol-block").hidden = !settings.sol;
     $("#info-text").hidden = settings.sol;
     $("#stat-sol").textContent = solKey || "—";
-    $("#stat-sol-ex").innerHTML = solKey ? "<i>as in</i> " + SOLAT[solKey].replace(/\[([^\]]+)\]/g, "<b>$1</b>") : "";
+    $("#stat-sol-ex").innerHTML = solKey ? solatExample(solKey) : "";
     $("#undo").disabled = !S.history.length || S.done;
     $("#app").classList.toggle("solved", S.done);
     $(".control-keys").inert = S.done;
@@ -956,6 +949,12 @@
     else if (r.top < q.top + fade) body.scrollTop -= q.top + fade - r.top;
   }
   $("#open-new").addEventListener("click", openNew);
+  // The print page gets the starting clues, letters, and level in its address, so it needs no saved data.
+  $("#print").addEventListener("click", () => {
+    if (!S) return;
+    const q = new URLSearchParams({ level: levelName(S.level), sym: S.sym.slice(1).join("."), grid: S.puzzle.map((v) => v || 0).join("") });
+    window.open("print.html#" + q, "_blank");
+  });
   $("#pause").addEventListener("click", () => { if (S && $("#loading").hidden) { setPaused(true); save(); } });
   // The grid collapses to a scanline, swaps, and powers back on, in time with the reset sound.
   // Any slow work (building a new grid) runs during the collapse so the swap stays on time.
