@@ -38,7 +38,7 @@
         }
         return r;
       });
-      out.push(`q ${n(s)} 0 0 ${n(s)} ${n(x - center(k)[0] * s)} ${n(y - center(k)[1] * s)} cm ${gray} g ${path}f Q`);
+      out.push(`q ${+s.toFixed(5)} 0 0 ${+s.toFixed(5)} ${n(x - center(k)[0] * s)} ${n(y - center(k)[1] * s)} cm ${gray} g ${path}f Q`);
     };
     const L = 107.5, R = 504.5, top = 742, cell = (R - L) / 9, gy = top - 30;
     text(L, top - 18, "T", 18, "SOL-DOKU", { spacing: 1.08 });
