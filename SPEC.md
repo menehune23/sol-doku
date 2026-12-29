@@ -25,7 +25,7 @@ From top to bottom, the app is centered vertically on every screen:
 3. **Grid:** a 9×9 grid with thicker 3×3 box lines. While Paused or READY, corner brackets in the title's color drift in to touch the grid and back out. It takes whatever height is left and stays square.
 4. **Tools:** Hint and Undo are stacked left of the keypad, and Notes and the eraser, labeled Delete, are stacked right of it. On a solved grid, the tools and keypad stay blurred behind a "Solved" overlay, like Paused, and tapping it opens Results.
 5. **Keypad:** the grid's nine letters in Sol order, in a centered 3×3 pad of square keys.
-6. **Footer:** the Sol guide, which shows the selected letter's Solat and an example word, like "as in **h**ot". With the Sol guide off, it shows "What is Sol?" instead. An info button next to it links to the Sol repository.
+6. **Footer:** the Sol guide, which shows the selected letter's Solat and an example word, like "as in **h**ot". With the Sol guide off, it shows "What is Sol?" instead. An info button next to it links to the Sol repository. A **Print this grid** link sits centered on the bottom line, dimmer than the footer and brighter than the version.
 7. **Version:** shown as plain text, like `v1.0.23`, pinned to the bottom of the screen above the home bar and lined up with the right edge of the controls. It can't be tapped and doesn't block taps.
 
 The layout is sized in rem, and the root font size scales between 16 px and 1.625 times that to fit the screen. The app is never wider than 32.5 rem.
@@ -97,7 +97,7 @@ The selected key acts as a brush. Only one brush is active at a time: one of the
 
 ## Solving
 
-- When every cell is correct, the solved sound plays as a 2.8 s rising sweep. The grid's glow builds with it, then pulses slowly. Pausing freezes the glow, and continuing picks it up where it was.
+- When every cell is correct, the solved sound plays as a 2.8 s rising sweep. It swells to its loudest at 2 s. The grid's glow rises gradually from its dimmest point to full with it, then pulses slowly. Pausing freezes the glow, and continuing picks it up where it was.
 - On a solved grid, tapping a letter highlights its matches, and tapping it again clears them. Hint, Undo, Notes, and the eraser are unavailable.
 - The results dialog opens 3 s after solving. It shows the level, time, previous best, hints used, errors, the flawless streak, even at 0, and the best flawless streak. A new record pulses on Time and gets a "New best" chip after its label. A new best streak does the same on the flawless streak, and the best flawless streak row is hidden. Errors pulses when it's 0. If Timer is off at the solve, Time and Previous best are left out.
 - The results title is always "Grid solved!". If hints were used, the results say "Hints used — time record disabled, flawless streak reset". If Timer was off, it leaves out "time record disabled".
@@ -131,6 +131,14 @@ The selected key acts as a brush. Only one brush is active at a time: one of the
 
 **Clear settings / data**, at the very bottom of Settings, erases everything the app stores: the game, settings, color, level, best times, and streaks. It takes two presses. The first press shows "Press again to clear" for 3 s, and a second press in that time clears everything and restarts on the READY screen.
 
+## Print
+
+- **Print this grid** opens a dialog with Print grid, Print solution, and Close, and the note "Opens PDF in a new tab".
+- Each print button makes a one-page grayscale portrait PDF with the game's fonts embedded. Its name is unique to the grid and level, like `sol-doku-easy-k3x9q2.pdf`.
+- **Where it opens:** on iPhone and iPad, in every browser and the Home Screen app, the PDF goes to the share sheet, which can print or save it. Elsewhere it opens in a new tab.
+- **Content:** Print grid shows only the starting clues, and Print solution shows the whole grid, with starting clues in black and added letters in gray. Print ignores any letters or notes you've added.
+- The grid's nine letters are listed below it in Sol order, each with its Solat and example word, with the sound in bold. Letters are centered in their cells at the app's size, and menehune23.github.io/sol-doku runs along the bottom.
+
 ## Pause and READY
 
 - **Pause button:** pauses the game, just like leaving.
@@ -143,7 +151,7 @@ The selected key acts as a brush. Only one brush is active at a time: one of the
 
 ## Dialogs
 
-- Dialogs are bottom sheets: New game, Reset grid, Hint, Settings, and Results.
+- Dialogs are bottom sheets: New game, Reset grid, Hint, Settings, Print, and Results.
 - They open and close in 0.2 s with matching sounds, and blur and dim everything behind them.
 - **Closing:** you can close a sheet by swiping it down, tapping its grabber, tapping outside it, pressing Escape, or using its own buttons. Tapping outside only closes it if the press also started outside.
 - **Scrolling:** a sheet's content scrolls when it doesn't fit, with soft fades at its edges.
@@ -200,6 +208,9 @@ Everything is saved in the browser's local storage, under keys that start with `
 | `static/app.js` | Game logic, input, dialogs, timer, pause, and updates |
 | `static/sudoku.js` | Grid generation, solving, and grading |
 | `static/sfx.js` | Synthesized sounds |
+| `static/print.js` | Builds the print PDF |
+| `static/solat.js` | Each letter's Solat and example word |
+| `static/pdffonts.js` | Fonts embedded in the PDF, generated by `tools/make_pdf_fonts.py` |
 | `static/sol.js` | Sol letter shapes, generated by `tools/make_sol.py` from the Sol font |
 | `static/sounds.html` | Sound demo page |
 | `static/version.json` | Current version, used for updates |
