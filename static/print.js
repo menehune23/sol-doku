@@ -15,7 +15,7 @@
     p.remove();
     return [b.x + b.width / 2, b.y + b.height / 2];
   })();
-  const F = window.PDF_FONTS;
+  const F = window.PDF_FONTS, PRINT_CACHE = "print-pdfs";
   const width = (t, f, size, spacing = 0) => [...t].reduce((n, c) => n + F[f].widths[c.charCodeAt(0) - 32], 0) * size / 1000 + t.length * spacing;
   const pdf = ({ level: name, sym, grid, solution }, solved) => {
     const out = [], n = (v) => +v.toFixed(2);
@@ -93,6 +93,17 @@
     doc += `trailer\n<< /Size ${objs.length + 1} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`;
     return Uint8Array.from(doc, (c) => c.charCodeAt(0));
   };
-  // The PDF opens in a new tab, where the browser can print or save it.
-  window.printPdf = (game, solved) => window.open(URL.createObjectURL(new Blob([pdf(game, solved)], { type: "application/pdf" })), "_blank");
+  // The PDF opens in a new tab at its own address, e.g. print/easy-k3x9q2.pdf, unique to the grid and level.
+  // The service worker serves it from the device, so Home Screen apps can print and share it.
+  window.printPdf = (game, solved) => {
+    const file = new Blob([pdf(game, solved)], { type: "application/pdf" });
+    const id = [...JSON.stringify([game.grid, game.sym])].reduce((h, c) => Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0, 2166136261).toString(36);
+    const base = `print/${game.level.toLowerCase()}-${id}`;
+    const url = new URL(`${base}${solved ? "-solution" : ""}.pdf`, location.href).href;
+    caches.open(PRINT_CACHE).then(async (c) => {
+      await Promise.all((await c.keys()).filter((r) => !r.url.includes(base)).map((r) => c.delete(r)));
+      await c.put(url, new Response(file, { headers: { "Content-Type": "application/pdf" } }));
+    });
+    window.open(url, "_blank");
+  };
 })();
