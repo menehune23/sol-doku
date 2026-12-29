@@ -1,36 +1,23 @@
-// A grayscale page of the grid's starting clues, with each letter's Solat listed underneath, that opens as a PDF of the grid or its solution.
+// A one-page Letter PDF of the grid's starting clues or its solution, with each letter's Solat listed underneath and the game's fonts embedded.
 (() => {
-  const $ = (s) => document.querySelector(s);
-  const q = new URLSearchParams(location.hash.slice(1));
-  const sym = (q.get("sym") || "").split(".").filter((k) => window.SOL.glyphs[k]);
-  const digits = (k) => (q.get(k) || "").split("").map(Number);
-  const grid = digits("grid"), solution = digits("solution");
-  const ok = sym.length === 9 && grid.length === 81;
   const [, , bw, bh] = window.SOL.box;
   // Each glyph's ink is centered on its spot, measured once in a hidden SVG.
-  const ns = "http://www.w3.org/2000/svg", probe = document.body.appendChild(document.createElementNS(ns, "svg")), mid = {};
-  probe.style.cssText = "position: absolute; width: 0; height: 0";
+  const ns = "http://www.w3.org/2000/svg", mid = {};
+  let probe;
   const center = (k) => mid[k] ||= (() => {
+    if (!probe) {
+      probe = document.body.appendChild(document.createElementNS(ns, "svg"));
+      probe.style.cssText = "position: absolute; width: 0; height: 0";
+    }
     const p = probe.appendChild(document.createElementNS(ns, "path"));
     p.setAttribute("d", window.SOL.glyphs[k]);
     const b = p.getBBox();
     p.remove();
     return [b.x + b.width / 2, b.y + b.height / 2];
   })();
-  const glyph = (k) => {
-    const [cx, cy] = center(k);
-    return `<svg class="sym" viewBox="${cx - bw / 2} ${-cy - bh / 2} ${bw} ${bh}" aria-hidden="true"><path transform="scale(1,-1)" d="${window.SOL.glyphs[k]}"/></svg>`;
-  };
-  if (ok) {
-    $("#level").textContent = q.get("level") || "";
-    $("#grid").innerHTML = grid.map((v) => `<div>${v ? glyph(sym[v - 1]) : ""}</div>`).join("");
-    $("#key").innerHTML = sym.map((k) => `<li>${glyph(k)}<b>${k}</b><span>${solatExample(k)}</span></li>`).join("");
-  }
-  $("#print-solution").hidden = solution.length !== 81;
-  // The page as a one-page Letter PDF, written here with the game's fonts embedded.
   const F = window.PDF_FONTS;
   const width = (t, f, size, spacing = 0) => [...t].reduce((n, c) => n + F[f].widths[c.charCodeAt(0) - 32], 0) * size / 1000 + t.length * spacing;
-  const pdf = (solved) => {
+  const pdf = ({ level: name, sym, grid, solution }, solved) => {
     const out = [], n = (v) => +v.toFixed(2);
     // Text starts at x, y; a slant draws a sloped version, as the game does for italics.
     const text = (x, y, f, size, t, { gray = 0, spacing = 0, slant = 0 } = {}) =>
@@ -55,7 +42,7 @@
     };
     const L = 107.5, R = 504.5, top = 742, cell = (R - L) / 9, gy = top - 30;
     text(L, top - 18, "T", 18, "SOL-DOKU", { spacing: 1.08 });
-    const level = ((q.get("level") || "") + (solved ? " solution" : "")).toUpperCase();
+    const level = (name + (solved ? " solution" : "")).toUpperCase();
     text(R - width(level, "T", 12, 0.72) + 0.72, top - 17, "T", 12, level, { gray: 0.27, spacing: 0.72 });
     // The solution draws the added letters in light gray, so the starting clues still stand out.
     grid.forEach((v, i) => {
@@ -107,15 +94,5 @@
     return Uint8Array.from(doc, (c) => c.charCodeAt(0));
   };
   // The PDF opens in a new tab, where the browser can print or save it.
-  const openPdf = (solved) => {
-    const url = URL.createObjectURL(new Blob([pdf(solved)], { type: "application/pdf" }));
-    if (!window.open(url, "_blank")) location.href = url;
-  };
-  $("#print-grid").addEventListener("click", () => openPdf(false));
-  $("#print-solution").addEventListener("click", () => openPdf(true));
-  // A new tab closes; a page opened in place goes back to the game.
-  $("#close").addEventListener("click", () => {
-    close();
-    setTimeout(() => { if (history.length > 1) history.back(); else location.href = "./"; }, 100);
-  });
+  window.printPdf = (game, solved) => window.open(URL.createObjectURL(new Blob([pdf(game, solved)], { type: "application/pdf" })), "_blank");
 })();
