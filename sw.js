@@ -1,14 +1,17 @@
 // Keeps a copy of the app on the device so it opens and plays without internet.
 // Each version gets its own cache; installing a new version fetches all its files before it takes over.
-const V = "1.4.2";
+const V = "1.5.0";
 const CACHE = "sol-doku-" + V;
 const FILES = [
   "./",
   `style.css?v=${V}`,
   `sudoku.js?v=${V}`,
   `sol.js?v=${V}`,
+  `solat.js?v=${V}`,
   `sfx.js?v=${V}`,
   `app.js?v=${V}`,
+  `print.js?v=${V}`,
+  `pdffonts.js?v=${V}`,
   "noise.png",
   "manifest.webmanifest",
   "icon-192.png",
