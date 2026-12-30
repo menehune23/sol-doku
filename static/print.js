@@ -72,11 +72,8 @@
         x += width(t, f, 15);
       });
     });
-    // The rules fill the space right of the legend, in a cut-corner box like the app's buttons.
-    // The box starts past the longest example word of any letter, so it's the same on every grid.
-    const edge = ex + width("as in ", "R", 15) + Math.max(...Object.values(window.SOLAT).map((w) =>
-      w.split(/[[\]]/).reduce((n, t, j) => n + width(t, j % 2 ? "B" : "T", 15), 0)));
-    const bt = gy - 9 * cell - 32 + 12.4, bx = edge + 24, pad = 18, cut = 10, size = 14, lead = 20;
+    // The rules sit right of the legend in a fixed-width cut-corner box, like the app's buttons, anchored to the grid's right edge.
+    const bt = gy - 9 * cell - 32 + 12.4, bx = R - 4.5 * cell, pad = 18, cut = 10, size = 14, lead = 20;
     const lines = [];
     RULES.split(" ").forEach((w) => {
       const t = lines.length ? `${lines.at(-1)} ${w}` : w;
