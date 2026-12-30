@@ -138,7 +138,7 @@ The selected key acts as a brush. Only one brush is active at a time: one of the
 - **Where it opens:** on iPhone and iPad, in every browser and the Home Screen app, the PDF goes to the share sheet, which can print or save it. Elsewhere it opens in a new tab.
 - **Content:** Print grid shows only the starting clues, and Print solution shows the whole grid, with starting clues in black and added letters in gray. Print ignores any letters or notes you've added.
 - The grid's nine letters are listed below it in Sol order, each with its Solat and example word, with the sound in bold. Letters are centered in their cells at the app's size, and menehune23.github.io/sol-doku runs along the bottom.
-- To the legend's right, a cut-corner box with a light gray border shows "// How to play" in Share Tech Mono, then "Fill every row, column, and 3×3 box with all nine symbols." in lighter regular Chakra Petch. It starts past the longest example word of any letter, so it sits in the same place on every grid.
+- To the legend's right, a cut-corner box with a light gray border shows "// How to play" in Share Tech Mono, then "Fill every row, column, and 3×3 box with all nine symbols." in lighter regular Chakra Petch. It has a fixed width, its right edge lines up with the grid's, and the legend's example words sit just left of the letters' Solat, so the box is the same size and in the same place on every grid.
 
 ## Pause and READY
 
