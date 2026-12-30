@@ -652,11 +652,11 @@ button:focus-visible, .cell:focus-visible { outline: 0.125rem solid var(--accent
 .footer { --footer-muted: #ADADAD; --footer-faint: #3C3C3C; display: flex; justify-content: space-between; gap: 0.75rem; color: var(--footer-muted); font-size: 0.6875rem; padding-top: 0.25rem; }
 .footer { align-items: center; }
 .footer a { color: inherit; }
-/* The version is only a label: it takes no taps, so a tap on it is a tap away. */
 /* Stage-only Solve sits just above the version, lined up with the app's right edge. Its letter spacing trails past the last letter, twice the version's, so the margin evens the ink edges. */
-/* The version is pinned to the bottom of the screen, lined up with the app's right edge, out of the layout; taps pass through it. */
 .footer .debug-solve { position: fixed; z-index: 1; bottom: calc(var(--safe-bottom) + 1.125rem); right: calc(max(0px, (100vw - var(--app-w) * 1rem) / 2) + var(--app-pad) * 1rem); margin: 0 -0.08em 0 0; padding: 0.25rem 0; border: 0; background: none; font: inherit; letter-spacing: 0.16em; text-transform: uppercase; color: var(--footer-muted); }
 .footer .debug-solve[hidden] { display: none; }
+/* The version is only a label: it takes no taps, so a tap on it is a tap away. */
+/* The version is pinned to the bottom of the screen, lined up with the app's right edge, out of the layout; taps pass through it. */
 .footer .version { position: fixed; left: 0; right: 0; bottom: calc(var(--safe-bottom) + 0.375rem); max-width: calc(var(--app-w) * 1rem); margin: 0 auto; padding: 0 calc(var(--app-pad) * 1rem); text-align: right; letter-spacing: 0.08em; color: var(--footer-faint); white-space: nowrap; text-transform: none; pointer-events: none; }
 .footer-left { display: flex; align-items: center; gap: 0.625rem; min-width: 0; }
 .sol-guide { display: flex; align-items: baseline; gap: 0.5rem; white-space: nowrap; }
