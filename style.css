@@ -669,7 +669,7 @@ button:focus-visible, .cell:focus-visible { outline: 0.125rem solid var(--accent
 .footer .info span { text-decoration: underline; }
 .footer .info span[hidden] { display: none; }
 /* Print this grid sits centered on the bottom line, between the stage-only Solve link and the version. */
-.footer .print-link { border: 0; background: none; font: inherit; color: color-mix(in srgb, var(--footer-muted) 60%, var(--footer-faint)); text-transform: inherit; text-decoration: underline; cursor: pointer; position: fixed; z-index: 1; left: 0; right: 0; bottom: calc(var(--safe-bottom) + 0.125rem); width: max-content; margin: 0 auto; padding: 0.25rem 0; letter-spacing: 0.16em; white-space: nowrap; }
+.footer .print-link { border: 0; background: none; font: inherit; color: color-mix(in srgb, var(--footer-muted) 60%, var(--footer-faint)); text-transform: inherit; text-decoration: none; cursor: pointer; position: fixed; z-index: 1; left: 0; right: 0; bottom: calc(var(--safe-bottom) + 0.125rem); width: max-content; margin: 0 auto; padding: 0.25rem 0; letter-spacing: 0.16em; white-space: nowrap; }
 
 /* Sheets */
 dialog.sheet {
