@@ -25,7 +25,7 @@ From top to bottom, the app is centered vertically on every screen:
 3. **Grid:** a 9×9 grid with thicker 3×3 box lines. While Paused or READY, corner brackets in the title's color drift in to touch the grid and back out. It takes whatever height is left and stays square.
 4. **Tools:** Hint and Undo are stacked left of the keypad, and Notes and the eraser, labeled Delete, are stacked right of it. On a solved grid, the tools and keypad stay blurred behind a "Solved" overlay, like Paused, and tapping it opens Results.
 5. **Keypad:** the grid's nine letters in Sol order, in a centered 3×3 pad of square keys.
-6. **Footer:** the Sol guide, which shows the selected letter's Solat and an example word, like "as in **h**ot". With the Sol guide off, it shows "What is Sol?" instead. An info button next to it links to the Sol repository. A **Print this grid** link sits centered on the bottom line, dimmer than the footer and brighter than the version.
+6. **Footer:** the Sol guide, which shows the selected letter's Solat and an example word, like "as in **h**ot". With the Sol guide off, it shows "What is Sol?" instead. An info button next to it links to the Sol repository. A **Print this grid** link sits just above the version, lined up with the right edge, dimmer than the footer and brighter than the version.
 7. **Version:** shown as plain text, like `v1.0.23`, pinned to the bottom of the screen above the home bar and lined up with the right edge of the controls. It can't be tapped and doesn't block taps.
 
 The layout is sized in rem, and the root font size scales between 16 px and 1.625 times that to fit the screen. The app is never wider than 32.5 rem.

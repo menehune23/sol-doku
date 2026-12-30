@@ -668,8 +668,8 @@ button:focus-visible, .cell:focus-visible { outline: 0.125rem solid var(--accent
 .footer .info svg { width: 1.125rem; height: 1.125rem; flex: none; }
 .footer .info span { text-decoration: underline; }
 .footer .info span[hidden] { display: none; }
-/* Print this grid sits centered on the bottom line, between the stage-only Solve link and the version. */
-.footer .print-link { border: 0; background: none; font: inherit; color: color-mix(in srgb, var(--footer-muted) 60%, var(--footer-faint)); text-transform: inherit; text-decoration: none; cursor: pointer; position: fixed; z-index: 1; left: 0; right: 0; bottom: calc(var(--safe-bottom) + 0.125rem); width: max-content; margin: 0 auto; padding: 0.25rem 0; letter-spacing: 0.16em; white-space: nowrap; }
+/* Print this grid sits just above the version, lined up with the app's right edge, clear of the Sol guide. Its letter spacing trails past the last letter, so the margin pulls the ink back to the edge. */
+.footer .print-link { border: 0; background: none; font: inherit; color: color-mix(in srgb, var(--footer-muted) 60%, var(--footer-faint)); text-transform: inherit; text-decoration: none; cursor: pointer; position: fixed; z-index: 1; right: calc(max(0px, (100vw - var(--app-w) * 1rem) / 2) + var(--app-pad) * 1rem); bottom: calc(var(--safe-bottom) + 1.125rem); margin: 0 -0.16em 0 0; padding: 0.25rem 0; letter-spacing: 0.16em; white-space: nowrap; }
 
 /* Sheets */
 dialog.sheet {
