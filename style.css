@@ -130,7 +130,7 @@ button:focus-visible, .cell:focus-visible { outline: 0.125rem solid var(--accent
   max-width: calc(var(--app-w) * 1rem);
   height: var(--fill-h);
   margin: 0 auto;
-  padding: calc(var(--safe-top) + 1.375rem) calc(var(--app-pad) * 1rem) calc(var(--safe-bottom) + 2.375rem);
+  padding: calc(var(--safe-top) + 1.375rem) calc(var(--app-pad) * 1rem) calc(var(--safe-bottom) + 2.75rem);
   display: flex;
   flex-direction: column;
   justify-content: safe center;
@@ -652,10 +652,11 @@ button:focus-visible, .cell:focus-visible { outline: 0.125rem solid var(--accent
 .footer { --footer-muted: #ADADAD; --footer-faint: #3C3C3C; display: flex; justify-content: space-between; gap: 0.75rem; color: var(--footer-muted); font-size: 0.6875rem; padding-top: 0.25rem; }
 .footer { align-items: center; }
 .footer a { color: inherit; }
-/* The version is only a label: it takes no taps, so a tap on it is a tap away. */
-/* Pinned to the bottom of the screen, lined up with the app's right edge, out of the layout; taps pass through it. */
-.footer .debug-solve { position: fixed; z-index: 1; bottom: calc(var(--safe-bottom) + 0.125rem); left: calc(max(0px, (100vw - var(--app-w) * 1rem) / 2) + var(--app-pad) * 1rem); padding: 0.25rem 0; border: 0; background: none; font: inherit; letter-spacing: 0.16em; text-transform: uppercase; color: var(--footer-muted); }
+/* Stage-only Solve sits just above the version, lined up with the app's right edge. Its letter spacing trails past the last letter, twice the version's, so the margin evens the ink edges. */
+.footer .debug-solve { position: fixed; z-index: 1; bottom: calc(var(--safe-bottom) + 1.125rem); right: calc(max(0px, (100vw - var(--app-w) * 1rem) / 2) + var(--app-pad) * 1rem); margin: 0 -0.08em 0 0; padding: 0.25rem 0; border: 0; background: none; font: inherit; letter-spacing: 0.16em; text-transform: uppercase; color: var(--footer-muted); }
 .footer .debug-solve[hidden] { display: none; }
+/* The version is only a label: it takes no taps, so a tap on it is a tap away. */
+/* The version is pinned to the bottom of the screen, lined up with the app's right edge, out of the layout; taps pass through it. */
 .footer .version { position: fixed; left: 0; right: 0; bottom: calc(var(--safe-bottom) + 0.375rem); max-width: calc(var(--app-w) * 1rem); margin: 0 auto; padding: 0 calc(var(--app-pad) * 1rem); text-align: right; letter-spacing: 0.08em; color: var(--footer-faint); white-space: nowrap; text-transform: none; pointer-events: none; }
 .footer-left { display: flex; align-items: center; gap: 0.625rem; min-width: 0; }
 .sol-guide { display: flex; align-items: baseline; gap: 0.5rem; white-space: nowrap; }
@@ -664,12 +665,11 @@ button:focus-visible, .cell:focus-visible { outline: 0.125rem solid var(--accent
 .sol-ex { font-size: 0.875rem; color: #F5F5F5; text-transform: none; letter-spacing: 0.04em; }
 .sol-ex i { font-style: normal; font-size: 0.6875rem; color: var(--footer-muted); text-transform: uppercase; letter-spacing: 0.16em; }
 .sol-ex b { font-weight: 400; color: var(--accent); }
-.footer .info { display: flex; align-items: center; gap: 0.5rem; color: var(--footer-muted); }
+.footer .info { display: flex; align-items: center; gap: 0.5rem; color: var(--footer-muted); text-decoration: none; }
 .footer .info svg { width: 1.125rem; height: 1.125rem; flex: none; }
-.footer .info span { text-decoration: underline; }
 .footer .info span[hidden] { display: none; }
-/* Print this grid sits just above the version, lined up with the app's right edge, clear of the Sol guide. The app's bottom padding leaves room for both lines. Its letter spacing trails past the last letter, twice the version's, so the margin evens the ink edges. */
-.footer .print-link { border: 0; background: none; font: inherit; color: color-mix(in srgb, var(--footer-muted) 60%, var(--footer-faint)); text-transform: inherit; text-decoration: none; cursor: pointer; position: fixed; z-index: 1; right: calc(max(0px, (100vw - var(--app-w) * 1rem) / 2) + var(--app-pad) * 1rem); bottom: calc(var(--safe-bottom) + 1.125rem); margin: 0 -0.08em 0 0; padding: 0.25rem 0; letter-spacing: 0.16em; white-space: nowrap; }
+/* Print this grid sits under the Sol guide, lined up with the app's left edge. The app's bottom padding leaves room for it above the version's line. */
+.footer .print-link { border: 0; background: none; font: inherit; color: color-mix(in srgb, var(--footer-muted) 60%, var(--footer-faint)); text-transform: inherit; text-decoration: none; cursor: pointer; position: fixed; z-index: 1; left: calc(max(0px, (100vw - var(--app-w) * 1rem) / 2) + var(--app-pad) * 1rem); bottom: calc(var(--safe-bottom) + 1.125rem); padding: 0.25rem 0; letter-spacing: 0.16em; white-space: nowrap; }
 
 /* Sheets */
 dialog.sheet {
