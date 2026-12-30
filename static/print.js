@@ -70,17 +70,19 @@
         x += width(t, f, 15);
       });
     });
-    // The rules sit right of the legend, under the grid's last box column, in a cut-corner box like the app's buttons.
-    const bx = L + 6 * cell, bt = gy - 9 * cell - 32 + 12.4, pad = 12, cut = 8, size = 11, lead = 15;
+    // The rules sit right of the legend, wrapped to the grid's last box column, in a cut-corner box like the app's buttons.
+    const bt = gy - 9 * cell - 32 + 12.4, pad = 12, cut = 8, size = 11, lead = 15;
     const lines = [];
     RULES.split(" ").forEach((w) => {
       const t = lines.length ? `${lines.at(-1)} ${w}` : w;
-      if (lines.length && width(t, "T", size) <= R - bx - 2 * pad) lines[lines.length - 1] = t;
+      if (lines.length && width(t, "T", size) <= 3 * cell - 2 * pad) lines[lines.length - 1] = t;
       else lines.push(w);
     });
-    text(bx + pad, bt - pad - 8, "M", 9, "// HOW TO PLAY", { gray: 0.53, spacing: 0.9 });
-    lines.forEach((t, i) => text(bx + pad, bt - pad - 27 - i * lead, "T", size, t));
-    const bb = bt - 2 * pad - 27 - (lines.length - 1) * lead + 4;
+    const bx = R - 2 * pad - Math.max(...lines.map((t) => width(t, "T", size)));
+    // The padding runs from the heading's cap height and the last line's baseline, so it looks even on all four sides.
+    const hy = bt - pad - F.B.cap * 10 / 1000, last = hy - 19 - (lines.length - 1) * lead, bb = last - pad;
+    text(bx + pad, hy, "B", 10, "HOW TO PLAY", { spacing: 1 });
+    lines.forEach((t, i) => text(bx + pad, hy - 19 - i * lead, "T", size, t, { gray: 0.4 }));
     out.push(`0.75 G 1 w ${n(bx + cut)} ${n(bt)} m ${n(R)} ${n(bt)} l ${n(R)} ${n(bb + cut)} l ${n(R - cut)} ${n(bb)} l ${n(bx)} ${n(bb)} l ${n(bx)} ${n(bt - cut)} l h S`);
     const url = "menehune23.github.io/sol-doku";
     text(306 - (width(url, "M", 10, 0.4) - 0.4) / 2, 42, "M", 10, url, { gray: 0.27, spacing: 0.4 });
