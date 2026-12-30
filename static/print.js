@@ -56,11 +56,13 @@
       out.push(`${t} ${n(x)} ${n(gy)} m ${n(x)} ${n(gy - 9 * cell)} l S ${n(L)} ${n(y)} m ${n(R)} ${n(y)} l S`);
     }
     out.push(`0 G 2.13 w ${L} ${n(gy - 9 * cell)} ${n(9 * cell)} ${n(9 * cell)} re S`);
+    // Where each letter's example word starts.
+    const ex = L + 90;
     sym.forEach((k, i) => {
       const y = gy - 9 * cell - 32 - i * 25.5;
       draw(k, L + 9, y + 4.4, 16);
       text(L + 34, y, "M", 16, k);
-      let x = L + 105;
+      let x = ex;
       text(x, y, "T", 15, "as in ", { gray: 0.53, slant: 0.2 });
       x += width("as in ", "T", 15);
       // The example word alternates plain and bracketed parts; the bracketed sound is black and bold.
@@ -72,7 +74,7 @@
     });
     // The rules fill the space right of the legend, in a cut-corner box like the app's buttons.
     // The box starts past the longest example word of any letter, so it's the same on every grid.
-    const edge = L + 105 + width("as in ", "T", 15) + Math.max(...Object.values(window.SOLAT).map((w) =>
+    const edge = ex + width("as in ", "T", 15) + Math.max(...Object.values(window.SOLAT).map((w) =>
       w.split(/[[\]]/).reduce((n, t, j) => n + width(t, j % 2 ? "B" : "T", 15), 0)));
     const bt = gy - 9 * cell - 32 + 12.4, bx = edge + 24, pad = 18, cut = 10, size = 14, lead = 20;
     const lines = [];
