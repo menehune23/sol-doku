@@ -57,14 +57,14 @@
     }
     out.push(`0 G 2.13 w ${L} ${n(gy - 9 * cell)} ${n(9 * cell)} ${n(9 * cell)} re S`);
     // Where each letter's example word starts.
-    const ex = L + 90;
+    const ex = L + 76;
     sym.forEach((k, i) => {
       const y = gy - 9 * cell - 32 - i * 25.5;
       draw(k, L + 9, y + 4.4, 16);
       text(L + 34, y, "M", 16, k);
       let x = ex;
-      text(x, y, "T", 15, "as in ", { gray: 0.53, slant: 0.2 });
-      x += width("as in ", "T", 15);
+      text(x, y, "R", 15, "as in ", { gray: 0.53, slant: 0.2 });
+      x += width("as in ", "R", 15);
       // The example word alternates plain and bracketed parts; the bracketed sound is black and bold.
       window.SOLAT[k].split(/[[\]]/).forEach((t, j) => {
         const f = j % 2 ? "B" : "T";
@@ -72,11 +72,8 @@
         x += width(t, f, 15);
       });
     });
-    // The rules fill the space right of the legend, in a cut-corner box like the app's buttons.
-    // The box starts past the longest example word of any letter, so it's the same on every grid.
-    const edge = ex + width("as in ", "T", 15) + Math.max(...Object.values(window.SOLAT).map((w) =>
-      w.split(/[[\]]/).reduce((n, t, j) => n + width(t, j % 2 ? "B" : "T", 15), 0)));
-    const bt = gy - 9 * cell - 32 + 12.4, bx = edge + 24, pad = 18, cut = 10, size = 14, lead = 20;
+    // The rules sit right of the legend in a fixed-width cut-corner box, like the app's buttons, anchored to the grid's right edge.
+    const bt = gy - 9 * cell - 32 + 12.4, bx = R - 4.5 * cell, pad = 18, cut = 10, size = 14, lead = 20;
     const lines = [];
     RULES.split(" ").forEach((w) => {
       const t = lines.length ? `${lines.at(-1)} ${w}` : w;
@@ -86,7 +83,7 @@
     // The padding runs from the heading's cap height and the last line's baseline, so it looks even on all four sides.
     const hy = bt - pad - F.M.cap * 13 / 1000, last = hy - 25 - (lines.length - 1) * lead, bb = last - pad;
     text(bx + pad, hy, "M", 13, "// HOW TO PLAY", { spacing: 0.5 });
-    lines.forEach((t, i) => text(bx + pad, hy - 25 - i * lead, "R", size, t, { gray: 0.4 }));
+    lines.forEach((t, i) => text(bx + pad, hy - 25 - i * lead, "R", size, t, { gray: 0.53 }));
     out.push(`0.75 G 1 w ${n(bx + cut)} ${n(bt)} m ${n(R)} ${n(bt)} l ${n(R)} ${n(bb + cut)} l ${n(R - cut)} ${n(bb)} l ${n(bx)} ${n(bb)} l ${n(bx)} ${n(bt - cut)} l h S`);
     const url = "menehune23.github.io/sol-doku";
     text(306 - (width(url, "M", 10, 0.4) - 0.4) / 2, 42, "M", 10, url, { gray: 0.27, spacing: 0.4 });
