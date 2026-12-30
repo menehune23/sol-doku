@@ -1,4 +1,4 @@
-"""Subset the print page's fonts to printable ASCII for embedding in its PDF, with each character's width."""
+"""Subset the print page's fonts to printable ASCII and × for embedding in its PDF, with each character's width."""
 import base64, io, json, os
 from fontTools.ttLib import TTFont
 from fontTools.subset import Subsetter, Options
@@ -6,19 +6,21 @@ from fontTools.subset import Subsetter, Options
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # Keys are the PDF resource names: T for text, B for bold, M for mono.
 FONTS = {"T": "ChakraPetch-600", "B": "ChakraPetch-700", "M": "ShareTechMono-400"}
+# Character codes are WinAnsi, which matches Unicode up to × (215).
+CODES = range(32, 216)
 out = {}
 for key, name in FONTS.items():
     font = TTFont(os.path.join(ROOT, "static", "fonts", name + ".woff2"))
     font.flavor = None
     opts = Options(); opts.name_IDs = []; opts.layout_features = []; opts.hinting = False; opts.notdef_outline = True
-    sub = Subsetter(opts); sub.populate(unicodes=range(32, 127)); sub.subset(font)
+    sub = Subsetter(opts); sub.populate(unicodes=[*range(32, 127), 0xD7]); sub.subset(font)
     em, cmap, hmtx = font["head"].unitsPerEm, font.getBestCmap(), font["hmtx"]
     k = 1000 / em
     buf = io.BytesIO(); font.save(buf)
     head, hhea, os2 = font["head"], font["hhea"], font["OS/2"]
     out[key] = {
         "name": name.replace("-", ""),
-        "widths": [round(hmtx[cmap[c]][0] * k) if c in cmap else 0 for c in range(32, 127)],
+        "widths": [round(hmtx[cmap[c]][0] * k) if c in cmap and (c < 127 or c == 0xD7) else 0 for c in CODES],
         "bbox": [round(v * k) for v in (head.xMin, head.yMin, head.xMax, head.yMax)],
         "ascent": round(hhea.ascent * k), "descent": round(hhea.descent * k),
         "cap": round(getattr(os2, "sCapHeight", 700) * k),
