@@ -4,8 +4,8 @@ from fontTools.ttLib import TTFont
 from fontTools.subset import Subsetter, Options
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-# Keys are the PDF resource names: T for text, B for bold, M for mono.
-FONTS = {"T": "ChakraPetch-600", "B": "ChakraPetch-700", "M": "ShareTechMono-400"}
+# Keys are the PDF resource names: R for regular, T for text, B for bold, M for mono.
+FONTS = {"R": "ChakraPetch-400", "T": "ChakraPetch-600", "B": "ChakraPetch-700", "M": "ShareTechMono-400"}
 # Character codes are WinAnsi, which matches Unicode up to × (215).
 CODES = range(32, 216)
 out = {}
