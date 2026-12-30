@@ -665,9 +665,8 @@ button:focus-visible, .cell:focus-visible { outline: 0.125rem solid var(--accent
 .sol-ex { font-size: 0.875rem; color: #F5F5F5; text-transform: none; letter-spacing: 0.04em; }
 .sol-ex i { font-style: normal; font-size: 0.6875rem; color: var(--footer-muted); text-transform: uppercase; letter-spacing: 0.16em; }
 .sol-ex b { font-weight: 400; color: var(--accent); }
-.footer .info { display: flex; align-items: center; gap: 0.5rem; color: var(--footer-muted); }
+.footer .info { display: flex; align-items: center; gap: 0.5rem; color: var(--footer-muted); text-decoration: none; }
 .footer .info svg { width: 1.125rem; height: 1.125rem; flex: none; }
-.footer .info span { text-decoration: underline; }
 .footer .info span[hidden] { display: none; }
 /* Print this grid sits under the Sol guide, lined up with the app's left edge. The app's bottom padding leaves room for it above the version's line. */
 .footer .print-link { border: 0; background: none; font: inherit; color: color-mix(in srgb, var(--footer-muted) 60%, var(--footer-faint)); text-transform: inherit; text-decoration: none; cursor: pointer; position: fixed; z-index: 1; left: calc(max(0px, (100vw - var(--app-w) * 1rem) / 2) + var(--app-pad) * 1rem); bottom: calc(var(--safe-bottom) + 1.125rem); padding: 0.25rem 0; letter-spacing: 0.16em; white-space: nowrap; }
