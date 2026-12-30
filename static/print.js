@@ -70,19 +70,21 @@
         x += width(t, f, 15);
       });
     });
-    // The rules sit right of the legend, wrapped to the grid's last box column, in a cut-corner box like the app's buttons.
-    const bt = gy - 9 * cell - 32 + 12.4, pad = 12, cut = 8, size = 11, lead = 15;
+    // The rules fill the space right of the legend, in a cut-corner box like the app's buttons.
+    // The box starts past the longest example word of any letter, so it's the same on every grid.
+    const edge = L + 105 + width("as in ", "T", 15) + Math.max(...Object.values(window.SOLAT).map((w) =>
+      w.split(/[[\]]/).reduce((n, t, j) => n + width(t, j % 2 ? "B" : "T", 15), 0)));
+    const bt = gy - 9 * cell - 32 + 12.4, bx = edge + 24, pad = 18, cut = 10, size = 17, lead = 24;
     const lines = [];
     RULES.split(" ").forEach((w) => {
       const t = lines.length ? `${lines.at(-1)} ${w}` : w;
-      if (lines.length && width(t, "R", size) <= 3 * cell - 2 * pad) lines[lines.length - 1] = t;
+      if (lines.length && width(t, "R", size) <= R - bx - 2 * pad) lines[lines.length - 1] = t;
       else lines.push(w);
     });
-    const bx = R - 2 * pad - Math.max(...lines.map((t) => width(t, "R", size)));
     // The padding runs from the heading's cap height and the last line's baseline, so it looks even on all four sides.
-    const hy = bt - pad - F.B.cap * 10 / 1000, last = hy - 19 - (lines.length - 1) * lead, bb = last - pad;
-    text(bx + pad, hy, "B", 10, "HOW TO PLAY", { spacing: 1 });
-    lines.forEach((t, i) => text(bx + pad, hy - 19 - i * lead, "R", size, t, { gray: 0.4 }));
+    const hy = bt - pad - F.B.cap * 13 / 1000, last = hy - 29 - (lines.length - 1) * lead, bb = last - pad;
+    text(bx + pad, hy, "B", 13, "// HOW TO PLAY", { spacing: 1.3 });
+    lines.forEach((t, i) => text(bx + pad, hy - 29 - i * lead, "R", size, t, { gray: 0.4 }));
     out.push(`0.75 G 1 w ${n(bx + cut)} ${n(bt)} m ${n(R)} ${n(bt)} l ${n(R)} ${n(bb + cut)} l ${n(R - cut)} ${n(bb)} l ${n(bx)} ${n(bb)} l ${n(bx)} ${n(bt - cut)} l h S`);
     const url = "menehune23.github.io/sol-doku";
     text(306 - (width(url, "M", 10, 0.4) - 0.4) / 2, 42, "M", 10, url, { gray: 0.27, spacing: 0.4 });
