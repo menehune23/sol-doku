@@ -91,11 +91,11 @@ const Sudoku = (() => {
   // Units where a letter has exactly two spots; one of the two must hold it.
   const strongLinks = (cand, b) => UNITS.map((u) => u.filter((i) => cand[i] & b)).filter((p) => p.length === 2);
 
-  // Techniques by the level that adds them, easiest first. A grid may need any mix of its level's techniques and those below, and needs at least one of its own.
+  // Techniques by the level that adds them, easiest first. A grid may need any mix of its level's techniques and those below, and must need its own (see LEVELS).
   const LEVEL_TECHS = {
     easy: ["box"],
-    medium: ["line", "naked"],
-    hard: ["locked", "nakedPair"],
+    medium: ["line"],
+    hard: ["naked", "locked", "nakedPair"],
     expert: ["xwing", "hiddenPair", "nakedTriple", "hiddenTriple"],
     master: ["swordfish", "turbot", "ywing", "xyzwing", "wwing", "coloring"],
   };
@@ -104,8 +104,8 @@ const Sudoku = (() => {
   const ANY = (1 << TECHS.length) - 1;
 
   // Human-style solver. Returns the set of techniques it needed, as T bits, using only those in allow, or -1 when they aren't enough.
-  // It always uses the easiest technique that makes progress.
-  function grade(grid, allow = ANY) {
+  // It always uses the easiest technique that makes progress. steps, if given, gets each step's T bit.
+  function grade(grid, allow = ANY, steps) {
     const val = Int8Array.from(grid);
     const cand = new Uint16Array(81);
     for (let i = 0; i < 81; i++) {
@@ -131,6 +131,7 @@ const Sudoku = (() => {
       const t = single(val, cand, place, allow) || eliminate(cand, allow);
       if (!t) return -1;
       used |= t;
+      if (steps) steps.push(t);
     }
   }
 
@@ -344,16 +345,20 @@ const Sudoku = (() => {
     }
   }
 
-  // Easy keeps more clues, so a beginner has more footholds while learning the Sol letters.
-  const MIN_CLUES = { easy: 40 };
+  // Clue floors spread the drop in clues across the levels, so each is a similar step up from the one below.
+  const MIN_CLUES = { easy: 40, medium: 35, hard: 32 };
+  // Master grids need several of their own steps, so they're clearly harder than Expert.
+  const MIN_OWN_STEPS = { master: 2 };
+  // Naked singles alone don't make a grid Hard; it must also need a technique that takes notes.
+  const NOT_NEEDED = T.naked;
 
-  // allow: the techniques a grid may use. need: its level's own techniques, at least one of which it must need.
+  // allow: the techniques a grid may use. need: its level's own techniques, of which it must need minOwn steps.
   const LEVELS = {};
   let allow = 0;
   for (const [id, ts] of Object.entries(LEVEL_TECHS)) {
-    const need = ts.reduce((m, t) => m | T[t], 0);
-    allow |= need;
-    LEVELS[id] = { allow, need, minClues: MIN_CLUES[id] || 0 };
+    const own = ts.reduce((m, t) => m | T[t], 0);
+    allow |= own;
+    LEVELS[id] = { allow, need: own & ~NOT_NEEDED, minClues: MIN_CLUES[id] || 0, minOwn: MIN_OWN_STEPS[id] || 1 };
   }
 
   function dig(solution, cfg) {
@@ -379,7 +384,8 @@ const Sudoku = (() => {
     do {
       const solution = randomSolution();
       const { puzzle, clues } = dig(solution, cfg);
-      const used = grade(puzzle, cfg.allow), fits = (used & cfg.need) !== 0;
+      const steps = [], used = grade(puzzle, cfg.allow, steps);
+      const fits = steps.filter((t) => t & cfg.need).length >= cfg.minOwn;
       const score = (fits ? 1000 : 0) + (31 - Math.clz32(used)) * 100 - clues;
       if (!best || score > best.score) best = { puzzle, solution, clues, used, fits, score };
       if (fits) break;
